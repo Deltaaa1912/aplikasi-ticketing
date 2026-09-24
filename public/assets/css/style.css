@@ -1,0 +1,76 @@
+/* Aplikasi Ticketing Master Stylesheet */
+
+[x-cloak] { 
+    display: none !important; 
+}
+
+html, body, .overflow-y-scroll {
+    scrollbar-gutter: stable;
+}
+
+body { 
+    font-family: 'IBM Plex Sans', sans-serif; 
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+}
+
+/* Badges & Status Utility Classes */
+.badge-admin {
+    background-color: #FBEAE8;
+    color: #C1382E;
+}
+
+.badge-pic {
+    background-color: #EAF0FB;
+    color: #2D5DAA;
+}
+
+.badge-supervisi {
+    background-color: #FBF1E1;
+    color: #B8791C;
+}
+
+.badge-success {
+    background-color: #E8F5EF;
+    color: #1E8A5F;
+}
+
+.badge-user {
+    background-color: #F3F5F8;
+    color: #5B6472;
+    border: 1px solid #E4E7EC;
+}
+
+/* Card & Modal Utilities */
+.card-surface {
+    background-color: #FFFFFF;
+    border: 1px solid #E4E7EC;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.modal-backdrop {
+    background-color: rgba(20, 27, 43, 0.6);
+    backdrop-filter: blur(4px);
+}
+
+.avatar-ring {
+    box-shadow: 0 0 0 4px #EAF0FB, 0 0 0 6px #2D5DAA;
+}
