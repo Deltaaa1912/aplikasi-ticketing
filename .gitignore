@@ -47,3 +47,7 @@ Thumbs.db
 /master-data.html
 /profil.html
 /erd_fixed.mermaid
+
+# Postman workspace
+/.postman
+/postman
