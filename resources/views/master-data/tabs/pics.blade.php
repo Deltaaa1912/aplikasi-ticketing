@@ -41,10 +41,22 @@
                             <span class="px-2.5 py-0.5 bg-brandsoft text-brand text-[12px] font-medium rounded-full">{{ $pic->app->nama ?? 'Semua Aplikasi' }}</span>
                         </td>
                         <td class="px-5 py-3.5 whitespace-nowrap">
-                            <span class="inline-flex items-center gap-1.5 text-[12px] font-medium {{ $pic->status_aktif ? 'text-success' : 'text-inksub' }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $pic->status_aktif ? 'bg-success' : 'bg-inksub' }}"></span>
-                                {{ $pic->status_aktif ? 'Aktif' : 'Non-aktif' }}
-                            </span>
+                            @if(!$pic->status_aktif || ($pic->user && !$pic->user->status_aktif))
+                                <span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-crit">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-crit"></span>
+                                    Non-aktif
+                                </span>
+                            @elseif($pic->user && $pic->user->is_online)
+                                <span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-success">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></span>
+                                    Online
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-inksub">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+                                    Offline
+                                </span>
+                            @endif
                         </td>
                         <td class="px-5 py-3.5 text-right space-x-1 whitespace-nowrap">
                             @php
