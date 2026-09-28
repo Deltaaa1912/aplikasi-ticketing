@@ -1,0 +1,7 @@
+# Use this workspace to collaborate
+workspace:
+  id: 776cb424-b473-4545-86fa-594cf9f0f508
+
+localResources:
+  collections:
+    - ../Ticketing_API_Collection.json

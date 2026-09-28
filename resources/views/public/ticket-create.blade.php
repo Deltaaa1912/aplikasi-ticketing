@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal Pelaporan Tiket Kendala — Support & Helpdesk System</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: '#1A2233',
+          inksub: '#5B6472',
+          surface: '#FFFFFF',
+          base: '#F3F5F8',
+          line: '#E4E7EC',
+          navy: '#141B2B',
+          navy2: '#212B41',
+          brand: '#2D5DAA',
+          brandsoft: '#EAF0FB',
+          success: '#1E8A5F',
+          successsoft: '#E8F5EF',
+          warn: '#B8791C',
+          warnsoft: '#FBF1E1',
+          crit: '#C1382E',
+          critsoft: '#FBEAE8',
+        },
+        fontFamily: {
+          display: ['"Space Grotesk"', 'sans-serif'],
+          body: ['"IBM Plex Sans"', 'sans-serif'],
+          mono: ['"IBM Plex Mono"', 'monospace'],
+        },
+      }
+    }
+  }
+</script>
+</head>
+<body class="bg-base text-ink font-body min-h-screen flex flex-col justify-between overflow-y-auto" x-data="publicTicketPortal()">
+
+  <!-- FLOATING CUSTOM TOAST NOTIFICATION -->
+  <div x-show="toast.show" 
+       x-transition:enter="transition ease-out duration-300 transform"
+       x-transition:enter-start="opacity-0 -translate-y-4 scale-95"
+       x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+       x-transition:leave="transition ease-in duration-200 transform"
+       x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+       x-transition:leave-end="opacity-0 -translate-y-4 scale-95"
+       x-cloak
+       class="fixed top-6 right-6 z-50 max-w-md w-full px-4 py-3.5 rounded-2xl shadow-2xl border flex items-center justify-between gap-3 backdrop-blur-md transition-all"
+       :class="{
+         'bg-surface/95 border-emerald-500/30 text-emerald-950 shadow-emerald-500/10': toast.type === 'success',
+         'bg-surface/95 border-rose-500/30 text-rose-950 shadow-rose-500/10': toast.type === 'error',
+         'bg-surface/95 border-amber-500/30 text-amber-950 shadow-amber-500/10': toast.type === 'warning',
+         'bg-surface/95 border-brand/30 text-ink shadow-brand/10': toast.type === 'info'
+       }">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-bold text-base shadow-sm"
+           :class="{
+             'bg-emerald-100 text-emerald-600': toast.type === 'success',
+             'bg-rose-100 text-rose-600': toast.type === 'error',
+             'bg-amber-100 text-amber-600': toast.type === 'warning',
+             'bg-brandsoft text-brand': toast.type === 'info'
+           }">
+        <template x-if="toast.type === 'success'"><span>✓</span></template>
+        <template x-if="toast.type === 'error'"><span>✕</span></template>
+        <template x-if="toast.type === 'warning'"><span>⚠</span></template>
+        <template x-if="toast.type === 'info'"><span>ℹ</span></template>
+      </div>
+      <div class="text-[13px] font-semibold leading-snug" x-text="toast.message"></div>
+    </div>
+    <button type="button" @click="toast.show = false" class="text-inksub hover:text-ink text-xs font-bold p-1 rounded-lg hover:bg-black/5 transition shrink-0">✕</button>
+  </div>
+
+  <!-- HEADER BRANDING & NAVIGATION TABS -->
+  <header class="bg-navy text-white border-b border-white/10 sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      
+      <!-- LOGO & BRAND -->
+      <div class="flex items-center gap-3 cursor-pointer shrink-0" @click="activeTab = 'beranda'">
+        <div class="w-9 h-9 rounded-xl bg-brand flex items-center justify-center font-display font-bold text-lg text-white shadow-sm shrink-0">T</div>
+        <div class="flex flex-col justify-center">
+          <span class="font-display font-bold tracking-tight text-[15px] sm:text-[16px] leading-snug block text-white whitespace-nowrap">Aplikasi Ticketing</span>
+          <span class="text-[11px] text-white/60 leading-tight block whitespace-nowrap hidden sm:block">Portal Support & Helpdesk</span>
+        </div>
+      </div>
+
+      <!-- CENTER TAB NAVIGATION -->
+      <nav class="hidden md:flex items-center gap-1 bg-white/5 p-1 rounded-xl border border-white/10 text-[12.5px] font-medium shrink-0">
+        <button @click="activeTab = 'beranda'" 
+                :class="activeTab === 'beranda' ? 'bg-brand text-white font-semibold shadow-sm' : 'text-white/70 hover:text-white hover:bg-white/10'"
+                class="px-3.5 py-1.5 rounded-lg transition duration-150 flex items-center gap-1.5 whitespace-nowrap shrink-0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Beranda</span>
+        </button>
+        
+        <button @click="activeTab = 'buat-tiket'" 
+                :class="activeTab === 'buat-tiket' ? 'bg-brand text-white font-semibold shadow-sm' : 'text-white/70 hover:text-white hover:bg-white/10'"
+                class="px-3.5 py-1.5 rounded-lg transition duration-150 flex items-center gap-1.5 whitespace-nowrap shrink-0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Buat Tiket</span>
+        </button>
+
+        <button @click="activeTab = 'cek-status'" 
+                :class="activeTab === 'cek-status' ? 'bg-brand text-white font-semibold shadow-sm' : 'text-white/70 hover:text-white hover:bg-white/10'"
+                class="px-3.5 py-1.5 rounded-lg transition duration-150 flex items-center gap-1.5 whitespace-nowrap shrink-0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Cek Status</span>
+        </button>
+
+        <button @click="activeTab = 'riwayat'" 
+                :class="activeTab === 'riwayat' ? 'bg-brand text-white font-semibold shadow-sm' : 'text-white/70 hover:text-white hover:bg-white/10'"
+                class="px-3.5 py-1.5 rounded-lg transition duration-150 flex items-center gap-1.5 whitespace-nowrap shrink-0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Riwayat Tiket</span>
+        </button>
+
+        <button @click="activeTab = 'chatbot'; if(chatbotState.messages.length === 0) initChatbot();" 
+                :class="activeTab === 'chatbot' ? 'bg-amber-500 text-white font-bold shadow-sm' : 'text-amber-300 hover:text-white hover:bg-white/10 font-medium'"
+                class="px-3.5 py-1.5 rounded-lg transition duration-150 flex items-center gap-1.5 border border-amber-500/30 whitespace-nowrap shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="24px" fill="CurrentColor"><path d="M160-360q-50 0-85-35t-35-85q0-50 35-85t85-35v-80q0-33 23.5-56.5T240-760h120q0-50 35-85t85-35q50 0 85 35t35 85h120q33 0 56.5 23.5T800-680v80q50 0 85 35t35 85q0 50-35 85t-85 35v160q0 33-23.5 56.5T720-120H240q-33 0-56.5-23.5T160-200v-160Zm242.5-97.5Q420-475 420-500t-17.5-42.5Q385-560 360-560t-42.5 17.5Q300-525 300-500t17.5 42.5Q335-440 360-440t42.5-17.5Zm240 0Q660-475 660-500t-17.5-42.5Q625-560 600-560t-42.5 17.5Q540-525 540-500t17.5 42.5Q575-440 600-440t42.5-17.5ZM320-280h320v-80H320v80Zm-80 80h480v-480H240v480Zm240-240Z"/></svg>
+          <span>Chatbot AI Support</span>
+        </button>
+      </nav>
+
+      <!-- RIGHT LOGIN BUTTON -->
+      <div class="shrink-0">
+        @auth
+        <a href="{{ route('dashboard') }}" class="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white text-[12.5px] px-3.5 py-1.5 rounded-lg transition border border-white/15 font-medium whitespace-nowrap">
+          <span>Ke Dashboard Admin</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        @else
+        <a href="{{ route('login') }}" class="flex items-center gap-2 bg-brand hover:bg-brand/90 text-white text-[12.5px] px-4 py-1.5 rounded-lg transition font-medium shadow-sm whitespace-nowrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Login Staff / Admin</span>
+        </a>
+        @endauth
+      </div>
+    </div>
+
+    <!-- MOBILE TABS -->
+    <div class="md:hidden flex border-t border-white/10 bg-navy2 px-4 py-2 gap-1.5 overflow-x-auto text-[12px] no-scrollbar">
+      <button @click="activeTab = 'beranda'" :class="activeTab === 'beranda' ? 'bg-brand text-white font-semibold' : 'text-white/70'" class="px-3 py-1 rounded-md shrink-0 whitespace-nowrap">Beranda</button>
+      <button @click="activeTab = 'buat-tiket'" :class="activeTab === 'buat-tiket' ? 'bg-brand text-white font-semibold' : 'text-white/70'" class="px-3 py-1 rounded-md shrink-0 whitespace-nowrap">Buat Tiket</button>
+      <button @click="activeTab = 'cek-status'" :class="activeTab === 'cek-status' ? 'bg-brand text-white font-semibold' : 'text-white/70'" class="px-3 py-1 rounded-md shrink-0 whitespace-nowrap">Cek Status</button>
+      <button @click="activeTab = 'riwayat'" :class="activeTab === 'riwayat' ? 'bg-brand text-white font-semibold' : 'text-white/70'" class="px-3 py-1 rounded-md shrink-0 whitespace-nowrap">Riwayat Tiket</button>
+      <button @click="activeTab = 'chatbot'; if(chatbotState.messages.length === 0) initChatbot();" :class="activeTab === 'chatbot' ? 'bg-amber-500 text-white font-bold' : 'text-amber-300 font-semibold'" class="px-3 py-1 rounded-md shrink-0 whitespace-nowrap border border-amber-500/30">🤖 Chatbot AI</button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 flex-1 w-full space-y-8">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: BERANDA / LANDING HERO SECTION      -->
+    <!-- ========================================== -->
+    <section x-show="activeTab === 'beranda'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 transform scale-95" x-transition:enter-end="opacity-100 transform scale-100" class="space-y-8">
+      
+      <!-- HERO BANNER WITH CUSTOM VISUAL ILLUSTRATION -->
+      <div class="bg-gradient-to-r from-navy via-navy2 to-brand/90 rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8 border border-white/10">
+        
+        <!-- DECORATIVE BACKDROP GLOWS -->
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-brand/30 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-brand/20 rounded-full blur-2xl pointer-events-none"></div>
+
+        <!-- HERO LEFT CONTENT -->
+        <div class="max-w-xl z-10 text-center md:text-left space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white text-[12px] font-medium">
+            <span class="w-2 h-2 rounded-full bg-success animate-pulse"></span>
+            <span>Sistem Layanan Helpdesk IT 24/7</span>
+          </div>
+
+          <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
+            Ada Kendala Sistem?<br/>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-200 via-white to-blue-300">Buat Tiket di Sini!</span>
+          </h1>
+
+          <p class="text-white/80 text-[14px] leading-relaxed">
+            Laporkan kendala aplikasi atau layanan IT dengan cepat dan efisien. Tidak perlu login, cukup isi formulir dan dapatkan nomor tiket serta penanganan otomatis.
+          </p>
+
+          <div class="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-3">
+            <button @click="activeTab = 'buat-tiket'" class="bg-brand hover:bg-brand/90 text-white font-semibold px-6 py-3 rounded-xl transition shadow-lg flex items-center gap-2 text-[14px]">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>Buat Tiket Baru</span>
+            </button>
+
+            <button @click="activeTab = 'cek-status'" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold px-5 py-3 rounded-xl transition flex items-center gap-2 text-[14px]">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <span>Cek Status Tiket</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- HERO RIGHT VISUAL SVG ILLUSTRATION -->
+        <div class="relative z-10 w-full max-w-sm flex justify-center">
+          <div class="relative w-72 h-64 sm:w-80 sm:h-72 bg-surface/10 backdrop-blur-md rounded-2xl border border-white/15 p-4 flex flex-col items-center justify-center shadow-2xl overflow-hidden">
+            
+            <!-- FLOATING BADGE 1 -->
+            <div class="absolute top-4 left-3 bg-surface text-ink px-3 py-1.5 rounded-xl shadow-lg border border-line flex items-center gap-2 animate-bounce text-[11px] font-semibold">
+              <div class="w-6 h-6 rounded-lg bg-successsoft text-success flex items-center justify-center">✓</div>
+              <div>
+                <div class="text-[10px] text-inksub">Status SLA</div>
+                <div>Kendala Selesai Cepat</div>
+              </div>
+            </div>
+
+            <!-- CENTRAL LAPTOP & TECHNICIAN VECTOR ILLUSTRATION -->
+            <svg class="w-48 h-48 drop-shadow-xl" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="4" width="18" height="12" rx="2" fill="#2D5DAA" fill-opacity="0.3" stroke="#ffffff" stroke-width="1.5"/>
+              <path d="M2 18H22L20 16H4L2 18Z" fill="#ffffff"/>
+              <circle cx="12" cy="10" r="3" fill="#EAF0FB"/>
+              <path d="M7 16C7 13.5 9.2 11.5 12 11.5C14.8 11.5 17 13.5 17 16" stroke="#ffffff" stroke-width="1.5"/>
+              <path d="M16 6L20 2M20 2H16M20 2V6" stroke="#1E8A5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+
+            <!-- FLOATING BADGE 2 -->
+            <div class="absolute bottom-4 right-3 bg-navy text-white px-3 py-1.5 rounded-xl shadow-lg border border-white/20 flex items-center gap-2 text-[11px]">
+              <span class="w-2.5 h-2.5 rounded-full bg-brand animate-ping"></span>
+              <span class="font-mono text-brandsoft font-bold">TCK-2026-AUTO</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 3-STEP WORKFLOW HIGHLIGHT CARDS -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- STEP 1 -->
+        <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm hover:shadow-md transition space-y-3 group">
+          <div class="w-12 h-12 rounded-xl bg-brandsoft text-brand flex items-center justify-center text-xl font-bold group-hover:scale-110 transition duration-200">
+            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#0042bc"><path d="M560-80v-123l221-220q9-9 20-13t22-4q12 0 23 4.5t20 13.5l37 37q8 9 12.5 20t4.5 22q0 11-4 22.5T903-300L683-80H560Zm300-263-37-37 37 37ZM620-140h38l121-122-18-19-19-18-122 121v38ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v120h-80v-80H520v-200H240v640h240v80H240Zm280-400Zm241 199-19-18 37 37-18-19Z"/></svg>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-[16px] text-ink">1. Isi Laporan</h3>
+            <p class="text-[13px] text-inksub mt-1 leading-relaxed">
+              Lengkapi nama pelapor, gedung, lantai, pilihan aplikasi, dan rincian kendala yang dialami.
+            </p>
+          </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm hover:shadow-md transition space-y-3 group">
+          <div class="w-12 h-12 rounded-xl bg-brandsoft text-brand flex items-center justify-center text-xl font-bold group-hover:scale-110 transition duration-200">
+            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#0042bc"><path d="M480-280q17 0 28.5-11.5T520-320q0-17-11.5-28.5T480-360q-17 0-28.5 11.5T440-320q0 17 11.5 28.5T480-280Zm0-160q17 0 28.5-11.5T520-480q0-17-11.5-28.5T480-520q-17 0-28.5 11.5T440-480q0 17 11.5 28.5T480-440Zm0-160q17 0 28.5-11.5T520-640q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640q0 17 11.5 28.5T480-600Zm320 440H160q-33 0-56.5-23.5T80-240v-160q33 0 56.5-23.5T160-480q0-33-23.5-56.5T80-560v-160q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v160q-33 0-56.5 23.5T800-480q0 33 23.5 56.5T880-400v160q0 33-23.5 56.5T800-160Zm0-80v-102q-37-22-58.5-58.5T720-480q0-43 21.5-79.5T800-618v-102H160v102q37 22 58.5 58.5T240-480q0 43-21.5 79.5T160-342v102h640ZM480-480Z"/></svg>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-[16px] text-ink">2. Tiket Dibuat</h3>
+            <p class="text-[13px] text-inksub mt-1 leading-relaxed">
+              Sistem akan menerbitkan nomor tiket unik secara otomatis dan menetapkan prioritas serta target SLA.
+            </p>
+          </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm hover:shadow-md transition space-y-3 group">
+          <div class="w-12 h-12 rounded-xl bg-brandsoft text-brand flex items-center justify-center text-xl font-bold group-hover:scale-110 transition duration-200">
+            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#0042bc"><path d="m422-232 207-248H469l29-227-185 267h139l-30 208ZM320-80l40-280H160l360-520h80l-40 320h240L400-80h-80Zm151-390Z"/></svg>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-[16px] text-ink">3. Diproses Admin & PIC</h3>
+            <p class="text-[13px] text-inksub mt-1 leading-relaxed">
+              Tiket langsung ditugaskan ke PIC aktif dengan beban kerja terkecil untuk penanganan segera.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- QUOTE BANNER -->
+      <div class="p-4 bg-brandsoft/50 rounded-2xl border border-brand/20 text-center text-[13px] text-brand font-medium italic">
+        "Bersama, kita wujudkan efisiensi dan kualitas penanganan layanan IT yang lebih responsif dan transparan."
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: FORM BUAT TIKET                     -->
+    <!-- ========================================== -->
+    <section x-show="activeTab === 'buat-tiket'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 transform scale-95" x-transition:enter-end="opacity-100 transform scale-100" class="max-w-3xl mx-auto space-y-6">
+      
+      <!-- HEADER -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-ink">Formulir Buat Tiket Baru</h2>
+          <p class="text-[13px] text-inksub mt-0.5">Lengkapi formulir di bawah ini untuk melaporkan kendala yang Anda alami.</p>
+        </div>
+        <button @click="activeTab = 'beranda'" class="text-[12.5px] text-brand hover:underline font-medium flex items-center gap-1">
+          ← Kembali ke Beranda
+        </button>
+      </div>
+
+      <!-- MAIN FORM CARD -->
+      <div class="bg-surface border border-line rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+        <form @submit.prevent="submitForm()" class="space-y-5 text-[13px]">
+
+          <!-- NAMA PELAPOR (AUTO-COMPLETE SEARCHABLE INPUT + CUSTOM NAME ALLOWED) -->
+          <div class="relative">
+            <label class="block text-inksub font-medium mb-1">Nama Pelapor <span class="text-crit">*</span></label>
+            <div class="relative">
+              <input type="text" 
+                     x-model="searchPelapor" 
+                     @input="showPelaporDropdown = searchPelapor.trim().length > 0; selectedUserId = ''"
+                     placeholder="Ketik nama Anda untuk mencari atau isi nama..." 
+                     required
+                     class="w-full pl-9 pr-8 py-2.5 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none transition font-medium">
+              <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-inksub" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              <button type="button" x-show="selectedUserId || searchPelapor" @click="selectedUserId = ''; searchPelapor = ''" class="absolute right-3 top-1/2 -translate-y-1/2 text-inksub hover:text-ink">✕</button>
+            </div>
+
+            <!-- HIDDEN INPUT USER ID -->
+            <input type="hidden" name="user_id" x-model="selectedUserId">
+
+            <!-- DROPDOWN SEARCH RESULTS -->
+            <div x-show="showPelaporDropdown && filteredUsers.length > 0" 
+                 @click.outside="showPelaporDropdown = false" 
+                 x-cloak
+                 class="absolute left-0 right-0 mt-1 max-h-56 overflow-y-auto bg-surface border border-line rounded-xl shadow-xl z-30 divide-y divide-line">
+              <template x-for="user in filteredUsers" :key="user.id">
+                <div @click="selectUser(user)" class="p-3 hover:bg-brandsoft/60 cursor-pointer transition flex items-center justify-between">
+                  <div>
+                    <div class="font-semibold text-ink" x-text="user.nama"></div>
+                    <div class="text-[11.5px] text-inksub font-mono" x-text="user.email"></div>
+                  </div>
+                  <span class="px-2 py-0.5 text-[10.5px] font-medium rounded-md bg-base text-inksub" x-text="user.department?.nama || 'Tanpa Divisi'"></span>
+                </div>
+              </template>
+            </div>
+            <p class="text-[11.5px] text-inksub mt-1" x-show="selectedUserId">
+              ✓ Pelapor terverifikasi: <strong class="text-brand" x-text="searchPelapor"></strong>
+            </p>
+          </div>
+
+          <!-- LOKASI: GEDUNG & LANTAI (WAJIB) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-inksub font-medium mb-1">Gedung / Lokasi <span class="text-crit">*</span></label>
+              <select x-model="form.gedung" required class="w-full px-3 py-2.5 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium">
+                <option value="">-- Pilih Gedung --</option>
+                <option value="Gedung Utama (Kantor Pusat)">Gedung Utama (Kantor Pusat)</option>
+                <option value="Gedung A (Operasional)">Gedung 2 (Tangerang)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-inksub font-medium mb-1">Lantai <span class="text-crit">*</span></label>
+              <select x-model="form.lantai" required class="w-full px-3 py-2.5 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium">
+                <option value="">-- Pilih Lantai --</option>
+                <option value="Lantai 1">Lantai 1</option>
+                <option value="Lantai 2">Lantai 2</option>
+                <option value="Lantai 3">Lantai 3</option>
+                <option value="Lantai 4">Lantai 4</option>
+                <option value="Lantai 5">Lantai 5</option>
+                <option value="Lantai 6">Lantai 6</option>
+                <option value="Lantai 7">Lantai 7</option>
+                <option value="Lantai 8">Lantai 8</option>
+                <option value="Lantai 9">Lantai 9</option>
+                <option value="Lantai 10">Lantai 10</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- APLIKASI & FITUR -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-inksub font-medium mb-1">Aplikasi Bermasalah <span class="text-crit">*</span></label>
+              <select x-model="form.apps_id" @change="form.feature_id = ''" required class="w-full px-3 py-2.5 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium">
+                <option value="">-- Pilih Aplikasi --</option>
+                @foreach($apps as $app)
+                <option value="{{ $app->id }}">{{ $app->nama }}</option>
+                @endforeach
+              </select>
+            </div>
+            <div>
+              <label class="block text-inksub font-medium mb-1">Fitur Spesifik</label>
+              <select x-model="form.feature_id" :disabled="!form.apps_id" class="w-full px-3 py-2.5 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none disabled:opacity-50">
+                <option value="">-- Opsional --</option>
+                @foreach($features as $feat)
+                <option value="{{ $feat->id }}" x-show="!form.apps_id || '{{ $feat->apps_id }}' == form.apps_id">{{ $feat->feature }}</option>
+                @endforeach
+              </select>
+            </div>
+          </div>
+
+          <!-- KATEGORI TROUBLE -->
+          <div>
+            <label class="block text-inksub font-medium mb-1">Kategori Kendala <span class="text-crit">*</span></label>
+            <select x-model="form.trouble_category_id" required class="w-full px-3 py-2.5 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium">
+              <option value="">-- Pilih Jenis Kategori Kendala --</option>
+              @foreach($categories as $cat)
+              <option value="{{ $cat->id }}">{{ $cat->nama }} (Target SLA: {{ $cat->target_sla_minutes ?? 120 }} Menit)</option>
+              @endforeach
+            </select>
+          </div>
+
+          <!-- DESKRIPSI MASALAH -->
+          <div>
+            <label class="block text-inksub font-medium mb-1">Rincian Kendala / Masalah <span class="text-crit">*</span></label>
+            <textarea x-model="form.description" rows="4" required placeholder="Jelaskan kendala yang Anda alami secara detail..." class="w-full px-3 py-2.5 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none"></textarea>
+          </div>
+
+          <!-- SUBMIT BUTTON -->
+          <div class="pt-2">
+            <button type="submit" :disabled="isSubmitting" class="w-full bg-brand text-white font-semibold py-3 rounded-xl hover:bg-brand/90 transition shadow-md flex items-center justify-center gap-2 text-[14px]">
+              <template x-if="!isSubmitting">
+                <span class="flex items-center gap-2">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                  Kirim Laporan Tiket
+                </span>
+              </template>
+              <template x-if="isSubmitting">
+                <span>Mengirim tiket...</span>
+              </template>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: CEK STATUS TIKET                     -->
+    <!-- ========================================== -->
+    <section x-show="activeTab === 'cek-status'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 transform scale-95" x-transition:enter-end="opacity-100 transform scale-100" class="max-w-3xl mx-auto space-y-6">
+      
+      <!-- HEADER -->
+      <div class="text-center space-y-2">
+        <h2 class="font-display text-2xl font-bold text-ink">Cek Status Perkembangan Tiket</h2>
+        <p class="text-[13px] text-inksub">Masukkan nomor tiket Anda (contoh: <code class="font-mono text-brand">TCK-2026-0001</code> atau <code class="font-mono text-brand"> 0001</code>) untuk melacak perkembangan penanganan.</p>
+      </div>
+
+      <!-- SEARCH INPUT BAR -->
+      <div class="bg-surface border border-line rounded-2xl p-4 shadow-sm">
+        <form @submit.prevent="searchTicketStatus()" class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <input type="text" 
+                   x-model="searchTicketNumber" 
+                   placeholder="Ketik Nomor Tiket..." 
+                   required 
+                   class="w-full pl-10 pr-4 py-3 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-mono text-[14px] font-semibold">
+            <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-inksub" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </div>
+          <button type="submit" :disabled="isSearchingStatus" class="bg-brand hover:bg-brand/90 text-white font-semibold px-6 py-3 rounded-xl transition shadow-md flex items-center justify-center gap-2 text-[14px]">
+            <template x-if="!isSearchingStatus">
+              <span class="flex items-center gap-2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                Cek Status
+              </span>
+            </template>
+            <template x-if="isSearchingStatus">
+              <span>Mencari...</span>
+            </template>
+          </button>
+        </form>
+      </div>
+
+      <!-- TICKET STATUS RESULT CONTAINER -->
+      <div x-show="searchedTicket" x-cloak class="bg-surface border border-line rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+        
+        <!-- TOP SUMMARY HEADER -->
+        <div class="flex flex-wrap items-center justify-between border-b border-line pb-4 gap-3">
+          <div>
+            <span class="text-[11px] text-inksub font-semibold tracking-wider uppercase block">Nomor Tiket</span>
+            <span class="font-mono text-2xl font-bold text-brand tracking-wide" x-text="searchedTicket?.ticket_number"></span>
+            <div class="text-[12px] text-inksub mt-0.5" x-text="`Dibuat pada: ${searchedTicket?.created_at}`"></div>
+          </div>
+          <div class="flex items-center gap-2">
+            <!-- STATUS BADGE -->
+            <template x-if="searchedTicket?.status === 'open'">
+              <span class="px-3.5 py-1.5 rounded-full bg-brandsoft text-brand font-semibold text-[12px] flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-brand animate-pulse"></span> Open / Tiket Dibuat
+              </span>
+            </template>
+            <template x-if="searchedTicket?.status === 'in_progress' || searchedTicket?.status === 'pending'">
+              <span class="px-3.5 py-1.5 rounded-full bg-warnsoft text-warn font-semibold text-[12px] flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-warn animate-pulse"></span> Pending / Dalam Penanganan
+              </span>
+            </template>
+            <template x-if="searchedTicket?.status === 'escalated'">
+              <span class="px-3.5 py-1.5 rounded-full bg-critsoft text-crit font-semibold text-[12px] flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-crit animate-pulse"></span> Eskalasi Ditangani
+              </span>
+            </template>
+            <template x-if="searchedTicket?.status === 'resolved' || searchedTicket?.status === 'closed'">
+              <span class="px-3.5 py-1.5 rounded-full bg-successsoft text-success font-semibold text-[12px] flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-success"></span> Closed / Selesai
+              </span>
+            </template>
+          </div>
+        </div>
+
+        <!-- PROGRESS TIMELINE STEP TRACKER (4 STEPS WITH HOLLOW DONUT RINGS) -->
+        <div class="py-3">
+          <div class="text-[12px] font-semibold text-inksub mb-5 uppercase tracking-wider">Perkembangan Penanganan</div>
+          
+          <div class="relative max-w-2xl mx-auto px-2">
+            
+            <!-- BACKGROUND CONNECTING LINE (Center of Step 1 to Center of Step 4) -->
+            <div class="absolute top-3.5 left-[12.5%] right-[12.5%] h-1.5 bg-line z-0 rounded-full"></div>
+            
+            <!-- DYNAMIC ACTIVE PROGRESS LINE FILL FROM LEFT TO CURRENT ACTIVE STATUS CIRCLE -->
+            <div class="absolute top-3.5 left-[12.5%] h-1.5 transition-all duration-500 z-0 rounded-full"
+                 :style="`width: ${
+                   ['resolved', 'closed'].includes(searchedTicket?.status) ? '75%' :
+                   searchedTicket?.status === 'escalated' ? '50%' :
+                   ['in_progress', 'pending'].includes(searchedTicket?.status) ? '25%' : '0%'
+                 }`"
+                 :class="
+                   ['resolved', 'closed'].includes(searchedTicket?.status) ? 'bg-success shadow-sm shadow-success/40' :
+                   searchedTicket?.status === 'escalated' ? 'bg-crit shadow-sm shadow-crit/40' :
+                   ['in_progress', 'pending'].includes(searchedTicket?.status) ? 'bg-warn shadow-sm shadow-warn/40' : 'bg-brand shadow-sm shadow-brand/40'
+                 "></div>
+
+            <div class="grid grid-cols-4 gap-2 relative z-10 text-center">
+              
+              <!-- STEP 1: OPEN (RING BIRU) -->
+              <div class="space-y-2">
+                <div :class="searchedTicket?.status === 'open' ? 'scale-125 border-brand border-[6px] shadow-lg shadow-brand/30 ring-4 ring-brand/20' : 'border-brand border-[5px] shadow-sm'"
+                     class="w-7 h-7 rounded-full bg-surface mx-auto transition-all duration-300"></div>
+                <div>
+                  <div class="font-bold text-[12.5px] text-ink">Open</div>
+                  <div class="text-[11px] text-inksub mt-0.5" x-text="searchedTicket?.created_at"></div>
+                </div>
+              </div>
+
+              <!-- STEP 2: PENDING (RING KUNING TIMBUL KETIKA PENDING) -->
+              <div class="space-y-2">
+                <div :class="['in_progress', 'pending'].includes(searchedTicket?.status) ? 'scale-125 border-warn border-[6px] shadow-xl shadow-warn/40 ring-4 ring-warn/20' : (['escalated', 'resolved', 'closed'].includes(searchedTicket?.status) ? 'border-warn border-[5px] shadow-sm' : 'border-line border-[3px] opacity-60')"
+                     class="w-7 h-7 rounded-full bg-surface mx-auto transition-all duration-300"></div>
+                <div>
+                  <div class="font-bold text-[12.5px] text-ink">Pending</div>
+                  <div class="text-[11px] text-inksub mt-0.5" x-text="searchedTicket?.pic ? searchedTicket.pic.nama : 'Proses PIC'"></div>
+                </div>
+              </div>
+
+              <!-- STEP 3: ESKALASI (RING MERAH TIMBUL KETIKA ESKALASI) -->
+              <div class="space-y-2">
+                <div :class="searchedTicket?.status === 'escalated' ? 'scale-125 border-crit border-[6px] shadow-xl shadow-crit/40 ring-4 ring-crit/20' : (['resolved', 'closed'].includes(searchedTicket?.status) ? 'border-crit border-[5px] shadow-sm' : 'border-line border-[3px] opacity-60')"
+                     class="w-7 h-7 rounded-full bg-surface mx-auto transition-all duration-300"></div>
+                <div>
+                  <div class="font-bold text-[12.5px] text-ink">Eskalasi</div>
+                  <div class="text-[11px] text-inksub mt-0.5" x-text="searchedTicket?.status === 'escalated' ? 'Eskalasi Active' : (['resolved', 'closed'].includes(searchedTicket?.status) ? 'Selesai' : 'Opsional')"></div>
+                </div>
+              </div>
+
+              <!-- STEP 4: CLOSED (RING HIJAU TIMBUL KETIKA CLOSED) -->
+              <div class="space-y-2">
+                <div :class="['resolved', 'closed'].includes(searchedTicket?.status) ? 'scale-125 border-success border-[6px] shadow-lg shadow-success/30 ring-4 ring-success/20' : 'border-line border-[3px] opacity-60'"
+                     class="w-7 h-7 rounded-full bg-surface mx-auto transition-all duration-300"></div>
+                <div>
+                  <div class="font-bold text-[12.5px] text-ink">Closed</div>
+                  <div class="text-[11px] text-inksub mt-0.5" x-text="['resolved', 'closed'].includes(searchedTicket?.status) ? 'Selesai' : 'Belum'"></div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- TICKET DETAILS GRID -->
+        <div class="bg-base rounded-xl p-4 border border-line grid grid-cols-1 sm:grid-cols-2 gap-4 text-[12.5px]">
+          <div>
+            <span class="text-inksub block font-medium">Nama Pelapor:</span>
+            <span class="font-semibold text-ink" x-text="searchedTicket?.user?.nama"></span>
+            <span class="text-inksub text-[11px] block" x-text="`Divisi: ${searchedTicket?.user?.department}`"></span>
+          </div>
+
+          <div>
+            <span class="text-inksub block font-medium">Lokasi:</span>
+            <span class="font-semibold text-ink" x-text="`${searchedTicket?.gedung} — ${searchedTicket?.lantai}`"></span>
+          </div>
+
+          <div>
+            <span class="text-inksub block font-medium">Aplikasi & Kategori:</span>
+            <span class="font-semibold text-ink" x-text="`${searchedTicket?.app?.nama} (${searchedTicket?.category?.nama})`"></span>
+          </div>
+
+          <div>
+            <span class="text-inksub block font-medium">PIC yang Menangani:</span>
+            <span class="font-semibold text-brand" x-text="searchedTicket?.pic ? searchedTicket.pic.nama : 'Memuat PIC...'"></span>
+          </div>
+
+          <div class="sm:col-span-2 border-t border-line/60 pt-2">
+            <span class="text-inksub block font-medium">Deskripsi Masalah:</span>
+            <p class="text-ink mt-0.5 leading-relaxed bg-surface p-3 rounded-lg border border-line" x-text="searchedTicket?.description"></p>
+          </div>
+        </div>
+
+        <!-- RATING & FEEDBACK SECTION (Visible when ticket is resolved or closed) -->
+        <template x-if="['resolved', 'closed'].includes(searchedTicket?.status)">
+          <div class="border-t border-line pt-5 space-y-4">
+            
+            <!-- CASE 1: FEEDBACK ALREADY SUBMITTED -->
+            <template x-if="searchedTicket?.feedback">
+              <div class="p-5 bg-warnsoft/40 border border-warn/20 rounded-2xl text-center space-y-2">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-surface rounded-full border border-warn/30 text-warn font-semibold text-[13px] shadow-sm">
+                  <span>✓ Ulasan & Rating Telah Diterima</span>
+                </div>
+                <div class="flex items-center justify-center gap-1 text-2xl pt-1">
+                  <template x-for="star in [1, 2, 3, 4, 5]" :key="star">
+                    <span x-text="star <= searchedTicket.feedback.rating ? '★' : '☆'" :class="star <= searchedTicket.feedback.rating ? 'text-amber-500' : 'text-gray-300'"></span>
+                  </template>
+                  <span class="text-[14px] font-bold text-ink ml-2" x-text="`${searchedTicket.feedback.rating} / 5 Star`"></span>
+                </div>
+                <p x-show="searchedTicket.feedback.comment" class="text-[13px] text-inksub italic bg-surface p-3 rounded-xl border border-line max-w-md mx-auto" x-text="`&ldquo;${searchedTicket.feedback.comment}&rdquo;`"></p>
+                <div class="text-[11px] text-inksub" x-text="`Dikirim pada: ${searchedTicket.feedback.created_at}`"></div>
+              </div>
+            </template>
+
+            <!-- CASE 2: FEEDBACK NOT YET SUBMITTED -->
+            <template x-if="!searchedTicket?.feedback">
+              <div class="p-6 bg-gradient-to-br from-brandsoft/60 via-surface to-warnsoft/30 border border-brand/20 rounded-2xl space-y-4 shadow-sm">
+                <div class="text-center space-y-1">
+                  <div class="inline-flex items-center gap-1 text-[12px] font-semibold text-brand bg-brandsoft px-3 py-1 rounded-full border border-brand/20">
+                    <span>⭐ Penilaian Kepuasan Layanan</span>
+                  </div>
+                  <h4 class="font-display font-bold text-lg text-ink">Bagaimana Layanan Penanganan Tiket Ini?</h4>
+                  <p class="text-[12.5px] text-inksub">Tiket Anda telah diselesaikan. Berikan rating dan ulasan untuk membantu meningkatkan kualitas layanan kami.</p>
+                </div>
+
+                <form @submit.prevent="submitFeedback()" class="space-y-4 max-w-md mx-auto">
+                  
+                  <!-- STAR RATING SELECTOR -->
+                  <div class="flex items-center justify-center gap-2">
+                    <template x-for="star in [1, 2, 3, 4, 5]" :key="star">
+                      <button type="button" 
+                              @click="feedbackForm.rating = star"
+                              @mouseenter="hoverRating = star"
+                              @mouseleave="hoverRating = 0"
+                              class="text-3xl transition duration-150 transform hover:scale-125 focus:outline-none"
+                              :class="(hoverRating ? star <= hoverRating : star <= feedbackForm.rating) ? 'text-amber-400' : 'text-gray-300'">
+                        ★
+                      </button>
+                    </template>
+                  </div>
+                  <div class="text-center text-[12px] font-semibold text-brand" x-text="ratingLabels[hoverRating || feedbackForm.rating] || 'Pilih Bintang Rating (1 - 5)'"></div>
+
+                  <!-- COMMENT TEXTAREA -->
+                  <div>
+                    <textarea x-model="feedbackForm.comment" rows="3" placeholder="Tuliskan ulasan atau saran Anda (opsional)..." class="w-full px-3.5 py-2.5 border border-line rounded-xl bg-surface focus:ring-2 focus:ring-brand/30 outline-none text-[13px]"></textarea>
+                  </div>
+
+                  <!-- SUBMIT RATING BUTTON -->
+                  <button type="submit" :disabled="isSubmittingFeedback || !feedbackForm.rating" class="w-full bg-brand hover:bg-brand/90 text-white font-semibold py-2.5 rounded-xl transition shadow-md disabled:opacity-50 text-[13.5px] flex items-center justify-center gap-2">
+                    <template x-if="!isSubmittingFeedback">
+                      <span>Kirim Rating & Ulasan</span>
+                    </template>
+                    <template x-if="isSubmittingFeedback">
+                      <span>Menyimpan rating...</span>
+                    </template>
+                  </button>
+                </form>
+              </div>
+            </template>
+
+          </div>
+        </template>
+
+        <!-- LIVE CHAT WITH IT SUPPORT / PIC -->
+        <div class="border-t border-line pt-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-success animate-pulse"></span>
+              <h3 class="font-display font-semibold text-[15px] text-ink">Diskusi & Chat Live dengan IT Support / PIC</h3>
+            </div>
+            <span class="text-[11.5px] text-inksub font-mono bg-base px-2.5 py-1 rounded-lg border border-line">Realtime Sync (3s)</span>
+          </div>
+
+          <!-- MESSAGES BOX -->
+          <div class="chat-scroll-container bg-base border border-line rounded-2xl p-4 space-y-3 max-h-64 overflow-y-auto text-[13px]">
+            <template x-if="publicChatMessages.length === 0">
+              <div class="text-center text-inksub py-6">
+                Belum ada pesan. Tuliskan pesan di bawah ini jika Anda ingin menanyakan perkembangan kendala kepada tim IT Support.
+              </div>
+            </template>
+            <template x-for="msg in publicChatMessages" :key="msg.id">
+              <div class="p-3.5 rounded-2xl space-y-1 transition"
+                   :class="msg.sender_type === 'staff' ? 'bg-brandsoft/60 border border-brand/20 text-ink ml-4' : 'bg-surface border border-line text-ink mr-4 shadow-sm'">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-[12.5px]" x-text="msg.sender_name"></span>
+                    <span x-show="msg.sender_type === 'staff'" class="px-2 py-0.5 text-[10px] font-semibold uppercase rounded bg-brand text-white">IT Support / PIC</span>
+                    <span x-show="msg.sender_type === 'user'" class="px-2 py-0.5 text-[10px] font-semibold uppercase rounded bg-base text-inksub border border-line">Anda (Pelapor)</span>
+                  </div>
+                  <span class="text-[11px] text-inksub font-mono" x-text="msg.created_at"></span>
+                </div>
+                <div class="text-[13px] whitespace-pre-wrap leading-relaxed" x-text="msg.message"></div>
+              </div>
+            </template>
+          </div>
+
+          <!-- SEND MESSAGE FORM -->
+          <template x-if="searchedTicket?.status !== 'closed' && !searchedTicket?.feedback">
+            <form @submit.prevent="sendPublicMessage()" class="flex items-center gap-2">
+              <input type="text" x-model="newPublicMessage" placeholder="Ketik pesan atau pertanyaan untuk tim IT Support..." class="flex-1 px-4 py-2.5 border border-line rounded-xl bg-surface text-[13px] focus:ring-2 focus:ring-brand/30 outline-none font-medium">
+              <button type="submit" :disabled="isSendingPublicMessage || !newPublicMessage.trim()" class="px-5 py-2.5 bg-brand hover:bg-brand/90 text-white font-semibold text-[13px] rounded-xl transition shadow-md disabled:opacity-50 flex items-center gap-1.5 whitespace-nowrap">
+                <span x-show="!isSendingPublicMessage">Kirim Pesan</span>
+                <span x-show="isSendingPublicMessage">Mengirim...</span>
+              </button>
+            </form>
+          </template>
+          <template x-if="searchedTicket?.status === 'closed' || searchedTicket?.feedback">
+            <div class="p-3.5 bg-base border border-line rounded-xl text-center text-inksub text-[12.5px] font-medium italic">
+              Tiket ini telah ditutup (Closed) / telah diberi ulasan. Percakapan telah selesai dan tidak dapat dikirimkan pesan baru.
+            </div>
+          </template>
+        </div>
+
+      </div>
+
+      <!-- SEARCH ERROR MESSAGE -->
+      <div x-show="searchError" x-cloak class="p-4 bg-critsoft text-crit rounded-2xl border border-crit/20 text-center font-medium text-[13px]" x-text="searchError"></div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 4: RIWAYAT TIKET PELAPOR               -->
+    <!-- ========================================== -->
+    <section x-show="activeTab === 'riwayat'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 transform scale-95" x-transition:enter-end="opacity-100 transform scale-100" class="max-w-4xl mx-auto space-y-6">
+      
+      <!-- HEADER -->
+      <div class="text-center space-y-2">
+        <h2 class="font-display text-2xl font-bold text-ink">Riwayat Laporan Tiket</h2>
+        <p class="text-[13px] text-inksub">Ketik Nama Pelapor di bawah ini untuk melihat seluruh riwayat tiket yang pernah dibuat.</p>
+      </div>
+
+      <!-- SEARCH INPUT PELAPOR FOR RIWAYAT -->
+      <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm space-y-3 max-w-xl mx-auto">
+        <label class="block text-inksub font-medium text-[13px]">Nama Pelapor</label>
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <input type="text" 
+                   x-model="searchRiwayatPelapor" 
+                   @input="showRiwayatDropdown = searchRiwayatPelapor.trim().length > 0"
+                   @keydown.enter.prevent="fetchUserRiwayat()"
+                   placeholder="Ketik nama Anda untuk mencari riwayat..." 
+                   class="w-full pl-10 pr-3 py-2.5 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium text-[13.5px]">
+            <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-inksub" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+
+            <!-- DROPDOWN SEARCH RESULTS -->
+            <div x-show="showRiwayatDropdown && filteredRiwayatUsers.length > 0" 
+                 @click.outside="showRiwayatDropdown = false" 
+                 x-cloak
+                 class="absolute left-0 right-0 mt-1 max-h-56 overflow-y-auto bg-surface border border-line rounded-xl shadow-xl z-30 divide-y divide-line text-[13px]">
+              <template x-for="user in filteredRiwayatUsers" :key="user.id">
+                <div @click="selectRiwayatUser(user)" class="p-3 hover:bg-brandsoft/60 cursor-pointer transition flex items-center justify-between">
+                  <div>
+                    <div class="font-semibold text-ink text-[13px]" x-text="user.nama"></div>
+                    <div class="text-[11.5px] text-inksub font-mono" x-text="user.email"></div>
+                  </div>
+                  <span class="px-2 py-0.5 text-[10.5px] font-medium rounded-md bg-base text-inksub" x-text="user.department?.nama || 'Tanpa Divisi'"></span>
+                </div>
+              </template>
+            </div>
+          </div>
+          <button type="button" @click="fetchUserRiwayat()" class="bg-brand text-white px-5 py-2.5 rounded-xl font-medium text-[13px] hover:bg-brand/90 transition shadow-sm whitespace-nowrap flex items-center gap-1.5">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            Cari Riwayat
+          </button>
+        </div>
+      </div>
+
+      <!-- RIWAYAT DATA RESULT CONTAINER -->
+      <div x-show="riwayatData" x-cloak class="space-y-6">
+        
+        <!-- USER SUMMARY CARD -->
+        <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-brandsoft text-brand flex items-center justify-center font-display font-bold text-xl shadow-inner">
+              <span x-text="riwayatData?.user?.nama ? riwayatData.user.nama.charAt(0).toUpperCase() : 'U'"></span>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-lg text-ink" x-text="riwayatData?.user?.nama"></h3>
+              <div class="text-[12px] text-inksub" x-text="`Divisi: ${riwayatData?.user?.department || '-'} • ${riwayatData?.user?.email || ''}`"></div>
+            </div>
+          </div>
+
+          <!-- SUMMARY STATS BADGES -->
+          <div class="flex items-center gap-3">
+            <div class="px-4 py-2 bg-base rounded-xl border border-line text-center">
+              <div class="text-[11px] text-inksub font-medium uppercase">Total Tiket</div>
+              <div class="font-bold text-lg text-ink" x-text="riwayatData?.total_tickets || 0"></div>
+            </div>
+            <div class="px-4 py-2 bg-brandsoft rounded-xl border border-brand/20 text-center">
+              <div class="text-[11px] text-brand font-medium uppercase">Aktif / Diproses</div>
+              <div class="font-bold text-lg text-brand" x-text="riwayatData?.active_tickets || 0"></div>
+            </div>
+            <div class="px-4 py-2 bg-successsoft rounded-xl border border-success/20 text-center">
+              <div class="text-[11px] text-success font-medium uppercase">Tiket Selesai</div>
+              <div class="font-bold text-lg text-success" x-text="riwayatData?.closed_tickets || 0"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TICKETS LIST -->
+        <div class="space-y-4">
+          <template x-if="riwayatData?.tickets?.length === 0">
+            <div class="p-8 bg-surface border border-line rounded-2xl text-center text-inksub text-[13px]">
+              Belum ada riwayat tiket yang dibuat oleh pelapor ini.
+            </div>
+          </template>
+
+          <template x-for="ticket in riwayatData?.tickets || []" :key="ticket.id">
+            <div class="bg-surface border border-line rounded-2xl p-5 shadow-sm hover:shadow-md transition space-y-3">
+              
+              <!-- TOP ROW: NUMBER, STATUS & DATE -->
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-navy font-bold text-brand" x-text="ticket.ticket_number"></span>
+                  
+                  <!-- STATUS BADGE -->
+                  <template x-if="ticket.status === 'open'">
+                    <span class="px-2.5 py-0.5 rounded-full bg-warnsoft text-warn font-semibold text-[11px]">Open / Belum Ditangani</span>
+                  </template>
+                  <template x-if="['in_progress', 'pending', 'escalated'].includes(ticket.status)">
+                    <span class="px-2.5 py-0.5 rounded-full bg-brandsoft text-brand font-semibold text-[11px]">Dalam Penanganan</span>
+                  </template>
+                  <template x-if="['resolved', 'closed'].includes(ticket.status)">
+                    <span class="px-2.5 py-0.5 rounded-full bg-successsoft text-success font-semibold text-[11px]">Tiket Selesai</span>
+                  </template>
+                </div>
+
+                <div class="text-[12px] text-inksub" x-text="ticket.created_at"></div>
+              </div>
+
+              <!-- MIDDLE ROW: APP, LOCATION & DESCRIPTION -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[12.5px] bg-base p-3 rounded-xl border border-line">
+                <div>
+                  <span class="text-inksub block text-[11px]">Aplikasi & Kategori:</span>
+                  <span class="font-semibold text-ink" x-text="`${ticket.app?.nama} (${ticket.category?.nama})`"></span>
+                </div>
+                <div>
+                  <span class="text-inksub block text-[11px]">Lokasi Gedung / Lantai:</span>
+                  <span class="font-medium text-ink" x-text="`${ticket.gedung} — ${ticket.lantai}`"></span>
+                </div>
+                <div>
+                  <span class="text-inksub block text-[11px]">PIC Menangani:</span>
+                  <span class="font-medium text-brand" x-text="ticket.pic ? ticket.pic.nama : 'Otomatis Ditugaskan'"></span>
+                </div>
+                <div class="sm:col-span-3 border-t border-line/60 pt-2">
+                  <span class="text-inksub block text-[11px]">Deskripsi Kendala:</span>
+                  <span class="text-ink" x-text="ticket.description"></span>
+                </div>
+              </div>
+
+              <!-- BOTTOM ROW: RATING BADGE & ACTION -->
+              <div class="flex items-center justify-between pt-1">
+                <div>
+                  <template x-if="ticket.feedback">
+                    <div class="flex items-center gap-1 text-[12px] font-semibold text-amber-600 bg-warnsoft px-2.5 py-1 rounded-lg border border-warn/20">
+                      <span>Rating:</span>
+                      <template x-for="star in [1,2,3,4,5]" :key="star">
+                        <span x-text="star <= ticket.feedback.rating ? '★' : '☆'" :class="star <= ticket.feedback.rating ? 'text-amber-500' : 'text-gray-300'"></span>
+                      </template>
+                    </div>
+                  </template>
+                </div>
+
+                <button type="button" @click="searchTicketStatus(ticket.ticket_number); activeTab = 'cek-status'" class="text-[12.5px] text-brand hover:underline font-medium flex items-center gap-1">
+                  <span>Lihat Detail / Cek Status →</span>
+                </button>
+              </div>
+
+            </div>
+          </template>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 5: CHATBOT LAYANAN AI SIMULATOR       -->
+    <!-- ========================================== -->
+    <section x-show="activeTab === 'chatbot'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 transform scale-95" x-transition:enter-end="opacity-100 transform scale-100" class="max-w-3xl mx-auto space-y-6">
+      
+      <!-- HEADER -->
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-500/10 text-amber-600 font-bold text-[12px] rounded-full border border-amber-500/20 mb-1">
+            <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="24px" fill="#df6100"><path d="M160-360q-50 0-85-35t-35-85q0-50 35-85t85-35v-80q0-33 23.5-56.5T240-760h120q0-50 35-85t85-35q50 0 85 35t35 85h120q33 0 56.5 23.5T800-680v80q50 0 85 35t35 85q0 50-35 85t-85 35v160q0 33-23.5 56.5T720-120H240q-33 0-56.5-23.5T160-200v-160Zm242.5-97.5Q420-475 420-500t-17.5-42.5Q385-560 360-560t-42.5 17.5Q300-525 300-500t17.5 42.5Q335-440 360-440t42.5-17.5Zm240 0Q660-475 660-500t-17.5-42.5Q625-560 600-560t-42.5 17.5Q540-525 540-500t17.5 42.5Q575-440 600-440t42.5-17.5ZM320-280h320v-80H320v80Zm-80 80h480v-480H240v480Zm240-240Z"/></svg>
+            <span> Interactive Chatbot Layanan AI</span>
+          </div>
+          <h2 class="font-display text-2xl font-bold text-ink">Asisten Chatbot Layanan Support</h2>
+          <p class="text-[13px] text-inksub">Interaksi percakapan otomatis pelaporan kendala & auto-routing tiket ke PIC aktif.</p>
+        </div>
+        <button @click="activeTab = 'beranda'" class="text-[12.5px] text-brand hover:underline font-medium">
+          ← Kembali ke Beranda
+        </button>
+      </div>
+
+      <!-- CHATBOT CONTAINER CARD -->
+      <div class="bg-surface border border-line rounded-2xl shadow-lg overflow-hidden flex flex-col h-[580px]">
+        
+        <!-- BOT TOPBAR -->
+        <div class="p-4 bg-navy text-white flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="24px" fill="#FFFFFF"><path d="M160-360q-50 0-85-35t-35-85q0-50 35-85t85-35v-80q0-33 23.5-56.5T240-760h120q0-50 35-85t85-35q50 0 85 35t35 85h120q33 0 56.5 23.5T800-680v80q50 0 85 35t35 85q0 50-35 85t-85 35v160q0 33-23.5 56.5T720-120H240q-33 0-56.5-23.5T160-200v-160Zm242.5-97.5Q420-475 420-500t-17.5-42.5Q385-560 360-560t-42.5 17.5Q300-525 300-500t17.5 42.5Q335-440 360-440t42.5-17.5Zm240 0Q660-475 660-500t-17.5-42.5Q625-560 600-560t-42.5 17.5Q540-525 540-500t17.5 42.5Q575-440 600-440t42.5-17.5ZM320-280h320v-80H320v80Zm-80 80h480v-480H240v480Zm240-240Z"/></svg>
+            </div>
+            <div>
+              <div class="font-display font-bold text-[14px]">AI Chatbot Layanan IT</div>
+              <div class="text-[11.5px] text-white/70 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span x-text="chatbotState.mode === 'wizard' ? 'Step Wizard Simulator (Aktif)' : 'Live AI Mode (Gemini / OpenAI)'"></span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <!-- MODE SWITCHER TOGGLE -->
+            <div class="bg-white/10 p-1 rounded-xl flex items-center gap-1 border border-white/15 text-[11px] font-semibold">
+              <button type="button" @click="chatbotState.mode = 'wizard'; resetChatbotConversation();" :class="chatbotState.mode === 'wizard' ? 'bg-brand text-white shadow-sm' : 'text-white/70 hover:text-white'" class="px-2.5 py-1 rounded-lg transition">🧙 Wizard</button>
+              <button type="button" @click="chatbotState.mode = 'ai'; resetChatbotConversation();" :class="chatbotState.mode === 'ai' ? 'bg-amber-500 text-white shadow-sm' : 'text-white/70 hover:text-white'" class="px-2.5 py-1 rounded-lg transition">🤖 Live AI</button>
+            </div>
+            <button type="button" @click="resetChatbotConversation()" class="text-xs bg-white/10 hover:bg-white/20 text-white px-2.5 py-1.5 rounded-xl border border-white/20 transition" title="Reset Chat">
+              🔄
+            </button>
+          </div>
+        </div>
+
+        <!-- CHAT MESSAGES STREAM -->
+        <div id="chatbot-messages-container" class="flex-1 p-5 overflow-y-auto space-y-4 bg-base/40 text-[13px]">
+          <template x-for="(msg, idx) in chatbotState.messages" :key="idx">
+            <div class="flex" :class="msg.sender === 'user' ? 'justify-end' : 'justify-start'">
+              <div class="max-w-[85%] p-4 rounded-2xl space-y-2 shadow-sm"
+                   :class="msg.sender === 'user' ? 'bg-brand text-white rounded-tr-none' : 'bg-surface text-ink border border-line rounded-tl-none'">
+                <div class="flex items-center justify-between gap-2 text-[11px]" :class="msg.sender === 'user' ? 'text-white/80' : 'text-inksub'">
+                  <span class="font-bold" x-text="msg.sender === 'user' ? 'Anda (Pelapor)' : '🤖 Chatbot Layanan'"></span>
+                  <span x-text="msg.time"></span>
+                </div>
+                <div class="whitespace-pre-line leading-relaxed" x-html="msg.text"></div>
+
+                <!-- DYNAMIC OPTIONS / BUTTONS IN BOT MESSAGES -->
+                <template x-if="msg.options && msg.options.length > 0">
+                  <div class="pt-2 flex flex-wrap gap-2">
+                    <template x-for="opt in msg.options" :key="opt.label">
+                      <button type="button" @click="handleChatbotOptionClick(opt)" class="px-3 py-1.5 text-[12px] font-semibold bg-brandsoft text-brand hover:bg-brand hover:text-white rounded-xl transition border border-brand/20 shadow-sm">
+                        <span x-text="opt.label"></span>
+                      </button>
+                    </template>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </template>
+
+          <template x-if="chatbotState.isTyping">
+            <div class="flex justify-start">
+              <div class="bg-surface border border-line rounded-2xl rounded-tl-none p-3.5 text-[12.5px] text-inksub flex items-center gap-2 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-brand animate-bounce"></span>
+                <span class="w-2 h-2 rounded-full bg-brand animate-bounce [animation-delay:0.2s]"></span>
+                <span class="w-2 h-2 rounded-full bg-brand animate-bounce [animation-delay:0.4s]"></span>
+                <span>Chatbot sedang memproses...</span>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <!-- BOT INPUT BAR -->
+        <form @submit.prevent="sendChatbotUserMessage()" class="p-3 bg-surface border-t border-line flex items-center gap-2">
+          <input type="text" x-model="chatbotState.userInput" :disabled="chatbotState.isTyping || chatbotState.isFinished" placeholder="Ketik balasan Anda..." class="flex-1 px-4 py-2.5 border border-line rounded-xl bg-base text-[13px] focus:ring-2 focus:ring-brand/30 outline-none font-medium disabled:opacity-50">
+          <button type="submit" :disabled="chatbotState.isTyping || chatbotState.isFinished || !chatbotState.userInput.trim()" class="px-5 py-2.5 bg-brand hover:bg-brand/90 text-white font-semibold text-[13px] rounded-xl transition shadow-md disabled:opacity-50 flex items-center gap-1.5">
+            <span>Kirim</span> ➔
+          </button>
+        </form>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FLOATING CHATBOT LAUNCHER BUTTON -->
+  <div class="fixed bottom-6 right-6 z-40">
+    <button type="button" @click="activeTab = 'chatbot'; if(chatbotState.messages.length === 0) initChatbot();" class="flex items-center gap-2 bg-navy hover:bg-navy2 text-white px-4 py-3 rounded-full shadow-2xl border border-white/20 transition-all transform hover:scale-105">
+      <span class="relative flex h-3 w-3">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+      </span>
+      <span class="text-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="24px" fill="#ffffff"><path d="M160-360q-50 0-85-35t-35-85q0-50 35-85t85-35v-80q0-33 23.5-56.5T240-760h120q0-50 35-85t85-35q50 0 85 35t35 85h120q33 0 56.5 23.5T800-680v80q50 0 85 35t35 85q0 50-35 85t-85 35v160q0 33-23.5 56.5T720-120H240q-33 0-56.5-23.5T160-200v-160Zm242.5-97.5Q420-475 420-500t-17.5-42.5Q385-560 360-560t-42.5 17.5Q300-525 300-500t17.5 42.5Q335-440 360-440t42.5-17.5Zm240 0Q660-475 660-500t-17.5-42.5Q625-560 600-560t-42.5 17.5Q540-525 540-500t17.5 42.5Q575-440 600-440t42.5-17.5ZM320-280h320v-80H320v80Zm-80 80h480v-480H240v480Zm240-240Z"/></svg></span>
+      <span class="text-[13px] font-bold">Chatbot AI Support</span>
+    </button>
+  </div>
+
+  <!-- SUCCESS CONFIRMATION MODAL -->
+  <div x-show="showSuccessModal" x-cloak class="fixed inset-0 bg-navy/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-surface rounded-2xl border border-line shadow-2xl w-full max-w-md p-6 text-center space-y-4" @click.outside="closeSuccessModal()">
+      <div class="w-16 h-16 bg-successsoft rounded-full flex items-center justify-center mx-auto text-success">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div>
+        <h3 class="font-display font-bold text-xl text-ink">Tiket Berhasil Dibuat!</h3>
+        <p class="text-inksub text-[13px] mt-1">Laporan Anda telah diterima dan diteruskan ke tim teknisi/admin.</p>
+      </div>
+
+      <div class="p-4 bg-base rounded-xl border border-line text-center space-y-2">
+        <span class="text-[11px] uppercase tracking-wider text-inksub font-semibold">Nomor Tiket Anda</span>
+        <div class="flex items-center justify-center gap-2">
+          <div class="font-mono text-2xl font-bold text-brand tracking-wider" x-text="createdTicket?.ticket_number"></div>
+          <button type="button" @click="copyTicketNumber()" class="p-1.5 rounded-lg bg-surface border border-line text-inksub hover:text-brand hover:border-brand transition" title="Salin Nomor Tiket">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+        <div class="text-[12px] text-inksub pt-1" x-text="`Pelapor: ${createdTicket?.user?.nama || ''}`"></div>
+        <p class="text-inksub text-[13px] mt-1">Salin nomor tiket untuk referensi atau catatan Anda.</p>
+      </div>
+
+      <div class="pt-2 flex flex-col sm:flex-row gap-2">
+        <button type="button" @click="viewCreatedTicketStatus()" class="w-full bg-brand text-white font-semibold py-2.5 rounded-xl hover:bg-brand/90 transition text-[13px]">
+          Cek Status Tiket Ini
+        </button>
+        <button type="button" @click="closeSuccessModal()" class="w-full bg-base text-ink font-semibold py-2.5 rounded-xl hover:bg-line transition text-[13px]">
+          + Buat Tiket Lain
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="py-5 text-center text-[12px] text-inksub border-t border-line bg-surface">
+    &copy; {{ date('Y') }} Aplikasi Ticketing — Support & Helpdesk System.
+  </footer>
+
+  <script>
+    document.addEventListener('alpine:init', () => {
+      Alpine.data('publicTicketPortal', () => ({
+        activeTab: 'beranda',
+        users: @json($users),
+        searchPelapor: '',
+        selectedUserId: '',
+        showPelaporDropdown: false,
+        isSubmitting: false,
+        showSuccessModal: false,
+        createdTicket: null,
+
+        // Cek Status State
+        searchTicketNumber: '',
+        isSearchingStatus: false,
+        searchedTicket: null,
+        searchError: null,
+
+        // Live Chat State
+        publicChatMessages: [],
+        newPublicMessage: '',
+        isSendingPublicMessage: false,
+        publicChatPollTimer: null,
+
+        // Custom UI Toast State
+        toast: {
+          show: false,
+          message: '',
+          type: 'success'
+        },
+        showToast(msg, type = 'success') {
+          this.toast.message = msg;
+          this.toast.type = type;
+          this.toast.show = true;
+          setTimeout(() => {
+            this.toast.show = false;
+          }, 4000);
+        },
+
+        form: {
+          user_id: '',
+          nama_pelapor: '',
+          apps_id: '',
+          feature_id: '',
+          trouble_category_id: '',
+          gedung: '',
+          lantai: '',
+          description: ''
+        },
+
+        get filteredUsers() {
+          if (!this.searchPelapor || !this.searchPelapor.trim()) return [];
+          const q = this.searchPelapor.toLowerCase().trim();
+          return this.users.filter(u => 
+            u.nama.toLowerCase().includes(q) || (u.email && u.email.toLowerCase().includes(q))
+          ).slice(0, 10);
+        },
+
+        selectUser(user) {
+          this.selectedUserId = user.id;
+          this.form.user_id = user.id;
+          this.form.nama_pelapor = user.nama;
+          this.searchPelapor = user.nama;
+          this.showPelaporDropdown = false;
+        },
+
+        async submitForm() {
+          if (!this.searchPelapor || !this.searchPelapor.trim()) {
+            this.showToast('Silakan ketik Nama Pelapor terlebih dahulu!', 'warning');
+            return;
+          }
+          this.form.user_id = this.selectedUserId || '';
+          this.form.nama_pelapor = this.searchPelapor.trim();
+          this.isSubmitting = true;
+
+          try {
+            const res = await fetch('{{ route('public.ticket.store') }}', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+              },
+              body: JSON.stringify(this.form)
+            });
+
+            const data = await res.json();
+            if (data.success) {
+              this.createdTicket = data.ticket;
+              this.showSuccessModal = true;
+              this.resetForm();
+            } else {
+              this.showToast(data.message || 'Gagal mengirim tiket.', 'error');
+            }
+          } catch (err) {
+            console.error(err);
+            this.showToast('Terjadi kesalahan saat mengirim tiket.', 'error');
+          } finally {
+            this.isSubmitting = false;
+          }
+        },
+
+        async searchTicketStatus(ticketNum = null) {
+          const query = ticketNum || this.searchTicketNumber;
+          if (!query) return;
+          
+          this.searchTicketNumber = query;
+          this.isSearchingStatus = true;
+          this.searchError = null;
+          this.searchedTicket = null;
+          this.stopPublicChatPolling();
+
+          try {
+            const baseUrl = "{{ route('public.ticket.check') }}";
+            const res = await fetch(`${baseUrl}?ticket_number=${encodeURIComponent(query)}`, {
+              headers: { 'Accept': 'application/json' }
+            });
+            const data = await res.json();
+            if (data.success) {
+              this.searchedTicket = data.ticket;
+              await this.fetchPublicChatMessages();
+              this.startPublicChatPolling();
+            } else {
+              this.searchError = data.message || 'Nomor tiket tidak ditemukan.';
+            }
+          } catch (err) {
+            console.error(err);
+            this.searchError = 'Gagal terhubung ke server untuk mengecek status tiket.';
+          } finally {
+            this.isSearchingStatus = false;
+          }
+        },
+
+        scrollToBottom() {
+          setTimeout(() => {
+            const containers = document.querySelectorAll('.chat-scroll-container');
+            containers.forEach(c => {
+              c.scrollTop = c.scrollHeight;
+            });
+          }, 100);
+        },
+
+        async fetchPublicChatMessages() {
+          if (!this.searchedTicket?.id) return;
+          try {
+            const baseUrl = "{{ url('/public/tickets') }}";
+            const res = await fetch(`${baseUrl}/${this.searchedTicket.id}/messages`, {
+              headers: { 'Accept': 'application/json' }
+            });
+            const data = await res.json();
+            if (data.success) {
+              const prevCount = this.publicChatMessages.length;
+              this.publicChatMessages = data.messages;
+              if (data.messages.length > prevCount) {
+                this.scrollToBottom();
+              }
+            }
+          } catch (err) {
+            console.error(err);
+          }
+        },
+
+        startPublicChatPolling() {
+          this.stopPublicChatPolling();
+          this.publicChatPollTimer = setInterval(() => {
+            if (this.activeTab === 'cek-status' && this.searchedTicket?.id) {
+              this.fetchPublicChatMessages();
+            } else {
+              this.stopPublicChatPolling();
+            }
+          }, 3000);
+        },
+
+        stopPublicChatPolling() {
+          if (this.publicChatPollTimer) {
+            clearInterval(this.publicChatPollTimer);
+            this.publicChatPollTimer = null;
+          }
+        },
+
+        async sendPublicMessage() {
+          if (!this.newPublicMessage.trim() || !this.searchedTicket?.id) return;
+          if (this.searchedTicket?.status === 'closed' || this.searchedTicket?.feedback) {
+            this.showToast('Akses Ditolak! Tiket ini telah ditutup (Closed) atau telah diberi ulasan. Percakapan telah selesai dan tidak dapat menerima pesan baru.', 'warning');
+            return;
+          }
+          this.isSendingPublicMessage = true;
+
+          try {
+            const baseUrl = "{{ url('/public/tickets') }}";
+            const res = await fetch(`${baseUrl}/${this.searchedTicket.id}/messages`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+              },
+              body: JSON.stringify({
+                message: this.newPublicMessage,
+                sender_name: this.searchedTicket.user?.nama || 'Pelapor'
+              })
+            });
+            const data = await res.json();
+            if (data.success) {
+              this.newPublicMessage = '';
+              await this.fetchPublicChatMessages();
+              this.scrollToBottom();
+            } else {
+              this.showToast(data.message || 'Gagal mengirim pesan.', 'error');
+            }
+          } catch (err) {
+            console.error(err);
+            this.showToast('Terjadi kesalahan saat mengirim pesan.', 'error');
+          } finally {
+            this.isSendingPublicMessage = false;
+          }
+        },
+
+        viewCreatedTicketStatus() {
+          if (this.createdTicket?.ticket_number) {
+            const num = this.createdTicket.ticket_number;
+            this.closeSuccessModal();
+            this.activeTab = 'cek-status';
+            this.searchTicketStatus(num);
+          }
+        },
+
+        copyTicketNumber() {
+          if (this.createdTicket?.ticket_number) {
+            navigator.clipboard.writeText(this.createdTicket.ticket_number);
+            this.showToast('Nomor tiket berhasil disalin: ' + this.createdTicket.ticket_number, 'success');
+          }
+        },
+
+        resetForm() {
+          this.searchPelapor = '';
+          this.selectedUserId = '';
+          this.form = {
+            user_id: '',
+            nama_pelapor: '',
+            apps_id: '',
+            feature_id: '',
+            trouble_category_id: '',
+            gedung: '',
+            lantai: '',
+            description: ''
+          };
+        },
+
+        // Feedback State
+        feedbackForm: {
+          rating: 0,
+          comment: ''
+        },
+        hoverRating: 0,
+        isSubmittingFeedback: false,
+        ratingLabels: {
+          1: '⭐ Sangat Tidak Puas (1/5)',
+          2: '⭐⭐ Kurang Puas (2/5)',
+          3: '⭐⭐⭐ Cukup Puas (3/5)',
+          4: '⭐⭐⭐⭐ Puas (4/5)',
+          5: '⭐⭐⭐⭐⭐ Sangat Puas! (5/5)'
+        },
+
+        async submitFeedback() {
+          if (!this.feedbackForm.rating) {
+            this.showToast('Silakan pilih jumlah bintang rating (1 - 5)!', 'warning');
+            return;
+          }
+          this.isSubmittingFeedback = true;
+
+          try {
+            const res = await fetch('{{ route('public.ticket.feedback') }}', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+              },
+              body: JSON.stringify({
+                ticket_id: this.searchedTicket.id,
+                rating: this.feedbackForm.rating,
+                comment: this.feedbackForm.comment
+              })
+            });
+
+            const data = await res.json();
+            if (data.success) {
+              this.showToast('Terima kasih! Rating & ulasan Anda berhasil disimpan.', 'success');
+              this.searchedTicket.feedback = data.feedback;
+              this.feedbackForm = { rating: 0, comment: '' };
+            } else {
+              this.showToast(data.message || 'Gagal menyimpan rating.', 'error');
+            }
+          } catch (err) {
+            console.error(err);
+            this.showToast('Terjadi kesalahan saat mengirim rating.', 'error');
+          } finally {
+            this.isSubmittingFeedback = false;
+          }
+        },
+
+        // Riwayat State
+        searchRiwayatPelapor: '',
+        selectedRiwayatUserId: '',
+        showRiwayatDropdown: false,
+        isLoadingRiwayat: false,
+        riwayatData: null,
+
+        get filteredRiwayatUsers() {
+          if (!this.searchRiwayatPelapor || !this.searchRiwayatPelapor.trim()) return [];
+          const q = this.searchRiwayatPelapor.toLowerCase().trim();
+          return this.users.filter(u => 
+            u.nama.toLowerCase().includes(q) || (u.email && u.email.toLowerCase().includes(q))
+          ).slice(0, 10);
+        },
+
+        async selectRiwayatUser(user) {
+          this.selectedRiwayatUserId = user.id;
+          this.searchRiwayatPelapor = user.nama;
+          this.showRiwayatDropdown = false;
+          await this.fetchUserRiwayat(user.id);
+        },
+
+        async fetchUserRiwayat(userId = null) {
+          const uId = userId || this.selectedRiwayatUserId;
+          const nama = this.searchRiwayatPelapor ? this.searchRiwayatPelapor.trim() : '';
+          if (!uId && !nama) {
+            this.showToast('Silakan ketik atau pilih Nama Pelapor terlebih dahulu.', 'warning');
+            return;
+          }
+
+          this.isLoadingRiwayat = true;
+          this.riwayatData = null;
+
+          try {
+            const baseUrl = "{{ route('public.ticket.history') }}";
+            const param = uId ? `user_id=${encodeURIComponent(uId)}` : `nama=${encodeURIComponent(nama)}`;
+            const res = await fetch(`${baseUrl}?${param}`, {
+              headers: { 'Accept': 'application/json' }
+            });
+            const data = await res.json();
+            if (data.success) {
+              this.riwayatData = data;
+            } else {
+              this.showToast(data.message || 'Gagal memuat riwayat tiket.', 'error');
+            }
+          } catch (err) {
+            console.error(err);
+            this.showToast('Terjadi kesalahan saat memuat riwayat tiket.', 'error');
+          } finally {
+            this.isLoadingRiwayat = false;
+          }
+        },
+
+        closeSuccessModal() {
+          this.showSuccessModal = false;
+          this.createdTicket = null;
+        },
+
+        // CHATBOT STATE & LOGIC (SUPPORT WIZARD SIMULATOR & LIVE AI)
+        chatbotState: {
+          mode: 'wizard', // 'wizard' (default) atau 'ai'
+          step: 1,
+          isTyping: false,
+          isFinished: false,
+          userInput: '',
+          payload: {
+            nama_pelapor: 'Saripudin',
+            email_pelapor: 'saripudin@company.com',
+            app_name: '',
+            kategori_nama: '',
+            gedung: 'Gedung 2 (Tangerang)',
+            lantai: 'Lantai 7',
+            description: ''
+          },
+          messages: []
+        },
+
+        initChatbot() {
+          this.resetChatbotConversation();
+        },
+
+        resetChatbotConversation() {
+          this.chatbotState.step = 1;
+          this.chatbotState.isFinished = false;
+          this.chatbotState.isTyping = false;
+          this.chatbotState.userInput = '';
+          this.chatbotState.payload = {
+            nama_pelapor: 'Saripudin',
+            email_pelapor: null,
+            app_name: '',
+            kategori_nama: '',
+            gedung: 'Gedung 2 (Tangerang)',
+            lantai: 'Lantai 7',
+            description: ''
+          };
+          this.chatbotState.messages = [];
+
+          if (this.chatbotState.mode === 'wizard') {
+            this.pushBotMessage("Halo! 👋 Saya <strong>Asisten Step Wizard Helpdesk</strong>.\nSiapa nama lengkap Anda?", [
+              { label: 'Saripudin', value: 'Saripudin' },
+              { label: 'Budi Santoso', value: 'Budi Santoso' },
+              { label: 'Citra Dewi', value: 'Citra Dewi' }
+            ]);
+          } else {
+            this.pushBotMessage("Halo! 👋 Saya <strong>Bot Helpdesk IT (Live AI)</strong>.\nSilakan ceritakan kendala aplikasi yang Anda alami atau tanyakan seputar pemecahan masalah!");
+          }
+        },
+
+        pushBotMessage(text, options = null) {
+          const now = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+          this.chatbotState.messages.push({
+            sender: 'bot',
+            text: text,
+            options: options,
+            time: now
+          });
+          this.scrollChatbotBottom();
+        },
+
+        pushUserMessage(text) {
+          const now = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+          this.chatbotState.messages.push({
+            sender: 'user',
+            text: text,
+            options: null,
+            time: now
+          });
+          this.scrollChatbotBottom();
+        },
+
+        scrollChatbotBottom() {
+          setTimeout(() => {
+            const container = document.getElementById('chatbot-messages-container');
+            if (container) container.scrollTop = container.scrollHeight;
+          }, 100);
+        },
+
+        handleChatbotOptionClick(opt) {
+          if (this.chatbotState.isTyping || (this.chatbotState.isFinished && opt.extraData?.action !== 'check_status' && opt.extraData?.action !== 'reset')) return;
+          if (opt.extraData?.action === 'check_status') {
+            this.searchTicketStatus(opt.value);
+            this.activeTab = 'cek-status';
+          } else if (opt.extraData?.action === 'reset') {
+            this.resetChatbotConversation();
+          } else {
+            this.processChatbotStepInput(opt.label, opt.value, opt.extraData);
+          }
+        },
+
+        async sendChatbotUserMessage() {
+          if (!this.chatbotState.userInput.trim() || this.chatbotState.isTyping || this.chatbotState.isFinished) return;
+          const val = this.chatbotState.userInput.trim();
+          this.chatbotState.userInput = '';
+
+          if (this.chatbotState.mode === 'ai') {
+            await this.sendAiChatMessage(val);
+          } else {
+            this.processChatbotStepInput(val, val);
+          }
+        },
+
+        async sendAiChatMessage(userMsgText) {
+          this.pushUserMessage(userMsgText);
+          this.chatbotState.isTyping = true;
+
+          try {
+            const res = await fetch('/api/v1/chatbot/chat', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+              },
+              body: JSON.stringify({
+                message: userMsgText,
+                history: this.chatbotState.messages.slice(-8)
+              })
+            });
+
+            const data = await res.json();
+            this.chatbotState.isTyping = false;
+
+            if (data.reply) {
+              this.pushBotMessage(data.reply);
+            }
+
+            if (data.create_ticket && data.ticket_data) {
+              this.chatbotState.isTyping = true;
+              this.pushBotMessage(`⚡ AI mendeteksi data pembuatan tiket telah lengkap. Mengirimkan data ke <strong>REST API Ticketing (/api/v1/tickets/external-create)</strong>...`);
+
+              const ticketRes = await fetch('/api/v1/tickets/external-create', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Accept': 'application/json'
+                },
+                body: JSON.stringify(data.ticket_data)
+              });
+
+              const ticketResult = await ticketRes.json();
+              this.chatbotState.isTyping = false;
+
+              if (ticketResult.success && ticketResult.data) {
+                this.chatbotState.isFinished = true;
+                const d = ticketResult.data;
+                const successHtml = `🎉 <strong>TIKET BERHASIL DIBUAT OLEH AI VIA API!</strong>\n\n` +
+                  `• <strong>Nomor Tiket</strong>: <span class="font-mono font-bold text-amber-600">${d.ticket_number}</span>\n` +
+                  `• <strong>Pelapor</strong>: ${d.pelapor}\n` +
+                  `• <strong>Aplikasi</strong>: ${d.app}\n` +
+                  `• <strong>Kategori</strong>: ${d.category}\n` +
+                  `• <strong>PIC Ditugaskan</strong>: <strong class="text-brand">${d.assigned_pic}</strong>\n` +
+                  `• <strong>Status Awal</strong>: <span class="px-2 py-0.5 rounded bg-warnsoft text-warn font-bold text-[11px]">OPEN (Menunggu Konfirmasi PIC)</span>`;
+
+                this.pushBotMessage(successHtml, [
+                  { label: '🔍 Cek Status Tiket Ini', value: d.ticket_number, extraData: { action: 'check_status' } },
+                  { label: '🔄 Mulai Percakapan Baru', value: 'reset', extraData: { action: 'reset' } }
+                ]);
+
+                this.showToast(`Tiket #${d.ticket_number} berhasil dibuat oleh AI!`, 'success');
+              }
+            }
+          } catch (err) {
+            console.error(err);
+            this.chatbotState.isTyping = false;
+            this.pushBotMessage(`❌ Terjadi kesalahan jaringan saat terhubung ke server AI.`);
+          }
+        },
+
+        async processChatbotStepInput(displayLabel, actualValue, extraData = null) {
+          this.pushUserMessage(displayLabel);
+          this.chatbotState.isTyping = true;
+
+          await new Promise(r => setTimeout(r, 600));
+
+          const step = this.chatbotState.step;
+
+          if (step === 1) {
+            this.chatbotState.payload.nama_pelapor = actualValue;
+            this.chatbotState.payload.email_pelapor = null;
+            this.chatbotState.step = 2;
+            this.chatbotState.isTyping = false;
+
+            const appOptions = (this.apps || []).map(a => ({ label: a.nama, value: a.nama }));
+            this.pushBotMessage(`Halo <strong>${actualValue}</strong>! 👋\nAplikasi apa yang sedang mengalami kendala?`, appOptions);
+
+          } else if (step === 2) {
+            this.chatbotState.payload.app_name = actualValue;
+            this.chatbotState.step = 3;
+            this.chatbotState.isTyping = false;
+
+            const catOptions = (this.categories || []).map(c => ({ label: c.nama, value: c.nama }));
+            this.pushBotMessage(`Baik, kendala pada aplikasi <strong>${actualValue}</strong>.\nApa jenis/kategori permasalahan yang Anda alami?`, catOptions);
+
+          } else if (step === 3) {
+            this.chatbotState.payload.kategori_nama = actualValue;
+            this.chatbotState.step = 4;
+            this.chatbotState.isTyping = false;
+
+            const locOptions = [
+              { label: 'Gedung 2 (Tangerang) — Lantai 7', value: 'Gedung 2 (Tangerang)', extraData: { gedung: 'Gedung 2 (Tangerang)', lantai: 'Lantai 7' } },
+              { label: 'Gedung Utama (Kantor Pusat) — Lantai 3', value: 'Gedung Utama (Kantor Pusat)', extraData: { gedung: 'Gedung Utama (Kantor Pusat)', lantai: 'Lantai 3' } },
+              { label: 'Gedung Utama (Kantor Pusat) — Lantai 1', value: 'Gedung Utama (Kantor Pusat)', extraData: { gedung: 'Gedung Utama (Kantor Pusat)', lantai: 'Lantai 1' } }
+            ];
+            this.pushBotMessage(`Kategori: <strong>${actualValue}</strong>.\nDi mana lokasi Gedung & Lantai Anda saat ini?`, locOptions);
+
+          } else if (step === 4) {
+            if (extraData && extraData.gedung) {
+              this.chatbotState.payload.gedung = extraData.gedung;
+              this.chatbotState.payload.lantai = extraData.lantai;
+            } else {
+              const floorMatch = actualValue.match(/(?:lantai|lt\.?)\s*(\d+)|^\s*(\d+)\s*$/i);
+              let parsedLantai = 'Lantai 1';
+              if (floorMatch) {
+                const num = floorMatch[1] || floorMatch[2];
+                parsedLantai = 'Lantai ' + num;
+              } else if (actualValue) {
+                parsedLantai = actualValue.toLowerCase().startsWith('lantai') ? actualValue : 'Lantai ' + actualValue;
+              }
+              this.chatbotState.payload.gedung = actualValue;
+              this.chatbotState.payload.lantai = parsedLantai;
+            }
+            this.chatbotState.step = 5;
+            this.chatbotState.isTyping = false;
+
+            this.pushBotMessage(`Terima kasih. Terakhir, silakan jelaskan <strong>deskripsi kendala secara detail</strong> (contoh: User mengalami kendala gagal login pada aplikasi payroll):`);
+
+          } else if (step === 5) {
+            this.chatbotState.payload.description = actualValue;
+            this.chatbotState.step = 6;
+
+            this.pushBotMessage(`⚡ Sedang mengirimkan data ke <strong>REST API Ticketing</strong> dan melakukan auto-routing ke PIC aktif...`);
+
+            try {
+              const res = await fetch('/api/v1/tickets/external-create', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Accept': 'application/json'
+                },
+                body: JSON.stringify(this.chatbotState.payload)
+              });
+
+              const data = await res.json();
+              this.chatbotState.isTyping = false;
+
+              if (data.success && data.data) {
+                this.chatbotState.isFinished = true;
+                const d = data.data;
+                const successHtml = `🎉 <strong>TIKET BERHASIL DIBUAT VIA API!</strong>\n\n` +
+                  `• <strong>Nomor Tiket</strong>: <span class="font-mono font-bold text-amber-600">${d.ticket_number}</span>\n` +
+                  `• <strong>Pelapor</strong>: ${d.pelapor}\n` +
+                  `• <strong>Aplikasi</strong>: ${d.app}\n` +
+                  `• <strong>Kategori</strong>: ${d.category}\n` +
+                  `• <strong>PIC Ditugaskan</strong>: <strong class="text-brand">${d.assigned_pic}</strong>\n` +
+                  `• <strong>Status Awal</strong>: <span class="px-2 py-0.5 rounded bg-warnsoft text-warn font-bold text-[11px]">OPEN (Menunggu Konfirmasi PIC)</span>\n\n` +
+                  `Tiket telah dikirim ke Dashboard PIC <strong>${d.assigned_pic}</strong> dan tombol <em>Accept Task</em> telah diaktifkan.`;
+
+                this.pushBotMessage(successHtml, [
+                  { label: '🔍 Cek Status Tiket Ini', value: d.ticket_number, extraData: { action: 'check_status' } },
+                  { label: '🔄 Buat Tiket Baru via Chatbot', value: 'reset', extraData: { action: 'reset' } }
+                ]);
+
+                this.showToast(`Tiket #${d.ticket_number} berhasil dibuat via API Chatbot Layanan!`, 'success');
+              } else {
+                this.pushBotMessage(`❌ Gagal membuat tiket: ${data.message || 'Terjadi kesalahan pada server.'}`);
+              }
+
+            } catch (err) {
+              console.error(err);
+              this.chatbotState.isTyping = false;
+              this.pushBotMessage(`❌ Terjadi kesalahan jaringan saat mengirimkan tiket ke API.`);
+            }
+          } else if (this.chatbotState.isFinished) {
+            this.chatbotState.isTyping = false;
+            if (extraData?.action === 'check_status') {
+              this.searchTicketStatus(actualValue);
+              this.activeTab = 'cek-status';
+            } else {
+              this.resetChatbotConversation();
+            }
+          }
+        }
+      }));
+    });
+  </script>
+</body>
+</html>

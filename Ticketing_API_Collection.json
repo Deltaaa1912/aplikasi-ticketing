@@ -1,0 +1,265 @@
+{
+  "info": {
+    "_postman_id": "8f3b2c1a-9e4d-4e5f-b6a7-1234567890ab",
+    "name": "Aplikasi Ticketing & AI Chatbot API Collection",
+    "description": "Koleksi Postman API untuk Aplikasi Ticketing, Integrasi Chatbot AI (Gemini/OpenAI), dan Service Portal Layanan.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": " Module AI Chatbot",
+      "item": [
+        {
+          "name": "Chatbot AI Interaktif",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Saya mau buat tiket kendala Aplikasi Absensi di Gedung Utama lantai 3 atas nama Budi Santoso, error GPS Timeout\",\n  \"history\": [\n    {\n      \"sender\": \"user\",\n      \"text\": \"Halo\"\n    },\n    {\n      \"sender\": \"bot\",\n      \"text\": \"Halo! Saya Bot Helpdesk IT. Ada yang bisa saya bantu?\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/chatbot/chat",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "chatbot",
+                "chat"
+              ]
+            },
+            "description": "Endpoint interaksi percakapan dengan AI Chatbot (Google Gemini / OpenAI). Mengembalikan respon troubleshooting atau JSON trigger `create_ticket: true` jika data pelaporan sudah lengkap."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": " Module Ticket Management (API External)",
+      "item": [
+        {
+          "name": "External Create Ticket (Chatbot / Service External)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_pelapor\": \"Fahmi Pratama\",\n  \"app_name\": \"Portal MBKM\",\n  \"kategori_nama\": \"Akses & Login\",\n  \"gedung\": \"Gedung Utama\",\n  \"lantai\": \"Lantai 4\",\n  \"description\": \"Gagal login ke Portal MBKM dengan pesan error credentials invalid padahal password sudah sesuai.\",\n  \"priority\": \"high\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/external-create",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                "external-create"
+              ]
+            },
+            "description": "Endpoint backend pembuatan tiket dari Apps Layanan / Chatbot. Pelapor tidak wajib memiliki email, lokasi lantai otomatis diformat, dan aplikasi/kategori dipetakan otomatis ke Master Data."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": " Module Portal Publik (Guest Access)",
+      "item": [
+        {
+          "name": "Cek Status Tiket",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cek-tiket/TCK-2026-0001",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cek-tiket",
+                "TCK-2026-0001"
+              ]
+            },
+            "description": "Mengecek status terkini, PIC yang menangani, dan riwayat progress tiket berdasarkan Nomor Tiket."
+          },
+          "response": []
+        },
+        {
+          "name": "Riwayat Tiket Pelapor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/riwayat-tiket/:user_id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "riwayat-tiket",
+                ":user_id"
+              ],
+              "variable": [
+                {
+                  "key": "user_id",
+                  "value": "9b12a84c-321e-4501-8f43-9821a716c022",
+                  "description": "ID User Pelapor (UUID)"
+                }
+              ]
+            },
+            "description": "Mengambil seluruh daftar tiket yang pernah dibuat oleh user/pelapor tertentu."
+          },
+          "response": []
+        },
+        {
+          "name": "Submit Ticket Feedback & Rating",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ticket_id\": \"9b12a84c-321e-4501-8f43-9821a716c022\",\n  \"rating\": 5,\n  \"comment\": \"Pelayanan sangat cepat dan ramah, terima kasih IT Support!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/rating-tiket",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rating-tiket"
+              ]
+            },
+            "description": "Memberikan rating bintang (1-5) dan ulasan setelah tiket dinyatakan selesai (Resolved)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": " Module Chat & Messages Tiket",
+      "item": [
+        {
+          "name": "Get Messages Tiket",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/public/tickets/:ticket_id/messages",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "public",
+                "tickets",
+                ":ticket_id",
+                "messages"
+              ],
+              "variable": [
+                {
+                  "key": "ticket_id",
+                  "value": "9b12a84c-321e-4501-8f43-9821a716c022",
+                  "description": "ID Tiket (UUID)"
+                }
+              ]
+            },
+            "description": "Mengambil pesan chat antara Pelapor dan PIC petugas penanganan tiket."
+          },
+          "response": []
+        },
+        {
+          "name": "Send Message Tiket",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Apakah perbaikan sudah selesai diuji?\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/public/tickets/:ticket_id/messages",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "public",
+                "tickets",
+                ":ticket_id",
+                "messages"
+              ],
+              "variable": [
+                {
+                  "key": "ticket_id",
+                  "value": "9b12a84c-321e-4501-8f43-9821a716c022",
+                  "description": "ID Tiket (UUID)"
+                }
+              ]
+            },
+            "description": "Kirim pesan percakapan baru terkait tiket."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    }
+  ]
+}
