@@ -51,3 +51,6 @@ Thumbs.db
 # Postman workspace
 /.postman
 /postman
+
+# Postman collection
+/Ticketing_API_Collection.json
