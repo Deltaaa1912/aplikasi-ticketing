@@ -140,7 +140,7 @@
     <template x-if="broadcastList.length > 0">
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-1">
         <template x-for="bt in broadcastList" :key="bt.id">
-          <div class="bg-surface border border-amber-500/40 hover:border-amber-500 rounded-xl p-4 shadow-sm space-y-3 transition transform hover:-translate-y-0.5 relative flex flex-col justify-between">
+          <div class="bg-surface border border-amber-500/40 hover:border-amber-500 rounded-xl p-4 space-y-3 transition transform hover:-translate-y-0.5 relative flex flex-col justify-between">
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2 border-b border-line pb-2">
                 <div class="flex items-center gap-2">

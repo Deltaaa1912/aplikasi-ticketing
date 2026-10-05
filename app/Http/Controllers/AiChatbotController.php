@@ -41,7 +41,7 @@ class AiChatbotController extends Controller
 
         // Ambil Master Data Aplikasi & Kategori Aktif untuk dikirim ke System Prompt AI
         $activeApps = ManajemenApp::where('status_aktif', true)->pluck('nama')->toArray();
-        $activeCats = TroubleCategory::where('status_aktif', true)->pluck('nama')->toArray();
+        $activeCats = TroubleCategory::pluck('nama')->toArray();
 
         $appsListStr = !empty($activeApps) ? implode(', ', $activeApps) : 'Sistem Payroll, Portal MBKM, Apps Absensi';
         $catsListStr = !empty($activeCats) ? implode(', ', $activeCats) : 'Akses & Login, Modul / Fitur Error, Database / Data Hilang';
@@ -50,20 +50,24 @@ class AiChatbotController extends Controller
         $systemPrompt = "Anda adalah 'Bot Helpdesk IT', asisten AI resmi untuk Portal Aplikasi Ticketing. " .
             "Tugas Anda adalah melayani kendala user dengan ramah dalam Bahasa Indonesia.\n" .
             "Daftar Aplikasi yang didukung: [{$appsListStr}].\n" .
-            "Daftar Kategori Kendala: [{$catsListStr}].\n\n" .
-            "Instruksi Penting:\n" .
-            "1. Jawab pertanyaan user mengenai masalah IT dengan bantuan pemecahan masalah (troubleshooting) sederhana.\n" .
-            "2. Jika user ingin membuat tiket kendala/melaporkan error, kumpulkan informasi berikut dari user:\n" .
+            "Daftar Kategori Kendala resmi di database: [{$catsListStr}].\n\n" .
+            "ALUR PELAYANAN CHATBOT (SANGAT PENTING):\n" .
+            "1. TAHAP SOLUSI/TROUBLESHOOTING: Pada pesan pertama user yang menceritakan masalah, berikan penjelasan langkah-langkah pemecahan masalah (troubleshooting) sederhana terlebih dahulu. JANGAN LANGSUNG MEMBUAT TIKET.\n" .
+            "2. TAHAP PENGUMPULAN DATA: Jika kendala belum terselesaikan atau user meminta dibuatkan tiket, mintalah detail yang belum lengkap dari user:\n" .
             "   - Nama Pelapor\n" .
-            "   - Nama Aplikasi yang bermasalah\n" .
-            "   - Kategori Kendala\n" .
-            "   - Gedung & Lantai (Contoh: 'Gedung Utama', lantai: 'Lantai 6')\n" .
-            "   - Deskripsi Kendala\n" .
+            "   - Nama Aplikasi yang bermasalah (Pilih dari: {$appsListStr})\n" .
+            "   - Gedung & Lantai (Contoh: 'Gedung Utama', lantai: 'Lantai 3')\n" .
+            "   - Detail Deskripsi Kendala\n" .
             "   Catatan: Pelapor TIDAK MEMERLUKAN email.\n" .
-            "3. Jika SEMUA informasi di atas sudah lengkap dan user mengonfirmasi pemesanan tiket, buatlah respon JSON valid persis dengan format:\n" .
+            "3. TAHAP PEMBUATAN TIKET OTOMATIS: HANYA jika user sudah mengonfirmasi pembuatan tiket atau memberikan detail pelaporannya, sertakan struktur JSON valid persis di AKHIR balasan Anda:\n" .
             "   AUTO_CREATE_TICKET:{\"create_ticket\":true,\"ticket_data\":{\"nama_pelapor\":\"...\",\"app_name\":\"...\",\"kategori_nama\":\"...\",\"gedung\":\"...\",\"lantai\":\"...\",\"description\":\"...\"}}\n" .
-            "PENTING SANGAT KHUSUS MASTER DATA: Selalu prioritaskan Nama Aplikasi dari daftar [{$appsListStr}] dan Kategori Kendala dari daftar [{$catsListStr}]. Jika kendala atau aplikasi yang disebutkan pengguna tidak terdaftar pada Master Data tersebut, gunakan nama 'Lainnya' atau 'Umum'.\n" .
-            "PENTING SANGAT KHUSUS BIDANG LANTAI: Jika user menyebutkan angka lantai (misal: '6', 'lantai 6', 'lt 4', 'lantai 12'), wajib isi bidang 'lantai' dengan format 'Lantai X' (misal: 'Lantai 6'). JANGAN mengosongkan atau mengubahnya menjadi Lantai 1 jika user menyebut angka lain!";
+            "   JANGAN PERNAH menyertakan tag AUTO_CREATE_TICKET jika Anda hanya sedang memberikan petunjuk troubleshooting!\n\n" .
+            "PENTING SANGAT KHUSUS MASTER DATA KATEGORI:\n" .
+            "- Jika kendala terkait jaringan / internet / wi-fi / LAN / koneksi / server ➔ WAJIB set kategori_nama: 'Jaringan & Server'.\n" .
+            "- Jika kendala terkait login / password / lupa password / akses akun ➔ WAJIB set kategori_nama: 'Akses & Login'.\n" .
+            "- Jika kendala terkait bug / error fitur / aplikasi crash ➔ WAJIB set kategori_nama: 'Bug Sistem'.\n" .
+            "- Selalu prioritaskan Nama Kategori dari daftar [{$catsListStr}]. Jika tidak pasti, gunakan 'Lainnya'.\n\n" .
+            "PENTING SANGAT KHUSUS BIDANG LANTAI: Jika user menyebutkan angka lantai (misal: '6', 'lantai 6', 'lt 4', 'lantai 12'), wajib isi bidang 'lantai' dengan format 'Lantai X' (misal: 'Lantai 6').";
 
         try {
             if ($provider === 'openai') {
@@ -112,27 +116,34 @@ class AiChatbotController extends Controller
             'parts' => [['text' => $userMessage]]
         ];
 
-        $url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" . $apiKey;
+        $models = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash'];
+        $lastError = null;
+        $lastStatus = 500;
 
-        $response = Http::withHeaders([
-            'Content-Type' => 'application/json',
-        ])->post($url, [
-            'contents' => $contents
-        ]);
+        foreach ($models as $model) {
+            $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key=" . trim($apiKey);
 
-        if ($response->failed()) {
+            $response = Http::withHeaders([
+                'Content-Type' => 'application/json',
+            ])->post($url, [
+                'contents' => $contents
+            ]);
+
+            if ($response->successful()) {
+                $resData = $response->json();
+                $replyText = $resData['candidates'][0]['content']['parts'][0]['text'] ?? 'Maaf, AI tidak memberikan respon.';
+                return $this->parseAiReply($replyText, $userMessage);
+            }
+
             $errBody = $response->json();
-            $msg = $errBody['error']['message'] ?? $response->body();
-            return response()->json([
-                'success' => false,
-                'reply' => "Error Gemini API ({$response->status()}): {$msg}"
-            ], $response->status());
+            $lastError = $errBody['error']['message'] ?? $response->body();
+            $lastStatus = $response->status();
         }
 
-        $resData = $response->json();
-        $replyText = $resData['candidates'][0]['content']['parts'][0]['text'] ?? 'Maaf, AI tidak memberikan respon.';
-
-        return $this->parseAiReply($replyText);
+        return response()->json([
+            'success' => false,
+            'reply' => "Error Gemini API ({$lastStatus}): {$lastError}"
+        ], $lastStatus);
     }
 
     /**
@@ -172,13 +183,13 @@ class AiChatbotController extends Controller
         $resData = $response->json();
         $replyText = $resData['choices'][0]['message']['content'] ?? 'Maaf, AI tidak memberikan respon.';
 
-        return $this->parseAiReply($replyText);
+        return $this->parseAiReply($replyText, $userMessage);
     }
 
     /**
      * Extract JSON ticket data dari balasan AI jika AI membuat tiket
      */
-    private function parseAiReply($replyText)
+    private function parseAiReply($replyText, $userMessage = '')
     {
         $createTicket = false;
         $ticketData = null;

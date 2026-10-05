@@ -90,7 +90,6 @@ class ApiTicketController extends Controller
             $category = TroubleCategory::where('nama', 'LIKE', '%Lainnya%')
                 ->orWhere('nama', 'LIKE', '%Umum%')
                 ->first() 
-                ?? TroubleCategory::where('status_aktif', true)->first() 
                 ?? TroubleCategory::first();
         }
 
