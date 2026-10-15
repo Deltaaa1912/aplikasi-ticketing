@@ -58,7 +58,7 @@
             "php-http/discovery": true
         },
         "audit": {
-            "block": false
+            "block-insecure": false
         }
     },
     "minimum-stability": "stable",

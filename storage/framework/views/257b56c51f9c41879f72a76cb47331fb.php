@@ -77,7 +77,7 @@
   </div>
 
   <!-- HEADER BRANDING & NAVIGATION TABS -->
-  <header class="bg-navy text-white border-b border-white/10 sticky top-0 z-40 shadow-md">
+  <header class="bg-navy text-white border-b border-white/10 sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       
       <!-- LOGO & BRAND -->
@@ -121,7 +121,7 @@
 
         <button @click="activeTab = 'chatbot'; if(chatbotState.messages.length === 0) initChatbot();" 
                 :class="activeTab === 'chatbot' ? 'bg-amber-500 text-white font-bold shadow-sm' : 'text-amber-300 hover:text-white hover:bg-white/10 font-medium'"
-                class="px-3.5 py-1.5 rounded-lg transition duration-150 flex items-center gap-1.5 border border-amber-500/30 whitespace-nowrap shrink-0">
+                class="px-3.5 py-1.5 rounded-lg transition duration-150 flex items-center gap-1.5 whitespace-nowrap shrink-0">
           <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="24px" fill="CurrentColor"><path d="M160-360q-50 0-85-35t-35-85q0-50 35-85t85-35v-80q0-33 23.5-56.5T240-760h120q0-50 35-85t85-35q50 0 85 35t35 85h120q33 0 56.5 23.5T800-680v80q50 0 85 35t35 85q0 50-35 85t-85 35v160q0 33-23.5 56.5T720-120H240q-33 0-56.5-23.5T160-200v-160Zm242.5-97.5Q420-475 420-500t-17.5-42.5Q385-560 360-560t-42.5 17.5Q300-525 300-500t17.5 42.5Q335-440 360-440t42.5-17.5Zm240 0Q660-475 660-500t-17.5-42.5Q625-560 600-560t-42.5 17.5Q540-525 540-500t17.5 42.5Q575-440 600-440t42.5-17.5ZM320-280h320v-80H320v80Zm-80 80h480v-480H240v480Zm240-240Z"/></svg>
           <span>Chatbot AI Support</span>
         </button>
@@ -336,7 +336,7 @@
             </p>
           </div>
 
-          <!-- LOKASI: GEDUNG & LANTAI (WAJIB) -->
+          <!-- LOKASI: GEDUNG & LANTAI -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-inksub font-medium mb-1">Gedung / Lokasi <span class="text-crit">*</span></label>
@@ -516,7 +516,7 @@
 
             <div class="grid grid-cols-4 gap-2 relative z-10 text-center">
               
-              <!-- STEP 1: OPEN (RING BIRU) -->
+              <!-- STEP 1: OPEN -->
               <div class="space-y-2">
                 <div :class="searchedTicket?.status === 'open' ? 'scale-125 border-brand border-[6px] shadow-lg shadow-brand/30 ring-4 ring-brand/20' : 'border-brand border-[5px] shadow-sm'"
                      class="w-7 h-7 rounded-full bg-surface mx-auto transition-all duration-300"></div>
@@ -526,7 +526,7 @@
                 </div>
               </div>
 
-              <!-- STEP 2: PENDING (RING KUNING TIMBUL KETIKA PENDING) -->
+              <!-- STEP 2: PENDING -->
               <div class="space-y-2">
                 <div :class="['in_progress', 'pending'].includes(searchedTicket?.status) ? 'scale-125 border-warn border-[6px] shadow-xl shadow-warn/40 ring-4 ring-warn/20' : (['escalated', 'resolved', 'closed'].includes(searchedTicket?.status) ? 'border-warn border-[5px] shadow-sm' : 'border-line border-[3px] opacity-60')"
                      class="w-7 h-7 rounded-full bg-surface mx-auto transition-all duration-300"></div>
@@ -536,7 +536,7 @@
                 </div>
               </div>
 
-              <!-- STEP 3: ESKALASI (RING MERAH TIMBUL KETIKA ESKALASI) -->
+              <!-- STEP 3: ESKALASI -->
               <div class="space-y-2">
                 <div :class="searchedTicket?.status === 'escalated' ? 'scale-125 border-crit border-[6px] shadow-xl shadow-crit/40 ring-4 ring-crit/20' : (['resolved', 'closed'].includes(searchedTicket?.status) ? 'border-crit border-[5px] shadow-sm' : 'border-line border-[3px] opacity-60')"
                      class="w-7 h-7 rounded-full bg-surface mx-auto transition-all duration-300"></div>
@@ -546,7 +546,7 @@
                 </div>
               </div>
 
-              <!-- STEP 4: CLOSED (RING HIJAU TIMBUL KETIKA CLOSED) -->
+              <!-- STEP 4: CLOSED -->
               <div class="space-y-2">
                 <div :class="['resolved', 'closed'].includes(searchedTicket?.status) ? 'scale-125 border-success border-[6px] shadow-lg shadow-success/30 ring-4 ring-success/20' : 'border-line border-[3px] opacity-60'"
                      class="w-7 h-7 rounded-full bg-surface mx-auto transition-all duration-300"></div>
@@ -580,7 +580,7 @@
 
           <div>
             <span class="text-inksub block font-medium">PIC yang Menangani:</span>
-            <span class="font-semibold text-brand" x-text="searchedTicket?.pic ? searchedTicket.pic.nama : 'Memuat PIC...'"></span>
+            <span class="font-semibold text-brand" x-text="searchedTicket?.pic ? searchedTicket.pic.nama : 'Mencari PIC...'"></span>
           </div>
 
           <div class="sm:col-span-2 border-t border-line/60 pt-2">
@@ -615,7 +615,8 @@
               <div class="p-6 bg-gradient-to-br from-brandsoft/60 via-surface to-warnsoft/30 border border-brand/20 rounded-2xl space-y-4 shadow-sm">
                 <div class="text-center space-y-1">
                   <div class="inline-flex items-center gap-1 text-[12px] font-semibold text-brand bg-brandsoft px-3 py-1 rounded-full border border-brand/20">
-                    <span>⭐ Penilaian Kepuasan Layanan</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="48 -912 864 864" width="18px" fill="#f4c024"><path d="m243-144 63-266L96-589l276-24 108-251 108 252 276 23-210 179 63 266-237-141-237 141Z"/></svg>   
+                    <span>Penilaian Kepuasan Layanan</span>
                   </div>
                   <h4 class="font-display font-bold text-lg text-ink">Bagaimana Layanan Penanganan Tiket Ini?</h4>
                   <p class="text-[12.5px] text-inksub">Tiket Anda telah diselesaikan. Berikan rating dan ulasan untuk membantu meningkatkan kualitas layanan kami.</p>
@@ -893,10 +894,10 @@
       </div>
 
       <!-- CHATBOT CONTAINER CARD -->
-      <div class="bg-surface border border-line rounded-2xl shadow-lg overflow-hidden flex flex-col h-[580px]">
+      <div class="bg-surface border border-line rounded-2xl overflow-hidden flex flex-col h-[600px]">
         
         <!-- BOT TOPBAR -->
-        <div class="p-4 bg-navy text-white flex items-center justify-between gap-3">
+        <div class="p-4 bg-navy text-white flex items-center justify-between gap-3 shrink-0">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
               <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="24px" fill="#FFFFFF"><path d="M160-360q-50 0-85-35t-35-85q0-50 35-85t85-35v-80q0-33 23.5-56.5T240-760h120q0-50 35-85t85-35q50 0 85 35t35 85h120q33 0 56.5 23.5T800-680v80q50 0 85 35t35 85q0 50-35 85t-85 35v160q0 33-23.5 56.5T720-120H240q-33 0-56.5-23.5T160-200v-160Zm242.5-97.5Q420-475 420-500t-17.5-42.5Q385-560 360-560t-42.5 17.5Q300-525 300-500t17.5 42.5Q335-440 360-440t42.5-17.5Zm240 0Q660-475 660-500t-17.5-42.5Q625-560 600-560t-42.5 17.5Q540-525 540-500t17.5 42.5Q575-440 600-440t42.5-17.5ZM320-280h320v-80H320v80Zm-80 80h480v-480H240v480Zm240-240Z"/></svg>
@@ -912,11 +913,11 @@
           <div class="flex items-center gap-2">
             <!-- MODE SWITCHER TOGGLE -->
             <div class="bg-white/10 p-1 rounded-xl flex items-center gap-1 border border-white/15 text-[11px] font-semibold">
-              <button type="button" @click="chatbotState.mode = 'wizard'; resetChatbotConversation();" :class="chatbotState.mode === 'wizard' ? 'bg-brand text-white shadow-sm' : 'text-white/70 hover:text-white'" class="px-2.5 py-1 rounded-lg transition">🧙 Wizard</button>
-              <button type="button" @click="chatbotState.mode = 'ai'; resetChatbotConversation();" :class="chatbotState.mode === 'ai' ? 'bg-amber-500 text-white shadow-sm' : 'text-white/70 hover:text-white'" class="px-2.5 py-1 rounded-lg transition">🤖 Live AI</button>
+              <button type="button" @click="chatbotState.mode = 'wizard'; resetChatbotConversation();" :class="chatbotState.mode === 'wizard' ? 'bg-brand text-white shadow-sm' : 'text-white/70 hover:text-white'" class="px-2.5 py-1 rounded-lg transition">Wizard</button>
+              <button type="button" @click="chatbotState.mode = 'ai'; resetChatbotConversation();" :class="chatbotState.mode === 'ai' ? 'bg-amber-500 text-white shadow-sm' : 'text-white/70 hover:text-white'" class="px-2.5 py-1 rounded-lg transition">Live AI</button>
             </div>
             <button type="button" @click="resetChatbotConversation()" class="text-xs bg-white/10 hover:bg-white/20 text-white px-2.5 py-1.5 rounded-xl border border-white/20 transition" title="Reset Chat">
-              🔄
+              <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="48 -912 864 864" width="18px" fill="#e3e3e3"><path d="M216-192v-72h74q-45-40-71.5-95.5T192-480q0-101 61-177.5T408-758v75q-63 23-103.5 77.5T264-480q0 48 19.5 89t52.5 70v-63h72v192H216Zm336-10v-75q63-23 103.5-77.5T696-480q0-48-19.5-89T624-639v63h-72v-192h192v72h-74q45 40 71.5 95.5T768-480q0 101-61 177.5T552-202Z"/></svg>
             </button>
           </div>
         </div>
@@ -926,16 +927,26 @@
           <template x-for="(msg, idx) in chatbotState.messages" :key="idx">
             <div class="flex" :class="msg.sender === 'user' ? 'justify-end' : 'justify-start'">
               <div class="max-w-[85%] p-4 rounded-2xl space-y-2 shadow-sm"
-                   :class="msg.sender === 'user' ? 'bg-brand text-white rounded-tr-none' : 'bg-surface text-ink border border-line rounded-tl-none'">
+                  :class="msg.sender === 'user' ? 'bg-brand text-white rounded-tr-none' : 'bg-surface text-ink border border-line rounded-tl-none'">
+          
+                <!-- Header Pesan -->
                 <div class="flex items-center justify-between gap-2 text-[11px]" :class="msg.sender === 'user' ? 'text-white/80' : 'text-inksub'">
-                  <span class="font-bold" x-text="msg.sender === 'user' ? 'Anda (Pelapor)' : '🤖 Chatbot Layanan'"></span>
+                  <!-- Grup Ikon & Nama Pengirim -->
+                  <div class="flex items-center gap-1.5 font-bold">
+                    <svg x-show="msg.sender !== 'user'" xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="48 -912 864 864" width="16px" fill="currentColor">
+                      <path d="M192-384q-40 0-68-28t-28-68q0-40 28-68t68-28v-72q0-29.7 21.15-50.85Q234.3-720 264-720h120q0-40 28-68t68-28q40 0 68 28t28 68h120q29.7 0 50.85 21.15Q768-677.7 768-648v72q40 0 68 28t28 68q0 40-28 68t-68 28v168q0 29.7-21.16 50.85Q725.68-144 695.96-144H263.72Q234-144 213-165.15T192-216v-168Zm202-86q14-14 14-34t-14-34q-14-14-34-14t-34 14q-14 14-14 34t14 34q14 14 34 14t34-14Zm228 0q14-14 14-34t-14-34q-14-14-34-14t-34 14q-14 14-14 34t14 34q14 14 34 14t34-14ZM336-312h288v-72H336v72Zm-72 96h432v-432H264v432Zm216-216Z"/>
+                    </svg>
+                    <span x-text="msg.sender === 'user' ? 'Anda (Pelapor)' : 'Chatbot Layanan'"></span>
+                  </div>
+                  <!-- Timestamp -->
                   <span x-text="msg.time"></span>
                 </div>
+
                 <div class="whitespace-pre-line leading-relaxed" x-html="msg.text"></div>
 
                 <!-- DYNAMIC OPTIONS / BUTTONS IN BOT MESSAGES -->
                 <template x-if="msg.options && msg.options.length > 0">
-                  <div class="pt-2 flex flex-wrap gap-2">
+                  <div class="pt-2 flex flex-wrap gap-2 border-t border-line/20 mt-2">
                     <template x-for="opt in msg.options" :key="opt.label">
                       <button type="button" @click="handleChatbotOptionClick(opt)" class="px-3 py-1.5 text-[12px] font-semibold bg-brandsoft text-brand hover:bg-brand hover:text-white rounded-xl transition border border-brand/20 shadow-sm">
                         <span x-text="opt.label"></span>
@@ -960,7 +971,7 @@
         </div>
 
         <!-- BOT INPUT BAR -->
-        <form @submit.prevent="sendChatbotUserMessage()" class="p-3 bg-surface border-t border-line flex items-center gap-2">
+        <form @submit.prevent="sendChatbotUserMessage()" class="p-3 bg-surface border-t border-line flex items-center gap-2 shrink-0">
           <input type="text" x-model="chatbotState.userInput" :disabled="chatbotState.isTyping || chatbotState.isFinished" placeholder="Ketik balasan Anda..." class="flex-1 px-4 py-2.5 border border-line rounded-xl bg-base text-[13px] focus:ring-2 focus:ring-brand/30 outline-none font-medium disabled:opacity-50">
           <button type="submit" :disabled="chatbotState.isTyping || chatbotState.isFinished || !chatbotState.userInput.trim()" class="px-5 py-2.5 bg-brand hover:bg-brand/90 text-white font-semibold text-[13px] rounded-xl transition shadow-md disabled:opacity-50 flex items-center gap-1.5">
             <span>Kirim</span> ➔
@@ -1514,7 +1525,7 @@
 
             if (data.create_ticket && data.ticket_data) {
               this.chatbotState.isTyping = true;
-              this.pushBotMessage(`⚡ AI mendeteksi data pembuatan tiket telah lengkap. Mengirimkan data ke <strong>REST API Ticketing (/api/v1/tickets/external-create)</strong>...`);
+              this.pushBotMessage(`AI mendeteksi data pembuatan tiket telah lengkap. Mengirimkan data ke <strong>REST API Ticketing</strong>...`);
 
               const ticketRes = await fetch('/api/v1/tickets/external-create', {
                 method: 'POST',
@@ -1531,7 +1542,7 @@
               if (ticketResult.success && ticketResult.data) {
                 this.chatbotState.isFinished = true;
                 const d = ticketResult.data;
-                const successHtml = `🎉 <strong>TIKET BERHASIL DIBUAT OLEH AI VIA API!</strong>\n\n` +
+                const successHtml = `<strong>TIKET BERHASIL DIBUAT OLEH AI VIA API!</strong>\n\n` +
                   `• <strong>Nomor Tiket</strong>: <span class="font-mono font-bold text-amber-600">${d.ticket_number}</span>\n` +
                   `• <strong>Pelapor</strong>: ${d.pelapor}\n` +
                   `• <strong>Aplikasi</strong>: ${d.app}\n` +
@@ -1540,8 +1551,8 @@
                   `• <strong>Status Awal</strong>: <span class="px-2 py-0.5 rounded bg-warnsoft text-warn font-bold text-[11px]">OPEN (Menunggu Konfirmasi PIC)</span>`;
 
                 this.pushBotMessage(successHtml, [
-                  { label: '🔍 Cek Status Tiket Ini', value: d.ticket_number, extraData: { action: 'check_status' } },
-                  { label: '🔄 Mulai Percakapan Baru', value: 'reset', extraData: { action: 'reset' } }
+                  { label: 'Cek Status Tiket Ini', value: d.ticket_number, extraData: { action: 'check_status' } },
+                  { label: 'Mulai Percakapan Baru', value: 'reset', extraData: { action: 'reset' } }
                 ]);
 
                 this.showToast(`Tiket #${d.ticket_number} berhasil dibuat oleh AI!`, 'success');
@@ -1616,7 +1627,7 @@
             this.chatbotState.payload.description = actualValue;
             this.chatbotState.step = 6;
 
-            this.pushBotMessage(`⚡ Sedang mengirimkan data ke <strong>REST API Ticketing (/api/v1/tickets/external-create)</strong> dan melakukan auto-routing ke PIC aktif...`);
+            this.pushBotMessage(`Sedang mengirimkan data ke dan melakukan auto-routing ke PIC aktif...`);
 
             try {
               const res = await fetch('/api/v1/tickets/external-create', {
@@ -1634,7 +1645,7 @@
               if (data.success && data.data) {
                 this.chatbotState.isFinished = true;
                 const d = data.data;
-                const successHtml = `🎉 <strong>TIKET BERHASIL DIBUAT VIA API!</strong>\n\n` +
+                const successHtml = `<strong>TIKET BERHASIL DIBUAT VIA API!</strong>\n\n` +
                   `• <strong>Nomor Tiket</strong>: <span class="font-mono font-bold text-amber-600">${d.ticket_number}</span>\n` +
                   `• <strong>Pelapor</strong>: ${d.pelapor}\n` +
                   `• <strong>Aplikasi</strong>: ${d.app}\n` +
@@ -1644,9 +1655,10 @@
                   `Tiket telah dikirim ke Dashboard PIC <strong>${d.assigned_pic}</strong> dan tombol <em>Accept Task</em> telah diaktifkan.`;
 
                 this.pushBotMessage(successHtml, [
-                  { label: '🔍 Cek Status Tiket Ini', value: d.ticket_number, extraData: { action: 'check_status' } },
-                  { label: '🔄 Buat Tiket Baru via Chatbot', value: 'reset', extraData: { action: 'reset' } }
+                  { label: 'Cek Status Tiket Ini', value: d.ticket_number, extraData: { action: 'check_status' } },
+                  { label: 'Buat Tiket Baru via Chatbot', value: 'reset', extraData: { action: 'reset' } }
                 ]);
+                
 
                 this.showToast(`Tiket #${d.ticket_number} berhasil dibuat via API Chatbot Layanan!`, 'success');
               } else {

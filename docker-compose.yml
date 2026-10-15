@@ -1,42 +1,38 @@
-version: '3.8'
-
 services:
   app:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: ticketing-app
-    ports:
-      - "9000:80"
+    container_name: ticketing_app
+    working_dir: /var/www/html
+    env_file:
+      - .env
     volumes:
       - .:/var/www/html
-    environment:
-      APP_ENV: local
-      APP_DEBUG: "true"
-      APP_URL: http://localhost:9000
-      DB_CONNECTION: mysql
-      DB_HOST: db
-      DB_PORT: 3306
-      DB_DATABASE: db_ticketing
-      DB_USERNAME: user
-      DB_PASSWORD: password
-    depends_on:
-      - db
-    restart: unless-stopped
+      - app_storage:/var/www/html/storage
+      - app_bootstrap:/var/www/html/bootstrap/cache
+    networks:
+      - ticketing_network
 
-  db:
-    image: mysql:8.0
-    container_name: ticketing-db
+  nginx:
+    image: nginx:alpine
+    container_name: ticketing_nginx
     ports:
-      - "3307:3306"
-    environment:
-      MYSQL_DATABASE: db_ticketing
-      MYSQL_USER: user
-      MYSQL_PASSWORD: password
-      MYSQL_ROOT_PASSWORD: rootpassword
+      - "7700:80"
     volumes:
-      - db_data:/var/lib/mysql
-    restart: unless-stopped
+      - .:/var/www/html
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - ticketing_network
+    depends_on:
+      - app
+
+networks:
+  ticketing_network:
+    driver: bridge
 
 volumes:
-  db_data:
+  app_storage:
+    driver: local
+  app_bootstrap:
+    driver: local

@@ -92,10 +92,22 @@
                         </td>
                         <td class="px-5 py-3.5 text-inksub">{{ $user->department->nama ?? '-' }}</td>
                         <td class="px-5 py-3.5 whitespace-nowrap">
-                            <span class="inline-flex items-center gap-1.5 text-[12px] font-medium {{ $user->status_aktif ? 'text-success' : 'text-inksub' }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $user->status_aktif ? 'bg-success' : 'bg-inksub' }}"></span>
-                                {{ $user->status_aktif ? 'Aktif' : 'Non-aktif' }}
-                            </span>
+                            @if(!$user->status_aktif)
+                                <span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-crit">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-crit"></span>
+                                    Non-aktif
+                                </span>
+                            @elseif($user->is_online)
+                                <span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-success">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></span>
+                                    Online
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-inksub">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+                                    Offline
+                                </span>
+                            @endif
                         </td>
                         <td class="px-5 py-3.5 text-inksub text-[12px] whitespace-nowrap font-mono">
                             {{ $user->last_login_at ? $user->last_login_at->format('d M Y, H:i') : 'Belum Login' }}
@@ -165,10 +177,22 @@
                         </td>
                         <td class="px-5 py-3.5 text-inksub">{{ $user->department->nama ?? '-' }}</td>
                         <td class="px-5 py-3.5 whitespace-nowrap">
-                            <span class="inline-flex items-center gap-1.5 text-[12px] font-medium {{ $user->status_aktif ? 'text-success' : 'text-inksub' }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $user->status_aktif ? 'bg-success' : 'bg-inksub' }}"></span>
-                                {{ $user->status_aktif ? 'Aktif' : 'Non-aktif' }}
-                            </span>
+                            @if(!$user->status_aktif)
+                                <span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-crit">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-crit"></span>
+                                    Non-aktif
+                                </span>
+                            @elseif($user->is_online)
+                                <span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-success">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></span>
+                                    Online
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-inksub">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+                                    Offline
+                                </span>
+                            @endif
                         </td>
                         <td class="px-5 py-3.5 text-inksub text-[12px] whitespace-nowrap font-mono">
                             Tidak Ada Akses Login

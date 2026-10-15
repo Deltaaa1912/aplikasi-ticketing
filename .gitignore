@@ -1,0 +1,53 @@
+# Dependencies
+/vendor
+/node_modules
+
+# Environment
+.env
+.env.backup
+.env.production
+
+# Laravel
+/storage/*.key
+/storage/pail
+/bootstrap/cache/*.php
+/public/hot
+/public/storage
+/public/build
+.phpunit.result.cache
+auth.json
+Homestead.json
+Homestead.yaml
+
+# Log
+npm-debug.log
+yarn-error.log
+
+# IDE / OS
+/.idea
+/.vscode
+.DS_Store
+Thumbs.db
+
+# File tambahan khusus project kamu
+*.zip
+/scratch
+
+# Storage runtime (session, cache, log)
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/framework/cache/data/*
+/storage/logs/*
+!/storage/framework/sessions/.gitkeep
+!/storage/framework/views/.gitkeep
+!/storage/framework/cache/data/.gitkeep
+
+# Prototype / draft
+/list-tiket (1).html
+/master-data.html
+/profil.html
+/erd_fixed.mermaid
+
+# Postman workspace
+/.postman
+/postman
