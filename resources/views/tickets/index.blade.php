@@ -766,7 +766,7 @@
                 @endif
                 @if(in_array(auth()->user()?->role, ['admin', 'supervisi']))
                 <option value="closed">Closed (Tutup Tiket)</option>
-                <option value="reopen">Reopen (Buka Kembali)</option>
+                <option value="reopen">Reopen (Buka Kembali Tiket)</option>
                 @endif
               </select>
             </div>
