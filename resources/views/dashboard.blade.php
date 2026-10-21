@@ -169,7 +169,7 @@
               <button type="button" 
                       @click="claimTask(bt.id, bt.ticket_number)"
                       :disabled="isClaimingTask"
-                      class="px-3.5 py-2 text-[12px] font-bold rounded-xl bg-amber-500 hover:bg-amber-600 text-white transition flex items-center gap-1.5 shrink-0 disabled:opacity-50">
+                      class="px-3.5 py-2 text-[12px] font-bold rounded-lg bg-amber-500 hover:bg-amber-600 text-white transition flex items-center gap-1.5 shrink-0 disabled:opacity-50">
                 <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="24px" fill="#ffffff"><path d="m422-232 207-248H469l29-227-185 267h139l-30 208ZM320-80l40-280H160l360-520h80l-40 320h240L400-80h-80Zm151-390Z"/></svg>
                 <span>KLAIM TASK</span>
               </button>

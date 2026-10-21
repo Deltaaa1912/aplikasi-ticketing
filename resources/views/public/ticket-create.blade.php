@@ -162,7 +162,7 @@
     <section x-show="activeTab === 'beranda'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 transform scale-95" x-transition:enter-end="opacity-100 transform scale-100" class="space-y-8">
       
       <!-- HERO BANNER WITH CUSTOM VISUAL ILLUSTRATION -->
-      <div class="bg-gradient-to-r from-navy via-navy2 to-brand/90 rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8 border border-white/10">
+      <div class="bg-gradient-to-r from-navy via-navy2 to-brand/90 rounded-2xl p-6 sm:p-10 text-white relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8 border border-white/10">
         
         <!-- DECORATIVE BACKDROP GLOWS -->
         <div class="absolute -top-24 -right-24 w-96 h-96 bg-brand/30 rounded-full blur-3xl pointer-events-none"></div>
@@ -233,7 +233,7 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         
         <!-- STEP 1 -->
-        <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm hover:shadow-md transition space-y-3 group">
+        <div class="bg-surface border border-line rounded-2xl p-6 hover:shadow-md transition space-y-3 group">
           <div class="w-12 h-12 rounded-xl bg-brandsoft text-brand flex items-center justify-center text-xl font-bold group-hover:scale-110 transition duration-200">
             <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#0042bc"><path d="M560-80v-123l221-220q9-9 20-13t22-4q12 0 23 4.5t20 13.5l37 37q8 9 12.5 20t4.5 22q0 11-4 22.5T903-300L683-80H560Zm300-263-37-37 37 37ZM620-140h38l121-122-18-19-19-18-122 121v38ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v120h-80v-80H520v-200H240v640h240v80H240Zm280-400Zm241 199-19-18 37 37-18-19Z"/></svg>
           </div>
@@ -246,7 +246,7 @@
         </div>
 
         <!-- STEP 2 -->
-        <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm hover:shadow-md transition space-y-3 group">
+        <div class="bg-surface border border-line rounded-2xl p-6 hover:shadow-md transition space-y-3 group">
           <div class="w-12 h-12 rounded-xl bg-brandsoft text-brand flex items-center justify-center text-xl font-bold group-hover:scale-110 transition duration-200">
             <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#0042bc"><path d="M480-280q17 0 28.5-11.5T520-320q0-17-11.5-28.5T480-360q-17 0-28.5 11.5T440-320q0 17 11.5 28.5T480-280Zm0-160q17 0 28.5-11.5T520-480q0-17-11.5-28.5T480-520q-17 0-28.5 11.5T440-480q0 17 11.5 28.5T480-440Zm0-160q17 0 28.5-11.5T520-640q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640q0 17 11.5 28.5T480-600Zm320 440H160q-33 0-56.5-23.5T80-240v-160q33 0 56.5-23.5T160-480q0-33-23.5-56.5T80-560v-160q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v160q-33 0-56.5 23.5T800-480q0 33 23.5 56.5T880-400v160q0 33-23.5 56.5T800-160Zm0-80v-102q-37-22-58.5-58.5T720-480q0-43 21.5-79.5T800-618v-102H160v102q37 22 58.5 58.5T240-480q0 43-21.5 79.5T160-342v102h640ZM480-480Z"/></svg>
           </div>
@@ -259,7 +259,7 @@
         </div>
 
         <!-- STEP 3 -->
-        <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm hover:shadow-md transition space-y-3 group">
+        <div class="bg-surface border border-line rounded-2xl p-6 hover:shadow-md transition space-y-3 group">
           <div class="w-12 h-12 rounded-xl bg-brandsoft text-brand flex items-center justify-center text-xl font-bold group-hover:scale-110 transition duration-200">
             <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#0042bc"><path d="m422-232 207-248H469l29-227-185 267h139l-30 208ZM320-80l40-280H160l360-520h80l-40 320h240L400-80h-80Zm151-390Z"/></svg>
           </div>
@@ -405,7 +405,7 @@
 
           <!-- SUBMIT BUTTON -->
           <div class="pt-2">
-            <button type="submit" :disabled="isSubmitting" class="w-full bg-brand text-white font-semibold py-3 rounded-xl hover:bg-brand/90 transition shadow-md flex items-center justify-center gap-2 text-[14px]">
+            <button type="submit" :disabled="isSubmitting" class="w-full bg-brand text-white font-semibold py-3 rounded-xl hover:bg-brand/90 transition flex items-center justify-center gap-2 text-[14px]">
               <template x-if="!isSubmitting">
                 <span class="flex items-center gap-2">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
@@ -443,7 +443,7 @@
                    class="w-full pl-10 pr-4 py-3 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-mono text-[14px] font-semibold">
             <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-inksub" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           </div>
-          <button type="submit" :disabled="isSearchingStatus" class="bg-brand hover:bg-brand/90 text-white font-semibold px-6 py-3 rounded-xl transition shadow-md flex items-center justify-center gap-2 text-[14px]">
+          <button type="submit" :disabled="isSearchingStatus" class="bg-brand hover:bg-brand/90 text-white font-semibold px-6 py-3 rounded-xl transition flex items-center justify-center gap-2 text-[14px]">
             <template x-if="!isSearchingStatus">
               <span class="flex items-center gap-2">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -656,7 +656,7 @@
                 </form>
               </div>
             </template>
-
+            
           </div>
         </template>
 
@@ -757,7 +757,7 @@
               </template>
             </div>
           </div>
-          <button type="button" @click="fetchUserRiwayat()" class="bg-brand text-white px-5 py-2.5 rounded-xl font-medium text-[13px] hover:bg-brand/90 transition shadow-sm whitespace-nowrap flex items-center gap-1.5">
+          <button type="button" @click="fetchUserRiwayat()" class="bg-brand text-white px-5 py-2.5 rounded-xl font-medium text-[13px] hover:bg-brand/90 transition whitespace-nowrap flex items-center gap-1.5">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
             Cari Riwayat
           </button>
@@ -942,7 +942,7 @@
                   <span x-text="msg.time"></span>
                 </div>
 
-                <div class="whitespace-pre-line leading-relaxed" x-html="msg.text"></div>
+                <div class="whitespace-pre-line leading-relaxed" x-html="formatChatMessage(msg.text)"></div>
 
                 <!-- DYNAMIC OPTIONS / BUTTONS IN BOT MESSAGES -->
                 <template x-if="msg.options && msg.options.length > 0">
@@ -1435,21 +1435,29 @@
           this.chatbotState.messages = [];
 
           if (this.chatbotState.mode === 'wizard') {
-            this.pushBotMessage("Halo! 👋 Saya <strong>Asisten Step Wizard Helpdesk</strong>.\nSiapa nama lengkap Anda?", [
+            this.pushBotMessage("Halo! Saya <strong>Asisten Step Wizard Helpdesk</strong>.\nSiapa nama lengkap Anda?", [
               { label: 'Saripudin', value: 'Saripudin' },
               { label: 'Budi Santoso', value: 'Budi Santoso' },
               { label: 'Citra Dewi', value: 'Citra Dewi' }
             ]);
           } else {
-            this.pushBotMessage("Halo! 👋 Saya <strong>Bot Helpdesk IT (Live AI)</strong>.\nSilakan ceritakan kendala aplikasi yang Anda alami atau tanyakan seputar pemecahan masalah!");
+            this.pushBotMessage("Halo! Saya <strong>Bot Helpdesk IT (Live AI)</strong>.\nSilakan ceritakan kendala aplikasi yang Anda alami atau tanyakan seputar pemecahan masalah!");
           }
+        },
+
+        formatChatMessage(text) {
+          if (!text) return '';
+          return text
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/(?<!\*)\*(?!\s)([^*\n]+?)(?<!\s)\*(?!\*)/g, '<em>$1</em>')
+            .replace(/^---+$/gm, '<hr class="my-2 border-line/40">');
         },
 
         pushBotMessage(text, options = null) {
           const now = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
           this.chatbotState.messages.push({
             sender: 'bot',
-            text: text,
+            text: this.formatChatMessage(text),
             options: options,
             time: now
           });

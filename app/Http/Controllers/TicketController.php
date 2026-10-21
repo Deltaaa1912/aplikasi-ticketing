@@ -33,7 +33,7 @@ class TicketController extends Controller
             $query->where('apps_id', $request->app_id);
         }
 
-        // PENCARIAN SERBAGUNA: Nomor Tiket, Nama Aplikasi, Nama Fitur, Kategori, Pelapor, PIC, Deskripsi, Status, Prioritas
+        // PENCARIAN : Nomor Tiket, Nama Aplikasi, Nama Fitur, Kategori, Pelapor, PIC, Deskripsi, Status, Prioritas
         if ($request->filled('search')) {
             $search = trim($request->search);
             $query->where(function($q) use ($search) {

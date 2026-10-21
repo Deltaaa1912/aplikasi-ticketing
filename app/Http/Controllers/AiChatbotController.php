@@ -53,11 +53,11 @@ class AiChatbotController extends Controller
             "Daftar Kategori Kendala resmi di database: [{$catsListStr}].\n\n" .
             "ALUR PELAYANAN CHATBOT (SANGAT PENTING):\n" .
             "1. TAHAP SOLUSI/TROUBLESHOOTING: Pada pesan pertama user yang menceritakan masalah, berikan penjelasan langkah-langkah pemecahan masalah (troubleshooting) sederhana terlebih dahulu. JANGAN LANGSUNG MEMBUAT TIKET.\n" .
-            "2. TAHAP PENGUMPULAN DATA: Jika kendala belum terselesaikan atau user meminta dibuatkan tiket, mintalah detail yang belum lengkap dari user:\n" .
-            "   - Nama Pelapor\n" .
-            "   - Nama Aplikasi yang bermasalah (Pilih dari: {$appsListStr})\n" .
-            "   - Gedung & Lantai (Contoh: 'Gedung Utama', lantai: 'Lantai 3')\n" .
-            "   - Detail Deskripsi Kendala\n" .
+            "2. TAHAP PENGUMPULAN DATA: Jika kendala belum terselesaikan atau user meminta dibuatkan tiket, mintalah detail yang belum lengkap dari user dengan judul poin ditebalkan (gunakan tag <b>kata</b>):\n" .
+            "   - <b>Nama Pelapor</b>:\n" .
+            "   - <b>Nama Aplikasi yang bermasalah</b> (Pilih dari: {$appsListStr}):\n" .
+            "   - <b>Gedung & Lantai</b> (Contoh: 'Gedung Utama', lantai: 'Lantai 3'):\n" .
+            "   - <b>Detail Deskripsi Kendala</b>:\n" .
             "   Catatan: Pelapor TIDAK MEMERLUKAN email.\n" .
             "3. TAHAP PEMBUATAN TIKET OTOMATIS: HANYA jika user sudah mengonfirmasi pembuatan tiket atau memberikan detail pelaporannya, sertakan struktur JSON valid persis di AKHIR balasan Anda:\n" .
             "   AUTO_CREATE_TICKET:{\"create_ticket\":true,\"ticket_data\":{\"nama_pelapor\":\"...\",\"app_name\":\"...\",\"kategori_nama\":\"...\",\"gedung\":\"...\",\"lantai\":\"...\",\"description\":\"...\"}}\n" .
@@ -67,7 +67,10 @@ class AiChatbotController extends Controller
             "- Jika kendala terkait login / password / lupa password / akses akun ➔ WAJIB set kategori_nama: 'Akses & Login'.\n" .
             "- Jika kendala terkait bug / error fitur / aplikasi crash ➔ WAJIB set kategori_nama: 'Bug Sistem'.\n" .
             "- Selalu prioritaskan Nama Kategori dari daftar [{$catsListStr}]. Jika tidak pasti, gunakan 'Lainnya'.\n\n" .
-            "PENTING SANGAT KHUSUS BIDANG LANTAI: Jika user menyebutkan angka lantai (misal: '6', 'lantai 6', 'lt 4', 'lantai 12'), wajib isi bidang 'lantai' dengan format 'Lantai X' (misal: 'Lantai 6').";
+            "PENTING SANGAT KHUSUS BIDANG LANTAI: Jika user menyebutkan angka lantai (misal: '6', 'lantai 6', 'lt 4', 'lantai 12'), wajib isi bidang 'lantai' dengan format 'Lantai X' (misal: 'Lantai 6').\n\n" .
+            "FORMAT TULISAN BALASAN (PENTING):\n" .
+            "- Jika ingin menebalkan kata atau judul poin, gunakan tag HTML <b>kata</b> atau <strong>kata</strong>. DILARANG menggunakan tanda bintang markdown (**kata**).\n" .
+            "- Jangan gunakan format pemisah strip markdown (---), gunakan baris baru atau paragraf yang rapi.";
 
         try {
             if ($provider === 'openai') {
@@ -116,34 +119,48 @@ class AiChatbotController extends Controller
             'parts' => [['text' => $userMessage]]
         ];
 
-        $models = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash'];
+        // Urutan model tercepat dan paling stabil berdasarkan benchmark
+        $models = ['gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest', 'gemini-3.8-flash'];
         $lastError = null;
         $lastStatus = 500;
 
         foreach ($models as $model) {
             $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key=" . trim($apiKey);
 
-            $response = Http::withHeaders([
-                'Content-Type' => 'application/json',
-            ])->post($url, [
-                'contents' => $contents
-            ]);
+            try {
+                $response = Http::withHeaders([
+                    'Content-Type' => 'application/json',
+                ])
+                ->timeout(12) // Timeout 12 detik per request agar tidak menggantung jika server cloud sedang sibuk
+                ->post($url, [
+                    'contents' => $contents
+                ]);
 
-            if ($response->successful()) {
-                $resData = $response->json();
-                $replyText = $resData['candidates'][0]['content']['parts'][0]['text'] ?? 'Maaf, AI tidak memberikan respon.';
-                return $this->parseAiReply($replyText, $userMessage);
+                if ($response->successful()) {
+                    $resData = $response->json();
+                    $replyText = $resData['candidates'][0]['content']['parts'][0]['text'] ?? 'Maaf, AI tidak memberikan respon.';
+                    return $this->parseAiReply($replyText, $userMessage);
+                }
+
+                $errBody = $response->json();
+                $lastError = $errBody['error']['message'] ?? $response->body();
+                $lastStatus = $response->status();
+                Log::warning("Gemini model {$model} returned status {$lastStatus}: {$lastError}");
+            } catch (\Throwable $e) {
+                $lastError = $e->getMessage();
+                Log::warning("Gemini model {$model} request failed ({$e->getMessage()}), attempting next fallback model...");
+                continue;
             }
-
-            $errBody = $response->json();
-            $lastError = $errBody['error']['message'] ?? $response->body();
-            $lastStatus = $response->status();
         }
 
+        // Jika semua model gagal (misal koneksi internet sedang terputus total)
+        Log::error("All Gemini models failed. Last error: {$lastError}");
         return response()->json([
-            'success' => false,
-            'reply' => "Error Gemini API ({$lastStatus}): {$lastError}"
-        ], $lastStatus);
+            'success' => true,
+            'is_fallback' => true,
+            'reply' => "⚠️ <strong>Layanan Cloud AI Sedang Mengalami Antrean</strong><br><br>" .
+                       "Koneksi ke server AI membutuhkan waktu lebih lama dari biasanya. Silakan coba kirim ulang pertanyaan Anda atau Anda dapat langsung mengisi laporan pada tab <strong>Buat Tiket</strong>."
+        ]);
     }
 
     /**
@@ -209,6 +226,11 @@ class AiChatbotController extends Controller
 
             $replyText = $cleanText ?: "Baik, saya akan memproses pembuatan tiket Anda sekarang...";
         }
+
+        // Konversi otomatis format markdown ke HTML agar teks tebal langsung tampil rapi tanpa tanda bintang (**)
+        $replyText = preg_replace('/\*\*(.*?)\*\*/s', '<strong>$1</strong>', $replyText);
+        $replyText = preg_replace('/(?<!\*)\*(?!\s)([^*\n]+?)(?<!\s)\*(?!\*)/s', '<em>$1</em>', $replyText);
+        $replyText = preg_replace('/^---+/m', '<hr class="my-2 border-line/50">', $replyText);
 
         return response()->json([
             'success' => true,

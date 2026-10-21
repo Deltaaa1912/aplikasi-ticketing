@@ -91,7 +91,7 @@
           <div>
             <label class="block text-inksub font-medium mb-1">Email <span class="text-crit">*</span></label>
             <div class="relative">
-              <input type="email" name="email" value="{{ old('email') }}" required autofocus placeholder="nama@company.com"
+              <input type="email" name="email" value="{{ old('email') }}" required autofocus placeholder="nama@gmail.com"
                 class="w-full pl-10 pr-3 py-2.5 border border-line rounded-lg bg-base focus:bg-surface focus:ring-2 focus:ring-brand/30 outline-none text-ink font-medium">
               <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-inksub" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
             </div>

@@ -459,7 +459,7 @@
                       <span class="text-[11px] text-inksub font-mono" x-text="selectedTicket?.created_at ? new Date(selectedTicket.created_at).toLocaleString('id-ID') : ''"></span>
                       <button type="button" x-show="!isPicReadOnly() && selectedTicket?.status !== 'closed'" @click="setReply({ sender_name: selectedTicket?.user?.nama || 'Pelapor', message: selectedTicket?.description })" class="text-[11.5px] text-brand hover:underline font-semibold flex items-center gap-1 transition opacity-90 hover:opacity-100">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
-                        <span>Balas</span>
+                        <span>Reply</span>
                       </button>
                     </div>
                   </div>
@@ -472,7 +472,7 @@
                     
                     <!-- INTERNAL NOTE (YELLOW CARD ZAMMAD STYLE) -->
                     <template x-if="msg.is_internal">
-                      <div class="p-4 rounded-2xl bg-amber-50/90 border border-amber-300 text-amber-950 shadow-sm space-y-2">
+                      <div class="p-4 rounded-2xl bg-amber-50/90 border border-amber-300 text-amber-950 space-y-2">
                         <div class="flex items-center justify-between border-b border-amber-200/80 pb-2">
                           <div class="flex items-center gap-2">
                             <span class="text-sm"><svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="24px" fill="#c9a700"><path d="M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm0-80h480v-400H240v400Zm296.5-143.5Q560-327 560-360t-23.5-56.5Q513-440 480-440t-56.5 23.5Q400-393 400-360t23.5 56.5Q447-280 480-280t56.5-23.5ZM360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80ZM240-160v-400 400Z"/></svg></span>
@@ -486,7 +486,7 @@
 
                     <!-- STAFF/PIC MESSAGE (RIGHT ALIGNED SOFT BLUE BUBBLE) -->
                     <template x-if="!msg.is_internal && msg.sender_type === 'staff'">
-                      <div class="p-4 rounded-2xl bg-blue-50/90 border border-blue-200/80 text-ink ml-8 shadow-sm space-y-2">
+                      <div class="p-4 rounded-2xl bg-blue-50/90 border border-blue-200/80 text-ink ml-8 space-y-2">
                         <div class="flex items-center justify-between border-b border-blue-200/60 pb-2">
                           <span class="text-[11px] text-inksub font-mono" x-text="msg.created_at"></span>
                           <div class="flex items-center gap-2">
@@ -515,7 +515,7 @@
 
                     <!-- PELAPOR REPLIES (LEFT ALIGNED SURFACE BUBBLE) -->
                     <template x-if="!msg.is_internal && msg.sender_type === 'user'">
-                      <div class="p-4 rounded-2xl bg-surface border border-line text-ink mr-8 shadow-sm space-y-2">
+                      <div class="p-4 rounded-2xl bg-surface border border-line text-ink mr-8 space-y-2">
                         <div class="flex items-center justify-between border-b border-line pb-2">
                           <div class="flex items-center gap-2">
                             <div class="w-6 h-6 rounded-full bg-brand text-white flex items-center justify-center font-bold text-[10px] shrink-0">
@@ -557,7 +557,7 @@
 
               <!-- CHAT COMPOSER WITH ENTERPRISE BUTTONS -->
               <template x-if="selectedTicket?.status !== 'closed'">
-                <form @submit.prevent="sendMessage()" class="bg-surface border border-line rounded-2xl p-4 shadow-sm space-y-3">
+                <form @submit.prevent="sendMessage()" class="bg-surface border border-line rounded-2xl p-4 space-y-3">
                   
                   <!-- MODE SWITCH TABS & QUICK TEMPLATES BAR -->
                   <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-line">
@@ -588,7 +588,7 @@
                   </div>
 
                   <!-- FLOATING REPLY PREVIEW BAR -->
-                  <div x-show="replyingToMessage" x-cloak class="flex items-center justify-between p-2.5 bg-brandsoft border border-brand/30 rounded-xl text-[12.5px] text-ink shadow-sm">
+                  <div x-show="replyingToMessage" x-cloak class="flex items-center justify-between p-2.5 bg-brandsoft border border-brand/30 rounded-xl text-[12.5px] text-ink">
                     <div class="flex items-center gap-2 truncate">
                       <svg class="text-brand shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
                       <div class="truncate">
@@ -596,7 +596,7 @@
                         <span class="text-inksub italic ml-1" x-text="`&ldquo;${replyingToMessage?.message}&rdquo;`"></span>
                       </div>
                     </div>
-                    <button type="button" @click="cancelReply()" class="text-inksub hover:text-crit text-xs font-bold px-2 py-0.5 rounded-lg hover:bg-surface transition">✕ Batal Balas</button>
+                    <button type="button" @click="cancelReply()" class="text-inksub hover:text-crit text-xs font-bold px-2 py-0.5 rounded-lg hover:bg-surface transition">Batal Balas</button>
                   </div>
 
                   <!-- TEXTAREA INPUT WITH RICH TOOLBAR -->
@@ -621,13 +621,13 @@
                   <!-- ACTION BUTTONS ROW (ESKALASI, RESOLVED, KIRIM BALASAN) -->
                   <div class="flex items-center justify-between pt-2 border-t border-line">
                     <div class="flex items-center gap-2">
-                      <button type="button" @click="quickUpdateStatus('resolved')" class="px-3.5 py-2 bg-successsoft text-success hover:bg-successsoft/80 border border-success/30 text-[12.5px] font-bold rounded-xl transition shadow-sm">
+                      <button type="button" @click="quickUpdateStatus('resolved')" class="px-3.5 py-2 bg-successsoft text-success hover:bg-successsoft/80 border border-success/30 text-[12.5px] font-bold rounded-xl transition">
                         Tandai Resolved
                       </button>
                     </div>
 
                     <button type="submit" :disabled="isSendingMessage || !newMessage.trim()" 
-                            class="px-6 py-2.5 text-white font-bold text-[13px] rounded-xl transition shadow-md disabled:opacity-50 flex items-center gap-2"
+                            class="px-6 py-2.5 text-white font-bold text-[13px] rounded-xl transition disabled:opacity-50 flex items-center gap-2"
                             :class="chatTab === 'internal' ? 'bg-amber-600 hover:bg-amber-700' : 'bg-brand hover:bg-brand/90'">
                       <span x-show="!isSendingMessage" x-text="chatTab === 'internal' ? 'Simpan Catatan' : 'Kirim Balasan ➔'"></span>
                       <span x-show="isSendingMessage">Mengirim...</span>
