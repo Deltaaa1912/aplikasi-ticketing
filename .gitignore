@@ -6,6 +6,7 @@
 .env
 .env.backup
 .env.production
+.env.example
 
 # Laravel
 /storage/*.key
@@ -51,6 +52,3 @@ Thumbs.db
 # Postman workspace
 /.postman
 /postman
-
-# Postman collection
-/Ticketing_API_Collection.json

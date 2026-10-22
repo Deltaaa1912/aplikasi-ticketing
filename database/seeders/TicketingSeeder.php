@@ -11,6 +11,7 @@ use App\Models\TroubleCategory;
 use App\Models\SlaPolicy;
 use App\Models\Pic;
 use App\Models\Ticket;
+use App\Models\TicketMessage;
 use App\Models\TicketStatusHistory;
 use App\Models\TicketAssignmentLog;
 use App\Models\TicketAttachment;
@@ -21,207 +22,493 @@ use Carbon\Carbon;
 
 class TicketingSeeder extends Seeder
 {
+    /** Password default seluruh akun DJKI */
+    private const PASSWORD = 'password123';
+
     public function run(): void
     {
-        // 1. DEPARTMENTS
-        $depIT = Department::firstOrCreate(['nama' => 'Teknologi Informasi'], ['deskripsi' => 'Divisi IT Support & Development']);
-        $depHR = Department::firstOrCreate(['nama' => 'Sumber Daya Manusia'], ['deskripsi' => 'Divisi HR & General Affair']);
-        $depFin = Department::firstOrCreate(['nama' => 'Keuangan & Akuntansi'], ['deskripsi' => 'Divisi Finance & Accounting']);
-        $depOps = Department::firstOrCreate(['nama' => 'Operasional'], ['deskripsi' => 'Divisi Ops & Logistik']);
+        // 1. DEPARTMENTS (unit kerja di lingkungan DJKI)
+        $depTIK = Department::firstOrCreate(['nama' => 'Direktorat Teknologi Informasi'], ['deskripsi' => 'Pengelola sistem informasi dan infrastruktur TIK DJKI']);
+        $depHC = Department::firstOrCreate(['nama' => 'Direktorat Hak Cipta dan Desain Industri'], ['deskripsi' => 'Pelayanan permohonan Hak Cipta dan Desain Industri']);
+        $depPaten = Department::firstOrCreate(['nama' => 'Direktorat Paten, DTLST, dan Rahasia Dagang'], ['deskripsi' => 'Pelayanan permohonan Paten dan DTLST']);
+        $depMerek = Department::firstOrCreate(['nama' => 'Direktorat Merek dan Indikasi Geografis'], ['deskripsi' => 'Pelayanan permohonan Merek dan Indikasi Geografis']);
+        $depSengketa = Department::firstOrCreate(['nama' => 'Direktorat Penyidikan dan Penyelesaian Sengketa'], ['deskripsi' => 'Penanganan pengaduan, penyidikan, dan sengketa KI']);
+        $depSekret = Department::firstOrCreate(['nama' => 'Sekretariat Direktorat Jenderal'], ['deskripsi' => 'Dukungan administrasi dan layanan internal DJKI']);
 
         // 2. USERS
-        $admin = User::firstOrCreate(['email' => 'adi.nugraha@company.com'], [
-            'nama' => 'Adi Nugraha',
-            'password' => Hash::make('password123'),
+        // 2a. Superadmin
+        $admin = User::firstOrCreate(['email' => 'superadmin@dgip.go.id'], [
+            'nama' => 'Ade Min',
+            'password' => Hash::make(self::PASSWORD),
             'role' => 'admin',
-            'department_id' => $depIT->id,
+            'department_id' => $depTIK->id,
+            'status_aktif' => true,
+            'is_online' => true,
         ]);
 
-        $supervisi = User::firstOrCreate(['email' => 'dedi.kurniawan@company.com'], [
-            'nama' => 'Dedi Kurniawan',
-            'password' => Hash::make('password123'),
+        // 2b. Supervisor
+        $supervisi = User::firstOrCreate(['email' => 'supervisi@dgip.go.id'], [
+            'nama' => 'Urim',
+            'password' => Hash::make(self::PASSWORD),
             'role' => 'supervisi',
-            'department_id' => $depIT->id,
+            'department_id' => $depTIK->id,
+            'status_aktif' => true,
+            'is_online' => true,
         ]);
 
-        $user1 = User::firstOrCreate(['email' => 'budi.s@company.com'], [
-            'nama' => 'Budi Santoso',
-            'password' => Hash::make('password123'),
-            'role' => 'user',
-            'department_id' => $depHR->id,
-        ]);
+        // 2c. PIC (Person In Charge) per aplikasi
+        $picUsers = [];
+        $picData = [
+            'oki'   => ['nama' => 'Oki',   'online' => true],
+            'dias'  => ['nama' => 'Dias',  'online' => true],
+            'ruben' => ['nama' => 'Ruben', 'online' => true],
+            'vanda' => ['nama' => 'Vanda', 'online' => true],
+            'azhi'  => ['nama' => 'Azhi',  'online' => true],
+            'anta'  => ['nama' => 'Anta',  'online' => true],
+            'nadia' => ['nama' => 'Nadia', 'online' => true],
+        ];
 
-        $user2 = User::firstOrCreate(['email' => 'citra.d@company.com'], [
-            'nama' => 'Citra Dewi',
-            'password' => Hash::make('password123'),
-            'role' => 'user',
-            'department_id' => $depFin->id,
-        ]);
+        foreach ($picData as $key => $data) {
+            $picUsers[$key] = User::firstOrCreate(['email' => "{$key}@dgip.go.id"], [
+                'nama' => $data['nama'],
+                'password' => Hash::make(self::PASSWORD),
+                'role' => 'pic',
+                'department_id' => $depTIK->id,
+                'status_aktif' => true,
+                'is_online' => $data['online'],
+            ]);
+        }
 
-        $picUser1 = User::firstOrCreate(['email' => 'rahmat.h@company.com'], [
-            'nama' => 'Rahmat Hidayat',
-            'password' => Hash::make('password123'),
-            'role' => 'pic',
-            'department_id' => $depIT->id,
-        ]);
+        // 2d. User biasa (pelapor internal DJKI)
+        $pelaporData = [
+            ['nama' => 'Rina Kartika',   'email' => 'rina.kartika@dgip.go.id',   'dep' => $depHC],
+            ['nama' => 'Fajar Pratama',  'email' => 'fajar.pratama@dgip.go.id',  'dep' => $depMerek],
+            ['nama' => 'Siti Aminah',    'email' => 'siti.aminah@dgip.go.id',    'dep' => $depPaten],
+            ['nama' => 'Yoga Saputra',   'email' => 'yoga.saputra@dgip.go.id',   'dep' => $depSengketa],
+            ['nama' => 'Dewi Lestari',   'email' => 'dewi.lestari@dgip.go.id',   'dep' => $depSekret],
+        ];
 
-        $picUser2 = User::firstOrCreate(['email' => 'sinta.n@company.com'], [
-            'nama' => 'Sinta Nuraini',
-            'password' => Hash::make('password123'),
-            'role' => 'pic',
-            'department_id' => $depIT->id,
-        ]);
+        $pelapor = [];
+        foreach ($pelaporData as $data) {
+            $pelapor[] = User::firstOrCreate(['email' => $data['email']], [
+                'nama' => $data['nama'],
+                'password' => Hash::make(self::PASSWORD),
+                'role' => 'user',
+                'department_id' => $data['dep']->id,
+                'status_aktif' => true,
+            ]);
+        }
 
-        $picUser3 = User::firstOrCreate(['email' => 'bayu.w@company.com'], [
-            'nama' => 'Bayu Wicaksono',
-            'password' => Hash::make('password123'),
-            'role' => 'pic',
-            'department_id' => $depIT->id,
-        ]);
+        // 3. MANAJEMEN APPS + 4. FEATURES (aplikasi yang tersedia di DJKI)
+        $appData = [
+            [
+                'nama' => 'Website DJKI', 'url' => 'https://dgip.go.id', 'pic' => 'oki',
+                'features' => [
+                    ['Halaman Berita & Pengumuman', 'Publikasi berita, siaran pers, dan pengumuman resmi DJKI'],
+                    ['Profil & Struktur Organisasi', 'Informasi profil, tugas fungsi, dan struktur organisasi'],
+                    ['Layanan Informasi Publik', 'Kanal keterbukaan informasi publik (KIP) DJKI'],
+                    ['Pencarian Konten', 'Pencarian artikel, layanan, dan dokumen pada portal publik'],
+                ],
+            ],
+            [
+                'nama' => 'Aplikasi Pengaduan Dugaan Tindak Pidana KI', 'url' => null, 'pic' => 'dias',
+                'features' => [
+                    ['Formulir Pengaduan Online', 'Pengajuan pengaduan dugaan tindak pidana KI secara daring'],
+                    ['Unggah Bukti Pendukung', 'Lampiran dokumen dan bukti pendukung pengaduan'],
+                    ['Pelacakan Status Pengaduan', 'Monitoring progres penanganan pengaduan'],
+                    ['Notifikasi Tindak Lanjut', 'Pemberitahuan hasil verifikasi dan tindak lanjut pengaduan'],
+                ],
+            ],
+            [
+                'nama' => 'Aplikasi Penyidikan dan Penyelesaian Sengketa Kekayaan Intelektual', 'url' => null, 'pic' => 'dias',
+                'features' => [
+                    ['Registrasi Perkara Sengketa', 'Pencatatan perkara penyelesaian sengketa KI'],
+                    ['Penjadwalan Mediasi', 'Pengaturan jadwal mediasi dan pemanggilan para pihak'],
+                    ['Manajemen Berkas Penyidikan', 'Pengelolaan berkas dan dokumen penyidikan'],
+                    ['Laporan Rekapitulasi Perkara', 'Rekapitulasi dan statistik perkara sengketa'],
+                ],
+            ],
+            [
+                'nama' => 'Aplikasi Perpustakaan Elektronik DJKI', 'url' => null, 'pic' => 'oki',
+                'features' => [
+                    ['Katalog Koleksi Digital', 'Daftar koleksi buku, jurnal, dan publikasi KI'],
+                    ['Peminjaman & Unduh Dokumen', 'Peminjaman daring dan unduh koleksi digital'],
+                    ['Pencarian Lanjutan', 'Pencarian koleksi berdasarkan judul, penulis, dan subjek'],
+                ],
+            ],
+            [
+                'nama' => 'Aplikasi Pangkalan Data Konsultan Kekayaan Intelektual', 'url' => null, 'pic' => 'ruben',
+                'features' => [
+                    ['Pendaftaran Konsultan KI', 'Registrasi konsultan KI terdaftar'],
+                    ['Verifikasi Data Konsultan', 'Validasi kelengkapan dan keabsahan data konsultan'],
+                    ['Pencarian Konsultan Terdaftar', 'Pencarian konsultan berdasarkan nama dan bidang'],
+                ],
+            ],
+            [
+                'nama' => 'Aplikasi Repository Source Code', 'url' => null, 'pic' => 'vanda',
+                'features' => [
+                    ['Repositori Proyek Aplikasi', 'Penyimpanan dan pengelolaan repositori kode aplikasi'],
+                    ['Manajemen Versi & Rilis', 'Pengelolaan versi, rilis, dan riwayat perubahan'],
+                    ['Manajemen Akses Developer', 'Pengaturan hak akses developer per repositori'],
+                ],
+            ],
+            [
+                'nama' => 'Aplikasi Jaringan Dokumentasi dan Informasi Hukum DJKI', 'url' => null, 'pic' => 'vanda',
+                'features' => [
+                    ['Katalog Peraturan & Dokumen Hukum', 'Katalog peraturan dan produk hukum KI'],
+                    ['Pencarian Dokumen Hukum', 'Pencarian dokumen hukum berdasarkan jenis dan tahun'],
+                    ['Unduh Dokumen PDF', 'Pengunduhan dokumen hukum dalam format PDF'],
+                ],
+            ],
+            [
+                'nama' => 'EKII', 'url' => null, 'pic' => 'azhi',
+                'features' => [
+                    ['Pendaftaran Kekayaan Intelektual', 'Pengajuan permohonan KI secara elektronik'],
+                    ['Monitoring Status Permohonan', 'Pelacakan status permohonan KI'],
+                    ['Pembayaran PNBP', 'Pembayaran biaya permohonan melalui kanal PNBP'],
+                ],
+            ],
+            [
+                'nama' => 'Dashboard Monitoring DJKI', 'url' => null, 'pic' => 'ruben',
+                'features' => [
+                    ['Monitoring Kinerja Layanan', 'Pemantauan kinerja layanan KI secara real-time'],
+                    ['Statistik Permohonan KI', 'Grafik dan statistik permohonan per jenis KI'],
+                    ['Filter Periode & Unit Kerja', 'Penyaringan data berdasarkan periode dan unit kerja'],
+                ],
+            ],
+            [
+                'nama' => 'Website Marketplace', 'url' => null, 'pic' => 'azhi',
+                'features' => [
+                    ['Katalog Produk KI Terdaftar', 'Etalase produk berbasis KI yang telah terdaftar'],
+                    ['Pendaftaran Penjual', 'Registrasi pemilik produk sebagai penjual'],
+                    ['Transaksi & Kerja Sama', 'Pengelolaan transaksi dan pengajuan kerja sama'],
+                ],
+            ],
+            [
+                'nama' => 'Website Pangkalan Data Kekayaan Intelektual', 'url' => null, 'pic' => 'anta',
+                'features' => [
+                    ['Pencarian Data Merek', 'Pencarian data permohonan dan pendaftaran merek'],
+                    ['Pencarian Data Paten', 'Pencarian data permohonan dan pendaftaran paten'],
+                    ['Pencarian Data Hak Cipta', 'Pencarian data pencatatan hak cipta'],
+                    ['Detail Status Permohonan', 'Informasi rinci status tiap permohonan KI'],
+                ],
+            ],
+            [
+                'nama' => 'Email Dinas DJKI', 'url' => null, 'pic' => 'oki',
+                'features' => [
+                    ['Login Webmail', 'Akses surel dinas melalui webmail'],
+                    ['Manajemen Kuota Mailbox', 'Pengaturan kapasitas dan kuota mailbox'],
+                    ['Reset Password Email Dinas', 'Pemulihan dan penggantian kata sandi surel dinas'],
+                    ['Sinkronisasi Kontak Dinas', 'Sinkronisasi buku alamat pegawai DJKI'],
+                ],
+            ],
+            [
+                'nama' => 'Aplikasi Pembuatan Kode Billing Pasca Permohonan (Simpaki)', 'url' => null, 'pic' => 'nadia',
+                'features' => [
+                    ['Generate Kode Billing', 'Pembuatan kode billing pasca permohonan'],
+                    ['Riwayat Kode Billing', 'Daftar riwayat kode billing yang pernah diterbitkan'],
+                    ['Validasi Kode Billing', 'Pemeriksaan keabsahan kode billing'],
+                ],
+            ],
+            [
+                'nama' => 'Aplikasi Sistem Administrasi Kekayaan Intelektual', 'url' => null, 'pic' => 'anta',
+                'features' => [
+                    ['Administrasi Permohonan', 'Pengelolaan administrasi permohonan KI'],
+                    ['Verifikasi Dokumen', 'Verifikasi kelengkapan dokumen permohonan'],
+                    ['Penomoran & Sertifikat', 'Penomoran permohonan dan penerbitan sertifikat'],
+                ],
+            ],
+            [
+                'nama' => 'Siviki', 'url' => 'https://siviki.dgip.go.id', 'pic' => 'nadia',
+                'features' => [
+                    ['Input Data Permohonan', 'Entri data permohonan KI'],
+                    ['Tracking Berkas', 'Pelacakan posisi dan progres berkas permohonan'],
+                    ['Cetak Bukti Permohonan', 'Pencetakan tanda terima/bukti permohonan'],
+                ],
+            ],
+            [
+                'nama' => 'Event DGIP', 'url' => null, 'pic' => 'oki',
+                'features' => [
+                    ['Manajemen Agenda Kegiatan', 'Pengelolaan agenda dan jadwal kegiatan'],
+                    ['Pendaftaran Peserta Event', 'Registrasi peserta kegiatan DJKI'],
+                    ['Publikasi Materi Kegiatan', 'Unggah dan publikasi materi kegiatan'],
+                ],
+            ],
+            [
+                'nama' => 'Indonesia Proposal', 'url' => null, 'pic' => 'ruben',
+                'features' => [
+                    ['Pengajuan Proposal Kegiatan', 'Penyusunan dan pengajuan proposal kegiatan'],
+                    ['Review & Persetujuan Proposal', 'Proses review dan persetujuan proposal'],
+                    ['Monitoring Anggaran', 'Pemantauan penggunaan anggaran kegiatan'],
+                ],
+            ],
+            [
+                'nama' => 'IP Expose', 'url' => null, 'pic' => 'nadia',
+                'features' => [
+                    ['Publikasi Artikel & Riset KI', 'Publikasi artikel dan hasil riset kekayaan intelektual'],
+                    ['Manajemen Konten Editorial', 'Pengelolaan konten dan alur editorial'],
+                    ['Kanal Diskusi', 'Forum diskusi seputar kekayaan intelektual'],
+                ],
+            ],
+            [
+                'nama' => 'Portal Magang', 'url' => null, 'pic' => 'ruben',
+                'features' => [
+                    ['Pendaftaran Peserta Magang', 'Pendaftaran peserta magang/praktik kerja'],
+                    ['Seleksi & Penjadwalan', 'Proses seleksi dan penjadwalan peserta magang'],
+                    ['Presensi & Sertifikat Magang', 'Presensi peserta dan penerbitan sertifikat magang'],
+                ],
+            ],
+        ];
 
-        $picUser4 = User::firstOrCreate(['email' => 'dewi.p@company.com'], [
-            'nama' => 'Dewi Puspita',
-            'password' => Hash::make('password123'),
-            'role' => 'pic',
-            'department_id' => $depIT->id,
-        ]);
+        $apps = [];
+        $features = [];
+        $pics = [];
 
-        // 3. MANAJEMEN_APPS
-        $app1 = ManajemenApp::firstOrCreate(['nama' => 'Portal Karyawan'], ['url' => 'https://portal.company.com']);
-        $app2 = ManajemenApp::firstOrCreate(['nama' => 'Sistem Payroll'], ['url' => 'https://payroll.company.com']);
-        $app3 = ManajemenApp::firstOrCreate(['nama' => 'Aplikasi HRIS'], ['url' => 'https://hris.company.com']);
-        $app4 = ManajemenApp::firstOrCreate(['nama' => 'ERP Internal'], ['url' => 'https://erp.company.com']);
+        foreach ($appData as $data) {
+            $app = ManajemenApp::firstOrCreate(
+                ['nama' => $data['nama']],
+                ['url' => $data['url'], 'status_aktif' => true]
+            );
+            $apps[$data['nama']] = $app;
 
-        // 4. FEATURES
-        $feat1 = Feature::firstOrCreate(['feature' => 'Single Sign-On (SSO)', 'apps_id' => $app1->id], ['deskripsi_fitur' => 'Modul Autentikasi']);
-        $feat2 = Feature::firstOrCreate(['feature' => 'Download Slip Gaji', 'apps_id' => $app2->id], ['deskripsi_fitur' => 'Modul Slip Gaji']);
-        $feat3 = Feature::firstOrCreate(['feature' => 'Approval Cuti', 'apps_id' => $app3->id], ['deskripsi_fitur' => 'Modul Permohonan Cuti']);
-        $feat4 = Feature::firstOrCreate(['feature' => 'Export Laporan', 'apps_id' => $app4->id], ['deskripsi_fitur' => 'Modul Laporan Excel/PDF']);
+            foreach ($data['features'] as $f) {
+                $features["{$data['nama']}|{$f[0]}"] = Feature::firstOrCreate(
+                    ['apps_id' => $app->id, 'feature' => $f[0]],
+                    ['deskripsi_fitur' => $f[1], 'status_aktif' => true]
+                );
+            }
 
-        // 5. TROUBLE_CATEGORIES
-        $cat1 = TroubleCategory::firstOrCreate(['nama' => 'Akses & Login'], ['deskripsi' => 'Masalah SSO & Akun', 'default_priority' => 'urgent']);
-        $cat2 = TroubleCategory::firstOrCreate(['nama' => 'Bug Sistem'], ['deskripsi' => 'Fungsi error', 'default_priority' => 'high']);
-        $cat3 = TroubleCategory::firstOrCreate(['nama' => 'Permintaan Data'], ['deskripsi' => 'Reset data / Kebutuhan data', 'default_priority' => 'medium']);
-        $cat4 = TroubleCategory::firstOrCreate(['nama' => 'Jaringan & Server'], ['deskripsi' => 'Koneksi lambat / timeout', 'default_priority' => 'urgent']);
-        $cat5 = TroubleCategory::firstOrCreate(['nama' => 'Lainnya'], ['deskripsi' => 'Pertanyaan umum', 'default_priority' => 'low']);
+            // 7. PICS (satu PIC dapat menangani beberapa aplikasi)
+            $pics[$data['nama']] = Pic::firstOrCreate(
+                ['user_id' => $picUsers[$data['pic']]->id, 'apps_id' => $app->id],
+                ['status_aktif' => true, 'diaktifkan' => true]
+            );
+        }
+
+        // 5. TROUBLE_CATEGORIES (kategori kendala layanan TIK DJKI)
+        $catAkses  = TroubleCategory::firstOrCreate(['nama' => 'Akses & Login'], ['deskripsi' => 'Kendala login akun, SSO, dan hak akses', 'target_sla_minutes' => 120, 'default_priority' => 'urgent']);
+        $catBug    = TroubleCategory::firstOrCreate(['nama' => 'Bug / Error Aplikasi'], ['deskripsi' => 'Fungsi aplikasi error atau tidak sesuai', 'target_sla_minutes' => 240, 'default_priority' => 'high']);
+        $catData   = TroubleCategory::firstOrCreate(['nama' => 'Permintaan Data & Laporan'], ['deskripsi' => 'Permintaan data, ekspor laporan, dan reset data', 'target_sla_minutes' => 480, 'default_priority' => 'medium']);
+        $catServer = TroubleCategory::firstOrCreate(['nama' => 'Jaringan & Server'], ['deskripsi' => 'Gangguan koneksi, server, dan performa aplikasi', 'target_sla_minutes' => 120, 'default_priority' => 'urgent']);
+        $catEmail  = TroubleCategory::firstOrCreate(['nama' => 'Email Dinas'], ['deskripsi' => 'Kendala surel dinas @dgip.go.id', 'target_sla_minutes' => 120, 'default_priority' => 'high']);
+        $catDomain = TroubleCategory::firstOrCreate(['nama' => 'Domain & SSL'], ['deskripsi' => 'Permasalahan domain dan sertifikat SSL aplikasi', 'target_sla_minutes' => 240, 'default_priority' => 'high']);
+        $catPerub  = TroubleCategory::firstOrCreate(['nama' => 'Permintaan Perubahan / Pengembangan'], ['deskripsi' => 'Permintaan penyesuaian atau pengembangan fitur', 'target_sla_minutes' => 1440, 'default_priority' => 'medium']);
+        $catLain   = TroubleCategory::firstOrCreate(['nama' => 'Lainnya'], ['deskripsi' => 'Pertanyaan umum dan kendala di luar kategori', 'target_sla_minutes' => 2880, 'default_priority' => 'low']);
 
         // 6. SLA_POLICIES
-        $slaUrgent = SlaPolicy::firstOrCreate(['priority' => 'urgent'], ['response_time_minutes' => 60]);
-        $slaHigh   = SlaPolicy::firstOrCreate(['priority' => 'high'], ['response_time_minutes' => 240]);
-        $slaMed    = SlaPolicy::firstOrCreate(['priority' => 'medium'], ['response_time_minutes' => 480]);
-        $slaLow    = SlaPolicy::firstOrCreate(['priority' => 'low'], ['response_time_minutes' => 1440]);
-
-        // 7. PICS
-        $pic1 = Pic::firstOrCreate(['user_id' => $picUser1->id, 'apps_id' => $app1->id], ['status_aktif' => true, 'diaktifkan' => true]);
-        $pic2 = Pic::firstOrCreate(['user_id' => $picUser2->id, 'apps_id' => $app2->id], ['status_aktif' => true, 'diaktifkan' => true]);
-        $pic3 = Pic::firstOrCreate(['user_id' => $picUser3->id, 'apps_id' => $app3->id], ['status_aktif' => true, 'diaktifkan' => true]);
-        $pic4 = Pic::firstOrCreate(['user_id' => $picUser4->id, 'apps_id' => $app4->id], ['status_aktif' => true, 'diaktifkan' => true]);
+        $slaUrgent = SlaPolicy::firstOrCreate(['priority' => 'urgent'], ['response_time_minutes' => 30,  'resolution_time_minutes' => 240,  'description' => 'Gangguan total layanan/aplikasi prioritas tertinggi', 'status_aktif' => true]);
+        $slaHigh   = SlaPolicy::firstOrCreate(['priority' => 'high'],   ['response_time_minutes' => 60,  'resolution_time_minutes' => 480,  'description' => 'Gangguan signifikan yang menghambat layanan', 'status_aktif' => true]);
+        $slaMed    = SlaPolicy::firstOrCreate(['priority' => 'medium'], ['response_time_minutes' => 120, 'resolution_time_minutes' => 1440, 'description' => 'Gangguan parsial dengan solusi sementara', 'status_aktif' => true]);
+        $slaLow    = SlaPolicy::firstOrCreate(['priority' => 'low'],    ['response_time_minutes' => 240, 'resolution_time_minutes' => 2880, 'description' => 'Permintaan informasi dan penanganan non-mendesak', 'status_aktif' => true]);
 
         // 8. TICKETS
         $tck1 = Ticket::firstOrCreate(['ticket_number' => 'TCK-2026-0001'], [
-            'user_id' => $user1->id,
-            'pic_id' => $pic1->id,
-            'trouble_category_id' => $cat1->id,
-            'apps_id' => $app1->id,
-            'feature_id' => $feat1->id,
-            'sla_policy_id' => $slaUrgent->id,
-            'priority' => 'urgent',
-            'description' => 'Gagal login SSO setelah reset password. Layar langsung error 500.',
+            'user_id' => $pelapor[0]->id,
+            'pic_id' => $pics['Website DJKI']->id,
+            'trouble_category_id' => $catBug->id,
+            'apps_id' => $apps['Website DJKI']->id,
+            'feature_id' => $features['Website DJKI|Halaman Berita & Pengumuman']->id,
+            'gedung' => 'Gedung Utama (Kantor Pusat)',
+            'lantai' => 'Lantai 3',
+            'sla_policy_id' => $slaHigh->id,
+            'priority' => 'high',
+            'description' => 'Halaman berita pada Website DJKI menampilkan error 500 saat dibuka dari jaringan kantor.',
+            'kanal_pelaporan' => 'web_portal',
             'status' => 'open',
-            'waktu_awal' => Carbon::now()->subMinutes(42),
+            'waktu_awal' => Carbon::now()->subMinutes(45),
         ]);
 
         $tck2 = Ticket::firstOrCreate(['ticket_number' => 'TCK-2026-0002'], [
-            'user_id' => $user2->id,
-            'pic_id' => $pic2->id,
-            'trouble_category_id' => $cat2->id,
-            'apps_id' => $app2->id,
-            'feature_id' => $feat2->id,
-            'sla_policy_id' => $slaHigh->id,
-            'priority' => 'high',
-            'description' => 'Slip gaji bulan Agustus tidak muncul di menu download PDF.',
-            'status' => 'resolved',
-            'waktu_awal' => Carbon::now()->subHours(5),
-            'waktu_selesai' => Carbon::now()->subHours(1),
-            'verified_by' => $supervisi->id,
-            'verified_date' => Carbon::now()->subMinutes(30),
-            'note_verified' => 'Verifikasi selesai oleh supervisi',
-        ]);
-
-        $tck3 = Ticket::firstOrCreate(['ticket_number' => 'TCK-2026-0003'], [
-            'user_id' => $user1->id,
-            'pic_id' => $pic3->id,
-            'trouble_category_id' => $cat2->id,
-            'apps_id' => $app3->id,
-            'feature_id' => $feat3->id,
-            'sla_policy_id' => $slaMed->id,
-            'priority' => 'medium',
-            'description' => 'Approval cuti tidak dapat diproses oleh atasan langsung.',
+            'user_id' => $pelapor[1]->id,
+            'pic_id' => $pics['Website Pangkalan Data Kekayaan Intelektual']->id,
+            'trouble_category_id' => $catServer->id,
+            'apps_id' => $apps['Website Pangkalan Data Kekayaan Intelektual']->id,
+            'feature_id' => $features['Website Pangkalan Data Kekayaan Intelektual|Pencarian Data Merek']->id,
+            'gedung' => 'Gedung 2 (Tangerang)',
+            'lantai' => 'Lantai 7',
+            'sla_policy_id' => $slaUrgent->id,
+            'priority' => 'urgent',
+            'description' => 'Pencarian data merek pada PDKI sangat lambat dan sering timeout saat jam sibuk layanan.',
+            'kanal_pelaporan' => 'internal_desk',
             'status' => 'pending',
             'waktu_awal' => Carbon::now()->subHours(2),
         ]);
 
+        $tck3 = Ticket::firstOrCreate(['ticket_number' => 'TCK-2026-0003'], [
+            'user_id' => $pelapor[2]->id,
+            'pic_id' => $pics['Siviki']->id,
+            'trouble_category_id' => $catBug->id,
+            'apps_id' => $apps['Siviki']->id,
+            'feature_id' => $features['Siviki|Input Data Permohonan']->id,
+            'gedung' => 'Gedung Utama (Kantor Pusat)',
+            'lantai' => 'Lantai 1',
+            'sla_policy_id' => $slaHigh->id,
+            'priority' => 'high',
+            'description' => 'Unggah dokumen permohonan pada Siviki gagal dan berkas tidak tersimpan.',
+            'kanal_pelaporan' => 'web_portal',
+            'status' => 'resolved',
+            'waktu_awal' => Carbon::now()->subHours(6),
+            'waktu_selesai' => Carbon::now()->subHours(2),
+            'verified_by' => $supervisi->id,
+            'verified_date' => Carbon::now()->subHours(1),
+            'note_verified' => 'Perbaikan konfigurasi penyimpanan berkas telah diverifikasi.',
+        ]);
+
         $tck4 = Ticket::firstOrCreate(['ticket_number' => 'TCK-2026-0004'], [
-            'user_id' => $user2->id,
-            'pic_id' => $pic4->id,
-            'trouble_category_id' => $cat4->id,
-            'apps_id' => $app4->id,
-            'feature_id' => $feat4->id,
+            'user_id' => $pelapor[3]->id,
+            'pic_id' => $pics['Email Dinas DJKI']->id,
+            'trouble_category_id' => $catEmail->id,
+            'apps_id' => $apps['Email Dinas DJKI']->id,
+            'feature_id' => $features['Email Dinas DJKI|Manajemen Kuota Mailbox']->id,
+            'gedung' => 'Gedung 2 (Tangerang)',
+            'lantai' => 'Lantai 7',
             'sla_policy_id' => $slaUrgent->id,
             'priority' => 'urgent',
-            'description' => 'Export laporan bulanan gagal akibat connection timeout.',
+            'description' => 'Email dinas tidak dapat menerima surat masuk, mailbox penuh dan perlu penambahan kuota.',
+            'kanal_pelaporan' => 'internal_desk',
             'status' => 'escalated',
-            'waktu_awal' => Carbon::now()->subHours(3),
+            'waktu_awal' => Carbon::now()->subHours(4),
         ]);
 
         $tck5 = Ticket::firstOrCreate(['ticket_number' => 'TCK-2026-0005'], [
-            'user_id' => $user1->id,
-            'pic_id' => $pic1->id,
-            'trouble_category_id' => $cat3->id,
-            'apps_id' => $app3->id,
-            'feature_id' => $feat3->id,
-            'sla_policy_id' => $slaLow->id,
-            'priority' => 'low',
-            'description' => 'Permintaan reset kuota cuti tahunan karyawan baru.',
+            'user_id' => $pelapor[4]->id,
+            'pic_id' => $pics['Portal Magang']->id,
+            'trouble_category_id' => $catAkses->id,
+            'apps_id' => $apps['Portal Magang']->id,
+            'feature_id' => $features['Portal Magang|Pendaftaran Peserta Magang']->id,
+            'gedung' => 'Gedung Utama (Kantor Pusat)',
+            'lantai' => 'Lantai 3',
+            'sla_policy_id' => $slaMed->id,
+            'priority' => 'medium',
+            'description' => 'Peserta magang tidak dapat login ke Portal Magang setelah pendaftaran diverifikasi.',
+            'kanal_pelaporan' => 'web_portal',
             'status' => 'closed',
             'waktu_awal' => Carbon::now()->subDays(2),
-            'waktu_selesai' => Carbon::now()->subDays(2)->addHour(),
-            'closed_at' => Carbon::now()->subDays(2)->addHours(2),
+            'waktu_selesai' => Carbon::now()->subDays(2)->addHours(3),
+            'verified_by' => $supervisi->id,
+            'verified_date' => Carbon::now()->subDays(2)->addHours(4),
+            'note_verified' => 'Akun peserta telah diaktivasi ulang.',
+            'closed_at' => Carbon::now()->subDays(2)->addHours(5),
         ]);
 
-        // 9. HISTORIES
-        TicketStatusHistory::firstOrCreate(['ticket_id' => $tck1->id, 'new_status' => 'open'], [
-            'old_status' => null,
-            'changed_by' => $user1->id,
-            'note' => 'Tiket dibuat dari Portal Karyawan',
-            'created_at' => Carbon::now()->subMinutes(42),
+        $tck6 = Ticket::firstOrCreate(['ticket_number' => 'TCK-2026-0006'], [
+            'user_id' => $pelapor[1]->id,
+            'pic_id' => $pics['Aplikasi Pembuatan Kode Billing Pasca Permohonan (Simpaki)']->id,
+            'trouble_category_id' => $catBug->id,
+            'apps_id' => $apps['Aplikasi Pembuatan Kode Billing Pasca Permohonan (Simpaki)']->id,
+            'feature_id' => $features['Aplikasi Pembuatan Kode Billing Pasca Permohonan (Simpaki)|Generate Kode Billing']->id,
+            'gedung' => 'Gedung Utama (Kantor Pusat)',
+            'lantai' => 'Lantai 1',
+            'sla_policy_id' => $slaHigh->id,
+            'priority' => 'high',
+            'description' => 'Kode billing tidak terbit setelah permohonan diproses melalui Simpaki.',
+            'kanal_pelaporan' => 'chatbot_ai',
+            'status' => 'reopen',
+            'waktu_awal' => Carbon::now()->subHours(8),
         ]);
+
+        // 9. STATUS HISTORIES
+        $histories = [
+            [$tck1, null, 'open', $pelapor[0], 'Tiket dibuat melalui Portal Pelaporan DJKI.', 45],
+            [$tck2, 'open', 'pending', $picUsers['anta'], 'Menunggu pengecekan performa server PDKI.', 90],
+            [$tck3, null, 'open', $pelapor[2], 'Tiket dibuat melalui Portal Pelaporan DJKI.', 360],
+            [$tck3, 'open', 'resolved', $picUsers['nadia'], 'Konfigurasi penyimpanan berkas diperbaiki.', 240],
+            [$tck4, 'open', 'escalated', $picUsers['oki'], 'Dieskalasi ke tim infrastruktur email.', 180],
+            [$tck5, 'open', 'resolved', $picUsers['ruben'], 'Akun peserta diaktivasi ulang.', 3000],
+            [$tck5, 'resolved', 'closed', $supervisi, 'Tiket ditutup setelah verifikasi supervisi.', 2880],
+            [$tck6, 'closed', 'reopen', $pelapor[1], 'Kendala kode billing terulang kembali.', 60],
+        ];
+
+        foreach ($histories as [$ticket, $old, $new, $by, $note, $minutesAgo]) {
+            TicketStatusHistory::firstOrCreate(
+                ['ticket_id' => $ticket->id, 'new_status' => $new],
+                [
+                    'old_status' => $old,
+                    'changed_by' => $by->id,
+                    'note' => $note,
+                    'created_at' => Carbon::now()->subMinutes($minutesAgo),
+                ]
+            );
+        }
 
         // 10. ASSIGNMENT LOGS
-        TicketAssignmentLog::firstOrCreate(['ticket_id' => $tck1->id, 'assigned_to' => $pic1->id], [
-            'method' => 'otomatis',
-            'created_at' => Carbon::now()->subMinutes(40),
-        ]);
+        $assignments = [
+            [$tck1, $pics['Website DJKI'], 'otomatis', 44],
+            [$tck2, $pics['Website Pangkalan Data Kekayaan Intelektual'], 'otomatis', 119],
+            [$tck3, $pics['Siviki'], 'manual', 355],
+            [$tck4, $pics['Email Dinas DJKI'], 'otomatis', 238],
+            [$tck5, $pics['Portal Magang'], 'manual', 2870],
+            [$tck6, $pics['Aplikasi Pembuatan Kode Billing Pasca Permohonan (Simpaki)'], 'otomatis', 58],
+        ];
+
+        foreach ($assignments as [$ticket, $pic, $method, $minutesAgo]) {
+            TicketAssignmentLog::firstOrCreate(
+                ['ticket_id' => $ticket->id, 'assigned_to' => $pic->id],
+                ['method' => $method, 'created_at' => Carbon::now()->subMinutes($minutesAgo)]
+            );
+        }
 
         // 11. ATTACHMENTS
-        TicketAttachment::firstOrCreate(['ticket_id' => $tck1->id, 'file_url' => '/uploads/tickets/error_sso.png'], [
-            'file_type' => 'image/png',
-            'uploaded_at' => Carbon::now()->subMinutes(42),
-            'uploaded_by' => $user1->id,
-        ]);
+        $attachments = [
+            [$tck1, '/uploads/tickets/website-djki-error-500.png', 'image/png', $pelapor[0], 45],
+            [$tck3, '/uploads/tickets/dokumen-permohonan-siviki.pdf', 'application/pdf', $pelapor[2], 358],
+            [$tck4, '/uploads/tickets/notifikasi-mailbox-penuh.png', 'image/png', $pelapor[3], 238],
+        ];
+
+        foreach ($attachments as [$ticket, $url, $type, $by, $minutesAgo]) {
+            TicketAttachment::firstOrCreate(
+                ['ticket_id' => $ticket->id, 'file_url' => $url],
+                ['file_type' => $type, 'uploaded_by' => $by->id, 'uploaded_at' => Carbon::now()->subMinutes($minutesAgo)]
+            );
+        }
 
         // 12. NOTIFICATIONS
-        TicketNotification::firstOrCreate(['ticket_id' => $tck1->id, 'recipient' => 'rahmat.h@company.com'], [
-            'channel' => 'mail',
-            'event_type' => 'ticket_created',
-            'send_at' => Carbon::now()->subMinutes(40),
-            'status' => 'sent',
-        ]);
+        $notifications = [
+            [$tck1, 'oki@dgip.go.id', 'mail', 'ticket_created', 44, 'sent'],
+            [$tck2, 'anta@dgip.go.id', 'database', 'ticket_assigned', 118, 'sent'],
+            [$tck4, 'supervisi@dgip.go.id', 'database', 'sla_breach', 150, 'sent'],
+            [$tck6, 'nadia@dgip.go.id', 'whatsapp', 'status_changed', 55, 'pending'],
+        ];
 
-        // 13. FEEDBACKS
+        foreach ($notifications as [$ticket, $recipient, $channel, $event, $minutesAgo, $status]) {
+            TicketNotification::firstOrCreate(
+                ['ticket_id' => $ticket->id, 'event_type' => $event],
+                ['recipient' => $recipient, 'channel' => $channel, 'send_at' => Carbon::now()->subMinutes($minutesAgo), 'status' => $status]
+            );
+        }
+
+        // 13. TICKET MESSAGES
+        $messages = [
+            [$tck1, null, $pelapor[0], 'Rina Kartika', 'user', 'Halaman berita error 500 sejak pagi, mohon dibantu.', false, 44],
+            [$tck1, null, $picUsers['oki'], 'Oki', 'staff', 'Baik, sedang kami cek log aplikasi pada server web.', false, 40],
+            [$tck4, null, $pelapor[3], 'Yoga Saputra', 'user', 'Email dinas tidak bisa menerima surat masuk sama sekali.', false, 238],
+            [$tck4, null, $picUsers['oki'], 'Oki', 'staff', 'Kami koordinasikan dengan tim infrastruktur email dinas.', true, 200],
+        ];
+
+        foreach ($messages as [$ticket, $replyTo, $sender, $senderName, $senderType, $message, $internal, $minutesAgo]) {
+            TicketMessage::firstOrCreate(
+                ['ticket_id' => $ticket->id, 'message' => $message],
+                [
+                    'reply_to_id' => $replyTo,
+                    'sender_id' => $sender->id,
+                    'sender_name' => $senderName,
+                    'sender_type' => $senderType,
+                    'is_internal' => $internal,
+                    'created_at' => Carbon::now()->subMinutes($minutesAgo),
+                    'updated_at' => Carbon::now()->subMinutes($minutesAgo),
+                ]
+            );
+        }
+
+        // 14. FEEDBACKS
         Feedback::firstOrCreate(['ticket_id' => $tck5->id], [
             'rating' => 5,
-            'comment' => 'Penanganan sangat cepat dan ramah, terima kasih!',
+            'comment' => 'Penanganan cepat, akun peserta magang langsung bisa digunakan kembali.',
+        ]);
+
+        Feedback::firstOrCreate(['ticket_id' => $tck3->id], [
+            'rating' => 4,
+            'comment' => 'Perbaikan berjalan baik, namun mohon diinformasikan lebih awal saat ada gangguan unggah dokumen.',
         ]);
     }
 }
