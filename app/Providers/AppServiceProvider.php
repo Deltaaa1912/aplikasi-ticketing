@@ -13,6 +13,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        //
+        if ($this->app->runningInConsole()) {
+            \Illuminate\Foundation\Console\ServeCommand::$passthroughVariables[] = 'SystemRoot';
+            \Illuminate\Foundation\Console\ServeCommand::$passthroughVariables[] = 'Path';
+            \Illuminate\Foundation\Console\ServeCommand::$passthroughVariables[] = 'TEMP';
+            \Illuminate\Foundation\Console\ServeCommand::$passthroughVariables[] = 'TMP';
+        }
     }
 }
