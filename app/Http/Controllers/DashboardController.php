@@ -148,18 +148,31 @@ class DashboardController extends Controller
             } else {
                 $deadline = $start->copy()->addMinutes($slaMins);
                 $minsLeft = Carbon::now()->diffInMinutes($deadline, false);
+                $absMins = abs($minsLeft);
+
+                if ($absMins >= 1440) {
+                    $d = floor($absMins / 1440);
+                    $h = floor(($absMins % 1440) / 60);
+                    $durStr = $d . ' hari' . ($h > 0 ? ' ' . $h . ' jam' : '');
+                } elseif ($absMins >= 60) {
+                    $h = floor($absMins / 60);
+                    $m = $absMins % 60;
+                    $durStr = $h . ' jam' . ($m > 0 ? ' ' . $m . ' mnt' : '');
+                } else {
+                    $durStr = $absMins . ' mnt';
+                }
+
                 if ($minsLeft < 0) {
-                    $t->sla_label = 'Terlewat ' . abs($minsLeft) . ' mnt';
+                    $t->sla_label = 'Terlewat ' . $durStr;
                     $t->sla_color = 'text-crit font-semibold';
                 } elseif ($minsLeft < 60) {
-                    $t->sla_label = 'Sisa ' . $minsLeft . ' mnt';
+                    $t->sla_label = 'Sisa ' . $durStr;
                     $t->sla_color = 'text-crit font-semibold';
                 } elseif ($minsLeft < 180) {
-                    $hours = round($minsLeft / 60);
-                    $t->sla_label = 'Sisa ' . ($hours < 1 ? '1' : $hours) . ' jam';
+                    $t->sla_label = 'Sisa ' . $durStr;
                     $t->sla_color = 'text-warn font-semibold';
                 } else {
-                    $t->sla_label = 'Sisa ' . round($minsLeft / 60) . ' jam';
+                    $t->sla_label = 'Sisa ' . $durStr;
                     $t->sla_color = 'text-inksub';
                 }
             }

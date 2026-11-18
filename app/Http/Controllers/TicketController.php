@@ -209,25 +209,7 @@ class TicketController extends Controller
             $assignmentMethod = 'otomatis';
         }
 
-        $year = date('Y');
-        $latestTicket = Ticket::withTrashed()
-            ->where('ticket_number', 'like', "TCK-{$year}-%")
-            ->orderByRaw("CAST(SUBSTRING_INDEX(ticket_number, '-', -1) AS UNSIGNED) DESC")
-            ->first();
-
-        $nextNumber = 1;
-        if ($latestTicket) {
-            $lastNumber = (int) substr($latestTicket->ticket_number, strrpos($latestTicket->ticket_number, '-') + 1);
-            $nextNumber = $lastNumber + 1;
-        }
-
-        do {
-            $ticketNumber = 'TCK-' . $year . '-' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
-            $exists = Ticket::withTrashed()->where('ticket_number', $ticketNumber)->exists();
-            if ($exists) {
-                $nextNumber++;
-            }
-        } while ($exists);
+        $ticketNumber = ManajemenApp::generateTicketNumber($validated['apps_id']);
 
         $ticket = Ticket::create([
             'ticket_number' => $ticketNumber,

@@ -123,26 +123,8 @@ class ApiTicketController extends Controller
         $onlineCount = $onlineCandidatePics->count();
         $onlinePicNames = $onlineCandidatePics->map(fn($p) => $p->user?->nama)->filter()->implode(', ');
 
-        // 7. GENERATE NOMOR TIKET (TCK-YEAR-XXXX)
-        $year = date('Y');
-        $latestTicket = Ticket::withTrashed()
-            ->where('ticket_number', 'like', "TCK-{$year}-%")
-            ->orderByRaw("CAST(SUBSTRING_INDEX(ticket_number, '-', -1) AS UNSIGNED) DESC")
-            ->first();
-
-        $nextNumber = 1;
-        if ($latestTicket) {
-            $lastNumber = (int) substr($latestTicket->ticket_number, strrpos($latestTicket->ticket_number, '-') + 1);
-            $nextNumber = $lastNumber + 1;
-        }
-
-        do {
-            $ticketNumber = 'TCK-' . $year . '-' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
-            $exists = Ticket::withTrashed()->where('ticket_number', $ticketNumber)->exists();
-            if ($exists) {
-                $nextNumber++;
-            }
-        } while ($exists);
+        // 7. GENERATE NOMOR TIKET SESUAI KODE TIKET APLIKASI
+        $ticketNumber = ManajemenApp::generateTicketNumber($app?->id);
 
         // 8. OLAHKAN GEDUNG & LANTAI SECARA PINTAR (EKSTRAKSI ANGKA LANTAI)
         $gedungRaw = !empty($validated['gedung']) ? trim($validated['gedung']) : 'Gedung Utama';

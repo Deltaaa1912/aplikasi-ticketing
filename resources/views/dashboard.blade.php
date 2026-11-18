@@ -405,26 +405,26 @@
 
   <div class="grid grid-cols-5 gap-5">
     <!-- TICKET PER CATEGORY BAR CHART -->
-    <div class="col-span-3 bg-surface border border-line rounded-xl p-5 shadow-sm">
-      <div class="flex items-center justify-between mb-4">
+    <div class="col-span-3 bg-surface border border-line rounded-xl p-5 shadow-sm min-w-0 overflow-hidden">
+      <div class="flex items-center justify-between mb-2">
         <div>
           <h2 class="font-display font-semibold text-[15px] text-ink">Tiket per Kategori (7 hari)</h2>
-          <p class="text-[12px] text-inksub mt-0.5">Distribusi laporan kendala berdasarkan jenis kategori masalah</p>
+          <p class="text-[12px] text-inksub mt-0.5">Distribusi laporan kendala berdasarkan jenis kategori masalah (geser ke samping)</p>
         </div>
-        <span class="text-[11.5px] font-medium text-brand bg-brandsoft px-2.5 py-1 rounded-full">Grafik Batang</span>
+        <span class="text-[11.5px] font-medium text-brand bg-brandsoft px-2.5 py-1 rounded-full shrink-0">Grafik Batang</span>
       </div>
 
-      <!-- VISUAL BAR CHART CONTAINER -->
-      <div class="pt-4 pb-1">
-        <div class="flex items-end gap-5 h-44 px-3 border-b border-line pb-2">
+      <!-- VISUAL BAR CHART CONTAINER (HORIZONTAL SCROLLABLE) -->
+      <div class="pt-8 pb-2 overflow-x-auto">
+        <div class="flex items-end gap-4 h-44 px-2 border-b border-line pb-2 min-w-max">
           @foreach($categories as $cat)
           @php
             $count = $cat->tickets_count ?? 0;
             $percent = $maxCategoryCount > 0 ? max(round(($count / $maxCategoryCount) * 100), 10) : 10;
           @endphp
-          <div class="flex flex-col items-center h-full justify-end flex-1 group relative">
+          <div class="flex flex-col items-center h-full justify-end w-24 shrink-0 group relative">
             <!-- TOOLTIP ON HOVER -->
-            <div class="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-9 bg-navy text-white text-[11px] font-medium px-2.5 py-1 rounded-md shadow-lg pointer-events-none whitespace-nowrap z-20">
+            <div class="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-7 bg-navy text-white text-[11px] font-medium px-2.5 py-1 rounded-md shadow-lg pointer-events-none whitespace-nowrap z-20">
               {{ $cat->nama }}: <strong>{{ $count }} tiket</strong>
             </div>
 
@@ -432,13 +432,13 @@
             <span class="text-[12px] font-bold text-brand mb-1.5 font-mono transition-transform group-hover:-translate-y-0.5">{{ $count }}</span>
 
             <!-- BAR TRACK CONTAINER & FILL -->
-            <div class="w-full max-w-[44px] h-32 bg-base rounded-t-lg relative overflow-hidden flex items-end border border-line/60">
+            <div class="w-11 h-32 bg-base rounded-t-lg relative overflow-hidden flex items-end border border-line/60">
               <div class="w-full bg-gradient-to-t from-brand via-brand/90 to-navy group-hover:from-brand group-hover:to-brand transition-all duration-500 rounded-t-lg shadow-sm"
                    style="height: {{ $percent }}%;"></div>
             </div>
 
             <!-- CATEGORY NAME LABEL -->
-            <span class="text-[11.5px] font-medium text-inksub text-center truncate w-full mt-2.5 group-hover:text-brand transition-colors" title="{{ $cat->nama }}">
+            <span class="text-[11.5px] font-medium text-inksub text-center truncate w-full mt-2.5 px-1 group-hover:text-brand transition-colors" title="{{ $cat->nama }}">
               {{ $cat->nama }}
             </span>
           </div>

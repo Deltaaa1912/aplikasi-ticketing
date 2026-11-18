@@ -343,7 +343,7 @@
 
         <!-- SLA TARGET BADGE -->
         <span class="px-3 py-1 rounded-full text-[11.5px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1">
-          ⏱ <span>Target SLA: <strong x-text="`${selectedTicket?.sla_policy?.resolution_time_minutes || 120} Mins`"></strong></span>
+          ⏱ <span>Target SLA: <strong x-text="formatSlaDuration(selectedTicket?.sla_policy?.response_time_minutes || selectedTicket?.sla_policy?.resolution_time_minutes || selectedTicket?.category?.target_sla_minutes || 120)"></strong></span>
         </span>
       </div>
     </div>
@@ -909,6 +909,19 @@
           </div>
         </div>
 
+        <!-- DETAIL DESKRIPSI APLIKASI (MUNCUL SAAT APLIKASI DIPILIH) -->
+        @foreach($apps as $app)
+        <div x-show="createForm.apps_id == '{{ $app->id }}'" x-cloak class="p-3 bg-brandsoft/50 border border-brand/20 rounded-xl space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-[12px] text-ink">ℹ Deskripsi: {{ $app->nama }}</span>
+            <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-mono font-bold text-[11px]">
+              {{ $app->kode_tiket ?: \App\Models\ManajemenApp::generateAutoCode($app->nama) }}-{{ date('Y') }}-XXXX
+            </span>
+          </div>
+          <p class="text-[12px] text-inksub leading-relaxed">{{ $app->deskripsi ?: 'Layanan sistem informasi resmi di lingkungan DJKI.' }}</p>
+        </div>
+        @endforeach
+
         <!-- PIC FILTER DINAMIS BERDASARKAN APLIKASI YANG DIPILIH -->
         <div>
           <label class="block text-inksub font-medium mb-1">PIC Penanggung Jawab (Sesuai Aplikasi)</label>
@@ -1023,7 +1036,7 @@
           <div class="col-span-2">
             <div class="text-[11.5px] text-inksub">Kategori Trouble & SLA</div>
             <div class="font-medium text-ink" x-text="selectedTicket?.category?.nama || '-'"></div>
-            <div class="text-[11.5px] font-mono text-brand font-semibold" x-text="`Target SLA: ${selectedTicket?.sla_policy?.response_time_minutes || selectedTicket?.category?.target_sla_minutes || 120} Menit`"></div>
+            <div class="text-[11.5px] font-mono text-brand font-semibold" x-text="`Target SLA: ${formatSlaDuration(selectedTicket?.sla_policy?.response_time_minutes || selectedTicket?.category?.target_sla_minutes || 120)}`"></div>
           </div>
         </div>
 

@@ -78,26 +78,8 @@ class PublicTicketController extends Controller
 
         $onlineCount = $onlineCandidatePics->count();
 
-        // Generate Ticket Number TCK-YEAR-XXXX
-        $year = date('Y');
-        $latestTicket = Ticket::withTrashed()
-            ->where('ticket_number', 'like', "TCK-{$year}-%")
-            ->orderByRaw("CAST(SUBSTRING_INDEX(ticket_number, '-', -1) AS UNSIGNED) DESC")
-            ->first();
-
-        $nextNumber = 1;
-        if ($latestTicket) {
-            $lastNumber = (int) substr($latestTicket->ticket_number, strrpos($latestTicket->ticket_number, '-') + 1);
-            $nextNumber = $lastNumber + 1;
-        }
-
-        do {
-            $ticketNumber = 'TCK-' . $year . '-' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
-            $exists = Ticket::withTrashed()->where('ticket_number', $ticketNumber)->exists();
-            if ($exists) {
-                $nextNumber++;
-            }
-        } while ($exists);
+        // Generate Ticket Number sesuai Kode Tiket Aplikasi (contoh: TCK-WDJKI-2026-0001)
+        $ticketNumber = ManajemenApp::generateTicketNumber($validated['apps_id']);
 
         $ticket = Ticket::create([
             'ticket_number' => $ticketNumber,
@@ -151,19 +133,56 @@ class PublicTicketController extends Controller
     public function checkStatus(Request $request, $ticket_number = null)
     {
         $queryNumber = $ticket_number ?? $request->get('ticket_number');
+        $appId = $request->get('app_id');
 
         if (!$queryNumber) {
             return response()->json(['success' => false, 'message' => 'Silakan masukkan nomor tiket yang ingin dicari.'], 400);
         }
 
         $cleanQuery = trim($queryNumber);
+        $paddedDigits = ctype_digit($cleanQuery) ? str_pad($cleanQuery, 4, '0', STR_PAD_LEFT) : null;
 
-        $ticket = Ticket::with(['user.department', 'app', 'category', 'feature', 'pic.user', 'statusHistories.user', 'feedback'])
-            ->where('ticket_number', 'LIKE', "%{$cleanQuery}%")
-            ->orWhere('id', $cleanQuery)
-            ->first();
+        // 1. Cari tiket sesuai aplikasi yang dipilih terlebih dahulu
+        $ticket = null;
+        if (!empty($appId)) {
+            $ticketQuery = Ticket::with(['user.department', 'app', 'category', 'feature', 'pic.user', 'statusHistories.user', 'feedback'])
+                ->where('apps_id', $appId)
+                ->where(function ($q) use ($cleanQuery, $paddedDigits) {
+                    $q->where('ticket_number', 'LIKE', "%{$cleanQuery}%")
+                      ->orWhere('id', $cleanQuery);
+                    if ($paddedDigits) {
+                        $q->orWhere('ticket_number', 'LIKE', "%-{$paddedDigits}");
+                    }
+                });
+
+            $ticket = $ticketQuery->orderBy('created_at', 'desc')->first();
+        }
+
+        // 2. Fallback pintar: Jika user mengetik/paste Nomor Tiket Lengkap (misal TCK-IP-2026-0001) namun dropdown aplikasi berbeda,
+        // tetap cari berdasarkan nomor tiket lengkapnya agar langsung ketemu dan sinkron otomatis!
+        if (!$ticket) {
+            $ticket = Ticket::with(['user.department', 'app', 'category', 'feature', 'pic.user', 'statusHistories.user', 'feedback'])
+                ->where(function ($q) use ($cleanQuery, $paddedDigits) {
+                    $q->where('ticket_number', $cleanQuery)
+                      ->orWhere('ticket_number', 'LIKE', "%{$cleanQuery}%")
+                      ->orWhere('id', $cleanQuery);
+                    if ($paddedDigits) {
+                        $q->orWhere('ticket_number', 'LIKE', "%-{$paddedDigits}");
+                    }
+                })
+                ->orderBy('created_at', 'desc')
+                ->first();
+        }
 
         if (!$ticket) {
+            $selectedApp = !empty($appId) ? ManajemenApp::find($appId) : null;
+            if ($selectedApp) {
+                $prefix = $selectedApp->kode_tiket ?: ManajemenApp::generateAutoCode($selectedApp->nama);
+                return response()->json([
+                    'success' => false,
+                    'message' => "Nomor tiket '{$cleanQuery}' pada aplikasi {$selectedApp->nama} tidak ditemukan (Contoh format tiket aplikasi ini: {$prefix}-" . date('Y') . "-0001)."
+                ], 404);
+            }
             return response()->json(['success' => false, 'message' => "Nomor tiket '{$cleanQuery}' tidak ditemukan dalam sistem."], 404);
         }
 
@@ -183,7 +202,10 @@ class PublicTicketController extends Controller
                     'department' => $ticket->user?->department?->nama ?? '-'
                 ],
                 'app' => [
-                    'nama' => $ticket->app?->nama ?? '-'
+                    'id' => $ticket->app?->id,
+                    'nama' => $ticket->app?->nama ?? '-',
+                    'kode_tiket' => $ticket->app?->kode_tiket ?? 'TCK',
+                    'deskripsi' => $ticket->app?->deskripsi ?? '-'
                 ],
                 'category' => [
                     'nama' => $ticket->category?->nama ?? '-'
@@ -218,6 +240,13 @@ class PublicTicketController extends Controller
             'rating' => 'required|integer|min:1|max:5',
             'comment' => 'nullable|string|max:1000',
         ]);
+
+        if ((int) $validated['rating'] <= 3 && empty(trim($validated['comment'] ?? ''))) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Untuk penilaian bintang 3 ke bawah, Anda wajib mengisi ulasan/review terlebih dahulu.'
+            ], 422);
+        }
 
         $ticket = Ticket::findOrFail($validated['ticket_id']);
 

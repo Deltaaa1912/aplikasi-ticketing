@@ -46,6 +46,20 @@ document.addEventListener('alpine:init', () => {
             }, 4000);
         },
 
+        formatSlaDuration(totalMinutes) {
+            const mins = parseInt(totalMinutes) || 120;
+            const days = Math.floor(mins / 1440);
+            const remAfterDays = mins % 1440;
+            const hours = Math.floor(remAfterDays / 60);
+            const remMins = remAfterDays % 60;
+
+            const parts = [];
+            if (days > 0) parts.push(`${days} Hari`);
+            if (hours > 0) parts.push(`${hours} Jam`);
+            if (remMins > 0 || parts.length === 0) parts.push(`${remMins} Menit`);
+            return parts.join(' ');
+        },
+
         chatMessages: [],
         newMessage: '',
         isInternalNote: false,

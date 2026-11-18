@@ -188,9 +188,17 @@ class MasterDataController extends Controller
     {
         $validated = $request->validate([
             'nama' => 'required|string|max:255',
+            'kode_tiket' => 'nullable|string|max:50',
+            'deskripsi' => 'nullable|string',
             'url' => 'nullable|url',
             'status_aktif' => 'nullable',
         ]);
+
+        $rawKode = trim($validated['kode_tiket'] ?? '');
+        $validated['kode_tiket'] = !empty($rawKode)
+            ? strtoupper(preg_replace('/-(20\d{2}|XXXX|\d{4})+$/i', '', rtrim($rawKode, '-')))
+            : ManajemenApp::generateAutoCode($validated['nama']);
+
         $validated['status_aktif'] = $request->has('status_aktif') ? ((int) $request->status_aktif === 1) : true;
         ManajemenApp::create($validated);
         return redirect()->route('master-data.index', ['tab' => 'apps'])->with('success', 'Aplikasi berhasil ditambahkan!');
@@ -201,9 +209,17 @@ class MasterDataController extends Controller
         $app = ManajemenApp::findOrFail($id);
         $validated = $request->validate([
             'nama' => 'required|string|max:255',
+            'kode_tiket' => 'nullable|string|max:50',
+            'deskripsi' => 'nullable|string',
             'url' => 'nullable|url',
             'status_aktif' => 'nullable',
         ]);
+
+        $rawKode = trim($validated['kode_tiket'] ?? '');
+        $validated['kode_tiket'] = !empty($rawKode)
+            ? strtoupper(preg_replace('/-(20\d{2}|XXXX|\d{4})+$/i', '', rtrim($rawKode, '-')))
+            : ManajemenApp::generateAutoCode($validated['nama']);
+
         $validated['status_aktif'] = $request->has('status_aktif') ? ((int) $request->status_aktif === 1) : $app->status_aktif;
         $app->update($validated);
         return redirect()->route('master-data.index', ['tab' => 'apps'])->with('success', 'Aplikasi berhasil diperbarui!');
@@ -377,33 +393,63 @@ class MasterDataController extends Controller
         $validated = $request->validate([
             'user_id' => 'nullable|string',
             'nama_pic' => 'nullable|string|max:255',
+            'email_pic' => 'nullable|email|max:255',
             'apps_id' => 'nullable|exists:manajemen_apps,id',
             'status_aktif' => 'required|boolean',
         ]);
 
         $userId = $validated['user_id'] ?? null;
         $namaPic = trim($request->input('nama_pic') ?? '');
+        $emailPic = trim($request->input('email_pic') ?? '');
+
+        // Jika user_id sudah dipilih dan email_pic diisi, perbarui email user tersebut jika berubah
+        if ($userId && !empty($emailPic)) {
+            $selectedUser = User::find($userId);
+            if ($selectedUser && $selectedUser->email !== $emailPic) {
+                $emailTaken = User::withTrashed()->where('email', $emailPic)->where('id', '!=', $userId)->exists();
+                if ($emailTaken) {
+                    return redirect()->back()->withInput()->with('error', "Email {$emailPic} sudah digunakan oleh akun pengguna lain.");
+                }
+                $selectedUser->update(['email' => $emailPic]);
+            }
+        }
 
         // Jika user_id kosong tapi nama_pic diisi manual (misal "Budi Santoso")
         if (!$userId && !empty($namaPic)) {
             // Bersihkan format nama jika membawa kurung role seperti "fahmi (admin)"
             $cleanName = trim(preg_replace('/\s*\([^)]*\)/', '', $namaPic));
 
-            // Cek apakah user dengan nama ini sudah ada (exact match)
-            $existingUser = User::where('nama', $cleanName)->first();
+            // Cek apakah user dengan email atau nama ini sudah ada
+            $existingUser = null;
+            if (!empty($emailPic)) {
+                $existingUser = User::where('email', $emailPic)->first();
+            }
+            if (!$existingUser) {
+                $existingUser = User::where('nama', $cleanName)->first();
+            }
 
             if ($existingUser) {
                 $userId = $existingUser->id;
+                if (!empty($emailPic) && $existingUser->email !== $emailPic) {
+                    $emailTaken = User::withTrashed()->where('email', $emailPic)->where('id', '!=', $existingUser->id)->exists();
+                    if (!$emailTaken) {
+                        $existingUser->update(['email' => $emailPic]);
+                    }
+                }
             } else {
                 // Buat User baru otomatis dengan role 'pic'
-                $slug = \Illuminate\Support\Str::slug($cleanName, '.');
-                if (empty($slug)) $slug = 'pic.' . time();
-                $email = $slug . '@company.com';
-                
-                $counter = 1;
-                while (User::withTrashed()->where('email', $email)->exists()) {
-                    $email = $slug . $counter . '@company.com';
-                    $counter++;
+                if (!empty($emailPic) && !User::withTrashed()->where('email', $emailPic)->exists()) {
+                    $email = $emailPic;
+                } else {
+                    $slug = \Illuminate\Support\Str::slug($cleanName, '.');
+                    if (empty($slug)) $slug = 'pic.' . time();
+                    $email = $slug . '@dgip.go.id';
+                    
+                    $counter = 1;
+                    while (User::withTrashed()->where('email', $email)->exists()) {
+                        $email = $slug . $counter . '@dgip.go.id';
+                        $counter++;
+                    }
                 }
 
                 $newUser = User::create([
@@ -463,28 +509,40 @@ class MasterDataController extends Controller
         $validated = $request->validate([
             'user_id' => 'nullable|string',
             'nama_pic' => 'nullable|string|max:255',
+            'email_pic' => 'nullable|email|max:255',
             'apps_id' => 'nullable',
             'status_aktif' => 'required|boolean',
         ]);
 
         $userId = $validated['user_id'] ?? null;
         $namaPic = trim($request->input('nama_pic') ?? '');
+        $emailPic = trim($request->input('email_pic') ?? '');
 
         if (!$userId && !empty($namaPic)) {
             $cleanName = trim(preg_replace('/\s*\([^)]*\)/', '', $namaPic));
 
-            $existingUser = User::where('nama', $cleanName)->first();
+            $existingUser = null;
+            if (!empty($emailPic)) {
+                $existingUser = User::where('email', $emailPic)->first();
+            }
+            if (!$existingUser) {
+                $existingUser = User::where('nama', $cleanName)->first();
+            }
 
             if ($existingUser) {
                 $userId = $existingUser->id;
             } else {
-                $slug = \Illuminate\Support\Str::slug($cleanName, '.');
-                if (empty($slug)) $slug = 'pic.' . time();
-                $email = $slug . '@company.com';
-                $counter = 1;
-                while (User::withTrashed()->where('email', $email)->exists()) {
-                    $email = $slug . $counter . '@company.com';
-                    $counter++;
+                if (!empty($emailPic) && !User::withTrashed()->where('email', $emailPic)->exists()) {
+                    $email = $emailPic;
+                } else {
+                    $slug = \Illuminate\Support\Str::slug($cleanName, '.');
+                    if (empty($slug)) $slug = 'pic.' . time();
+                    $email = $slug . '@dgip.go.id';
+                    $counter = 1;
+                    while (User::withTrashed()->where('email', $email)->exists()) {
+                        $email = $slug . $counter . '@dgip.go.id';
+                        $counter++;
+                    }
                 }
 
                 $newUser = User::create([
@@ -500,6 +558,18 @@ class MasterDataController extends Controller
 
         if (!$userId) {
             $userId = $pic->user_id;
+        }
+
+        // Update email user PIC jika diisi dan berubah
+        if ($userId && !empty($emailPic)) {
+            $targetUser = User::find($userId);
+            if ($targetUser && $targetUser->email !== $emailPic) {
+                $emailTaken = User::withTrashed()->where('email', $emailPic)->where('id', '!=', $userId)->exists();
+                if ($emailTaken) {
+                    return redirect()->back()->withInput()->with('error', "Gagal memperbarui! Email {$emailPic} sudah digunakan oleh akun lain.");
+                }
+                $targetUser->update(['email' => $emailPic]);
+            }
         }
 
         $statusAktif = (bool) $validated['status_aktif'];

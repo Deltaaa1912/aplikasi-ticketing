@@ -19,14 +19,27 @@
                     <tr>
                         <th class="px-4 py-3 font-medium text-center w-12">No.</th>
                         <th class="px-5 py-3 font-medium text-left">Tingkat Prioritas</th>
-                        <th class="px-5 py-3 font-medium text-left">Target Waktu Respons</th>
-                        <th class="px-5 py-3 font-medium text-left">Total Menit</th>
+                        <th class="px-5 py-3 font-medium text-left">Target Waktu Selesai</th>
+                        <th class="px-5 py-3 font-medium text-left">Durasi SLA</th>
                         <th class="px-5 py-3 font-medium text-left">Status</th>
                         <th class="px-5 py-3 font-medium text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line">
                     @forelse($slaPolicies as $sla)
+                    @php
+                        $mins = (int) ($sla->response_time_minutes ?? 60);
+                        $days = floor($mins / 1440);
+                        $remAfterDays = $mins % 1440;
+                        $hours = floor($remAfterDays / 60);
+                        $remMins = $remAfterDays % 60;
+
+                        $parts = [];
+                        if ($days > 0) $parts[] = $days . ' Hari';
+                        if ($hours > 0) $parts[] = $hours . ' Jam';
+                        if ($remMins > 0 || empty($parts)) $parts[] = $remMins . ' Menit';
+                        $formattedSla = implode(' ', $parts);
+                    @endphp
                     <tr class="hover:bg-base/50 transition">
                         <td class="px-4 py-3.5 text-center font-medium text-inksub text-[12px]">{{ $loop->iteration }}</td>
                         <td class="px-5 py-3.5">
@@ -39,9 +52,11 @@
                             </span>
                         </td>
                         <td class="px-5 py-3.5 font-display font-semibold text-[14px] text-ink">
-                            {{ $sla->response_time_minutes >= 60 ? floor($sla->response_time_minutes / 60) . ' Jam' . ($sla->response_time_minutes % 60 > 0 ? ' ' . ($sla->response_time_minutes % 60) . ' Mnt' : '') : $sla->response_time_minutes . ' Menit' }}
+                            {{ $formattedSla }}
                         </td>
-                        <td class="px-5 py-3.5 text-inksub font-mono text-[12px]">{{ $sla->response_time_minutes }} menit</td>
+                        <td class="px-5 py-3.5 text-inksub font-mono text-[12px]">
+                            {{ strtolower($formattedSla) }}
+                        </td>
                         <td class="px-5 py-3.5 whitespace-nowrap">
                             <span class="inline-flex items-center gap-1.5 text-[12px] font-medium {{ $sla->status_aktif ?? true ? 'text-success' : 'text-inksub' }}">
                                 <span class="w-1.5 h-1.5 rounded-full {{ $sla->status_aktif ?? true ? 'bg-success' : 'bg-inksub' }}"></span>

@@ -386,13 +386,46 @@
             </div>
           </div>
 
+          <!-- DETAIL DESKRIPSI APLIKASI (MUNCUL SAAT APLIKASI DIKLIK SEBELUM KATEGORI KENDALA) -->
+          <div x-show="selectedApp"
+               x-transition:enter="transition ease-out duration-200"
+               x-transition:enter-start="opacity-0 -translate-y-1"
+               x-transition:enter-end="opacity-100 translate-y-0"
+               x-cloak
+               class="p-4 bg-brandsoft/50 border border-brand/20 rounded-lg space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="flex h-6 w-6 shrink-0 items-center justify-center text-brand">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      width="24"
+                      height="24"
+                      fill="currentColor">
+                      <path d="M11 17h2v-6h-2v6Zm1-8q.42 0 .71-.29T13 8q0-.42-.29-.71T12 7q-.42 0-.71.29T11 8q0 .42.29.71T12 9Zm0 13a10 10 0 1 1 0-20 10 10 0 0 1 0 20Z"/>
+                    </svg>
+                  </span>
+                <span class="font-display font-bold text-[13.5px] text-ink" x-text="`Deskripsi Aplikasi: ${selectedApp?.nama || ''}`"></span>
+              </div>
+            </div>
+            <p class="text-[12.5px] text-inksub leading-relaxed pl-8"
+               x-text="selectedApp?.deskripsi || 'Layanan sistem informasi resmi di lingkungan Direktorat Jenderal Kekayaan Intelektual (DJKI).'"></p>
+            <template x-if="selectedApp?.url">
+              <div class="pl-8 pt-0.5">
+                <a :href="selectedApp.url" target="_blank" class="text-[11.5px] text-brand hover:underline font-mono inline-flex items-center gap-1">
+                  <span x-text="selectedApp.url"></span> ↗
+                </a>
+              </div>
+            </template>
+          </div>
+
           <!-- KATEGORI TROUBLE -->
           <div>
             <label class="block text-inksub font-medium mb-1">Kategori Kendala <span class="text-crit">*</span></label>
             <select x-model="form.trouble_category_id" required class="w-full px-3 py-2.5 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium">
               <option value="">-- Pilih Jenis Kategori Kendala --</option>
               @foreach($categories as $cat)
-              <option value="{{ $cat->id }}">{{ $cat->nama }} (Target SLA: {{ $cat->target_sla_minutes ?? 120 }} Menit)</option>
+              <option value="{{ $cat->id }}">{{ $cat->nama }}</option>
               @endforeach
             </select>
           </div>
@@ -426,35 +459,93 @@
     <!-- ========================================== -->
     <section x-show="activeTab === 'cek-status'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 transform scale-95" x-transition:enter-end="opacity-100 transform scale-100" class="max-w-3xl mx-auto space-y-6">
       
-      <!-- HEADER -->
+      <!-- HEADER DENGAN CONTOH NOMOR TIKET DINAMIS SESUAI APLIKASI YANG DIPILIH -->
       <div class="text-center space-y-2">
         <h2 class="font-display text-2xl font-bold text-ink">Cek Status Perkembangan Tiket</h2>
-        <p class="text-[13px] text-inksub">Masukkan nomor tiket Anda (contoh: <code class="font-mono text-brand">TCK-2026-0001</code> atau <code class="font-mono text-brand"> 0001</code>) untuk melacak perkembangan penanganan.</p>
+        <p class="text-[13px] text-inksub">
+          Pilih aplikasi dan masukkan nomor tiket Anda Sesuai Aplikasi (contoh:
+          <code class="font-mono font-bold text-brand" x-text="`${selectedStatusApp?.kode_tiket || 'TCK-WDJKI'}-{{ date('Y') }}-0001`"></code>
+          atau cukup ketik urutan <code class="font-mono font-bold text-brand">0001</code>) untuk melacak perkembangan penanganan.
+        </p>
       </div>
 
-      <!-- SEARCH INPUT BAR -->
-      <div class="bg-surface border border-line rounded-2xl p-4 shadow-sm">
-        <form @submit.prevent="searchTicketStatus()" class="flex flex-col sm:flex-row gap-3">
-          <div class="relative flex-1">
-            <input type="text" 
-                   x-model="searchTicketNumber" 
-                   placeholder="Ketik Nomor Tiket..." 
-                   required 
-                   class="w-full pl-10 pr-4 py-3 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-mono text-[14px] font-semibold">
-            <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-inksub" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <!-- SEARCH INPUT BAR (PILIH APLIKASI + KETIK NOMOR TIKET) -->
+      <div class="bg-surface border border-line rounded-2xl p-5 shadow-sm space-y-4">
+        <form @submit.prevent="searchTicketStatus()" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <!-- PILIH APLIKASI (WAJIB DIPILIH) -->
+            <div class="sm:col-span-5">
+              <label class="block text-[11.5px] font-semibold text-inksub uppercase tracking-wider mb-1">1. Pilih Aplikasi <span class="text-crit">*</span></label>
+              <select x-model="searchStatusAppId"
+                      @change="onStatusAppChange()"
+                      required
+                      class="w-full px-3.5 py-3 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none text-[13.5px] font-medium text-ink">
+                <option value="" disabled>-- Pilih Aplikasi --</option>
+                @foreach($apps as $app)
+                <option value="{{ $app->id }}">{{ $app->nama }} ({{ $app->kode_tiket ?: \App\Models\ManajemenApp::generateAutoCode($app->nama) }})</option>
+                @endforeach
+              </select>
+            </div>
+
+            <!-- INPUT NOMOR TIKET -->
+            <div class="sm:col-span-5">
+              <label class="block text-[11.5px] font-semibold text-inksub uppercase tracking-wider mb-1">2. Nomor Tiket <span class="text-crit">*</span></label>
+              <div class="relative">
+                <input type="text" 
+                       x-model="searchTicketNumber" 
+                       @input="syncAppFromTicketInput()"
+                       :disabled="!searchStatusAppId"
+                       :placeholder="selectedStatusApp ? `Contoh: ${selectedStatusApp.kode_tiket || 'TCK'}-{{ date('Y') }}-0001 atau 0001` : 'Pilih aplikasi terlebih dahulu...'" 
+                       required 
+                       class="w-full pl-10 pr-4 py-3 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-mono text-[11.5px] font-semibold disabled:opacity-60 disabled:cursor-not-allowed">
+                <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-inksub" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </div>
+            </div>
+
+            <!-- TOMBOL CEK STATUS -->
+            <div class="sm:col-span-2 flex items-end">
+              <button type="submit" :disabled="isSearchingStatus || !searchStatusAppId" class="w-full bg-brand hover:bg-brand/90 text-white font-semibold px-4 py-3 rounded-xl transition flex items-center justify-center gap-2 text-[13.5px] h-[46px] disabled:opacity-50 disabled:cursor-not-allowed">
+                <template x-if="!isSearchingStatus">
+                  <span class="flex items-center gap-1.5 whitespace-nowrap">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <span>Cari</span>
+                  </span>
+                </template>
+                <template x-if="isSearchingStatus">
+                  <span>...</span>
+                </template>
+              </button>
+            </div>
           </div>
-          <button type="submit" :disabled="isSearchingStatus" class="bg-brand hover:bg-brand/90 text-white font-semibold px-6 py-3 rounded-xl transition flex items-center justify-center gap-2 text-[14px]">
-            <template x-if="!isSearchingStatus">
-              <span class="flex items-center gap-2">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                Cek Status
-              </span>
-            </template>
-            <template x-if="isSearchingStatus">
-              <span>Mencari...</span>
-            </template>
-          </button>
         </form>
+
+        <!-- PANEL DESKRIPSI & FORMAT NOMOR TIKET APLIKASI YANG DIPILIH -->
+        <div x-show="selectedStatusApp"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 -translate-y-1"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-cloak
+             class="p-3.5 bg-brandsoft/50 border border-brand/20 rounded-lg space-y-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="flex h-6 w-6 shrink-0 items-center justify-center text-brand">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      width="24"
+                      height="24"
+                      fill="currentColor">
+                      <path d="M11 17h2v-6h-2v6Zm1-8q.42 0 .71-.29T13 8q0-.42-.29-.71T12 7q-.42 0-.71.29T11 8q0 .42.29.71T12 9Zm0 13a10 10 0 1 1 0-20 10 10 0 0 1 0 20Z"/>
+                    </svg>
+                  </span>
+              <span class="font-display font-bold text-[13px] text-ink" x-text="selectedStatusApp?.nama"></span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-mono font-bold text-[11.5px]"
+                  x-text="`Format Nomor Tiket: ${selectedStatusApp?.kode_tiket || 'TCK'}-{{ date('Y') }}-XXXX`"></span>
+          </div>
+          <p class="text-[12px] text-inksub leading-relaxed pl-7"
+             x-text="selectedStatusApp?.deskripsi || 'Layanan sistem informasi resmi di lingkungan Direktorat Jenderal Kekayaan Intelektual (DJKI).'"></p>
+        </div>
       </div>
 
       <!-- TICKET STATUS RESULT CONTAINER -->
@@ -640,12 +731,31 @@
                   <div class="text-center text-[12px] font-semibold text-brand" x-text="ratingLabels[hoverRating || feedbackForm.rating] || 'Pilih Bintang Rating (1 - 5)'"></div>
 
                   <!-- COMMENT TEXTAREA -->
-                  <div>
-                    <textarea x-model="feedbackForm.comment" rows="3" placeholder="Tuliskan ulasan atau saran Anda (opsional)..." class="w-full px-3.5 py-2.5 border border-line rounded-xl bg-surface focus:ring-2 focus:ring-brand/30 outline-none text-[13px]"></textarea>
+                  <div class="space-y-1.5 text-left">
+                    <div class="flex items-center justify-between text-[12px]">
+                      <label class="font-semibold text-ink">
+                        <span x-text="feedbackForm.rating > 0 && feedbackForm.rating <= 3 ? 'Ulasan / Alasan Penilaian' : 'Ulasan atau Masukan'"></span>
+                        <span x-show="feedbackForm.rating > 0 && feedbackForm.rating <= 3" class="text-crit font-bold">*</span>
+                      </label>
+                      <span x-show="feedbackForm.rating > 0 && feedbackForm.rating <= 3" class="text-[11px] font-semibold text-crit bg-critsoft px-2 py-0.5 rounded-full">
+                        Wajib diisi
+                      </span>
+                      <span x-show="!feedbackForm.rating || feedbackForm.rating >= 4" class="text-[11px] text-inksub">
+                        Opsional
+                      </span>
+                    </div>
+                    <textarea x-model="feedbackForm.comment"
+                              rows="3"
+                              :required="feedbackForm.rating > 0 && feedbackForm.rating <= 3"
+                              :placeholder="feedbackForm.rating > 0 && feedbackForm.rating <= 3 ? 'Mohon jelaskan kendala atau alasan penilaian bintang ' + feedbackForm.rating + ' Anda (Wajib diisi)...' : 'Tuliskan ulasan atau saran Anda...'"
+                              class="w-full px-3.5 py-2.5 border rounded-xl bg-surface focus:ring-2 outline-none text-[13px] transition"
+                              :class="feedbackForm.rating > 0 && feedbackForm.rating <= 3 && !feedbackForm.comment.trim() ? 'border-crit/50 focus:ring-crit/20' : 'border-line focus:ring-brand/30'"></textarea>
                   </div>
 
                   <!-- SUBMIT RATING BUTTON -->
-                  <button type="submit" :disabled="isSubmittingFeedback || !feedbackForm.rating" class="w-full bg-brand hover:bg-brand/90 text-white font-semibold py-2.5 rounded-xl transition shadow-md disabled:opacity-50 text-[13.5px] flex items-center justify-center gap-2">
+                  <button type="submit"
+                          :disabled="isSubmittingFeedback || !feedbackForm.rating || (feedbackForm.rating <= 3 && !feedbackForm.comment.trim())"
+                          class="w-full bg-brand hover:bg-brand/90 text-white font-semibold py-2.5 rounded-xl transition shadow-md disabled:opacity-50 disabled:cursor-not-allowed text-[13.5px] flex items-center justify-center gap-2">
                     <template x-if="!isSubmittingFeedback">
                       <span>Kirim Rating & Ulasan</span>
                     </template>
@@ -1040,6 +1150,7 @@
       Alpine.data('publicTicketPortal', () => ({
         activeTab: 'beranda',
         users: @json($users),
+        apps: @json($apps),
         searchPelapor: '',
         selectedUserId: '',
         showPelaporDropdown: false,
@@ -1047,11 +1158,22 @@
         showSuccessModal: false,
         createdTicket: null,
 
+        get selectedApp() {
+          if (!this.form.apps_id) return null;
+          return (this.apps || []).find(a => String(a.id) === String(this.form.apps_id)) || null;
+        },
+
         // Cek Status State
+        searchStatusAppId: '',
         searchTicketNumber: '',
         isSearchingStatus: false,
         searchedTicket: null,
         searchError: null,
+
+        get selectedStatusApp() {
+          if (!this.searchStatusAppId) return null;
+          return (this.apps || []).find(a => String(a.id) === String(this.searchStatusAppId)) || null;
+        },
 
         // Live Chat State
         publicChatMessages: [],
@@ -1137,9 +1259,44 @@
           }
         },
 
+        onStatusAppChange() {
+          this.searchError = null;
+          this.searchedTicket = null;
+          this.searchTicketNumber = '';
+        },
+
+        syncAppFromTicketInput() {
+          if (!this.searchTicketNumber) return;
+          const upper = this.searchTicketNumber.trim().toUpperCase();
+          // Urutkan kode_tiket dari yang paling panjang agar tidak salah cocok sebagian
+          const sortedApps = [...(this.apps || [])]
+            .filter(a => a.kode_tiket)
+            .sort((a, b) => b.kode_tiket.length - a.kode_tiket.length);
+          const matchedApp = sortedApps.find(a => upper.startsWith(String(a.kode_tiket).toUpperCase() + '-'));
+          if (matchedApp && String(this.searchStatusAppId) !== String(matchedApp.id)) {
+            this.searchStatusAppId = matchedApp.id;
+            this.searchError = null;
+          }
+        },
+
         async searchTicketStatus(ticketNum = null) {
-          const query = ticketNum || this.searchTicketNumber;
+          const query = (ticketNum || this.searchTicketNumber || '').trim();
           if (!query) return;
+
+          // Sinkronkan aplikasi otomatis jika nomor tiket memiliki prefix kode aplikasi (misal TCK-IP-2026-0001)
+          const upperQuery = query.toUpperCase();
+          const sortedApps = [...(this.apps || [])]
+            .filter(a => a.kode_tiket)
+            .sort((a, b) => b.kode_tiket.length - a.kode_tiket.length);
+          const matchedApp = sortedApps.find(a => upperQuery.startsWith(String(a.kode_tiket).toUpperCase() + '-'));
+          if (matchedApp) {
+            this.searchStatusAppId = matchedApp.id;
+          }
+
+          if (!this.searchStatusAppId) {
+            this.showToast('Silakan pilih Aplikasi terlebih dahulu sebelum mencari nomor tiket!', 'warning');
+            return;
+          }
           
           this.searchTicketNumber = query;
           this.isSearchingStatus = true;
@@ -1149,12 +1306,16 @@
 
           try {
             const baseUrl = "{{ route('public.ticket.check') }}";
-            const res = await fetch(`${baseUrl}?ticket_number=${encodeURIComponent(query)}`, {
+            const appParam = `&app_id=${encodeURIComponent(this.searchStatusAppId)}`;
+            const res = await fetch(`${baseUrl}?ticket_number=${encodeURIComponent(query)}${appParam}`, {
               headers: { 'Accept': 'application/json' }
             });
             const data = await res.json();
             if (data.success) {
               this.searchedTicket = data.ticket;
+              if (data.ticket?.app?.id) {
+                this.searchStatusAppId = data.ticket.app.id;
+              }
               await this.fetchPublicChatMessages();
               this.startPublicChatPolling();
             } else {
@@ -1256,6 +1417,9 @@
         viewCreatedTicketStatus() {
           if (this.createdTicket?.ticket_number) {
             const num = this.createdTicket.ticket_number;
+            if (this.createdTicket.apps_id) {
+              this.searchStatusAppId = this.createdTicket.apps_id;
+            }
             this.closeSuccessModal();
             this.activeTab = 'cek-status';
             this.searchTicketStatus(num);
@@ -1302,6 +1466,10 @@
         async submitFeedback() {
           if (!this.feedbackForm.rating) {
             this.showToast('Silakan pilih jumlah bintang rating (1 - 5)!', 'warning');
+            return;
+          }
+          if (this.feedbackForm.rating <= 3 && !this.feedbackForm.comment.trim()) {
+            this.showToast('Untuk rating bintang 3 ke bawah (1–3), Anda wajib mengisi ulasan/review terlebih dahulu!', 'warning');
             return;
           }
           this.isSubmittingFeedback = true;

@@ -47,12 +47,19 @@
                         </td>
                         <td class="px-5 py-3.5 font-display font-medium text-brand">
                             @php
-                                $mins = $cat->target_sla_minutes ?? 120;
-                                $hours = floor($mins / 60);
-                                $remainderMins = $mins % 60;
+                                $mins = (int) ($cat->target_sla_minutes ?? 120);
+                                $days = floor($mins / 1440);
+                                $remAfterDays = $mins % 1440;
+                                $hours = floor($remAfterDays / 60);
+                                $remainderMins = $remAfterDays % 60;
+
+                                $catParts = [];
+                                if ($days > 0) $catParts[] = $days . ' Hari';
+                                if ($hours > 0) $catParts[] = $hours . ' Jam';
+                                if ($remainderMins > 0 || empty($catParts)) $catParts[] = $remainderMins . ' Menit';
                             @endphp
                             <span class="px-2.5 py-1 bg-brandsoft text-brand rounded-md font-mono text-[12px]">
-                                {{ $hours > 0 ? $hours . ' Jam' . ($remainderMins > 0 ? ' ' . $remainderMins . ' Mnt' : '') : $mins . ' Menit' }}
+                                {{ implode(' ', $catParts) }}
                             </span>
                         </td>
                         <td class="px-5 py-3.5 text-right space-x-1 whitespace-nowrap">

@@ -92,8 +92,39 @@
 </div>
 
 <!-- MODAL APP ADD/EDIT -->
-<div x-show="modalType === 'app'" x-cloak class="fixed inset-0 bg-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-surface rounded-xl shadow-xl border border-line w-full max-w-md" @click.outside="closeModal()">
+<div x-show="modalType === 'app'" x-cloak class="fixed inset-0 bg-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+     x-data="{
+        appName: '',
+        kodeTiket: '',
+        deskripsiApp: '',
+        get autoPrefix() {
+            if (this.kodeTiket && this.kodeTiket.trim()) {
+                return this.kodeTiket.trim().toUpperCase().replace(/-(20\d{2}|XXXX|\d{4})+$/i, '').replace(/-+$/, '');
+            }
+            if (!this.appName || !this.appName.trim()) return 'TCK-APP';
+            const clean = this.appName.replace(/[^a-zA-Z0-9\s]/g, '').toUpperCase().trim();
+            const words = clean.split(/\s+/).filter(Boolean);
+            const filtered = words.filter(w => !['APLIKASI', 'SISTEM', 'DAN', 'DI', 'PADA'].includes(w));
+            const target = filtered.length ? filtered : words;
+            let code = 'APP';
+            if (target.length === 1) {
+                code = target[0].substring(0, 6);
+            } else if (target.length === 2 && target[1].length <= 4) {
+                code = target[0].charAt(0) + target[1];
+            } else {
+                code = target.map(w => w.charAt(0)).join('').substring(0, 6);
+            }
+            return 'TCK-' + (code || 'APP');
+        }
+     }"
+     x-effect="
+        if (modalType === 'app') {
+            appName = editItem ? (editItem.nama || '') : '';
+            kodeTiket = editItem ? (editItem.kode_tiket || '') : '';
+            deskripsiApp = editItem ? (editItem.deskripsi || '') : '';
+        }
+     ">
+    <div class="bg-surface rounded-xl shadow-xl border border-line w-full max-w-lg" @click.outside="closeModal()">
         <div class="px-6 py-4 border-b border-line flex items-center justify-between">
             <h3 class="font-display font-semibold text-[16px]" x-text="editItem ? 'Edit Aplikasi' : 'Tambah Aplikasi'"></h3>
             <button @click="closeModal()" class="text-inksub hover:text-ink text-lg">✕</button>
@@ -101,20 +132,33 @@
         <form :action="editItem ? '/master-data/app/' + editItem?.id : '{{ route('master-data.app.store') }}'" method="POST" class="p-6 space-y-4 text-[13px]">
             @csrf
             <template x-if="editItem"><input type="hidden" name="_method" value="PUT"></template>
-            <div>
-                <label class="block text-inksub font-medium mb-1">Nama Aplikasi <span class="text-crit">*</span></label>
-                <input type="text" name="nama" :value="editItem?.nama" required placeholder="contoh: Portal Karyawan" class="w-full px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-inksub font-medium mb-1">Nama Aplikasi <span class="text-crit">*</span></label>
+                    <input type="text" name="nama" x-model="appName" required placeholder="contoh: Website DJKI" class="w-full px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
+                </div>
+                <div>
+                    <label class="block text-inksub font-medium mb-1">Kode Nomor Tiket <span class="text-[11px] font-normal text-inksub">(Opsional)</span></label>
+                    <input type="text" name="kode_tiket" x-model="kodeTiket" placeholder="Kosongkan = Otomatis" class="w-full px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none font-mono uppercase">
+                    <span class="text-[11px] text-brand font-mono mt-1 block">Format: <strong x-text="`${autoPrefix}-{{ date('Y') }}-0001`"></strong></span>
+                </div>
             </div>
             <div>
-                <label class="block text-inksub font-medium mb-1">URL Aplikasi</label>
-                <input type="url" name="url" :value="editItem?.url" placeholder="https://portal.company.com" class="w-full px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
+                <label class="block text-inksub font-medium mb-1">Detail Deskripsi Aplikasi <span class="text-crit">*</span></label>
+                <textarea name="deskripsi" x-model="deskripsiApp" rows="3" required placeholder="Jelaskan fungsi atau layanan dari aplikasi ini (akan tampil kepada pelapor saat membuat tiket)..." class="w-full px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none"></textarea>
             </div>
-            <div>
-                <label class="block text-inksub font-medium mb-1">Status Aplikasi <span class="text-crit">*</span></label>
-                <select name="status_aktif" required class="w-full px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
-                    <option value="1" :selected="editItem ? editItem?.status_aktif == 1 : true">Aktif</option>
-                    <option value="0" :selected="editItem ? editItem?.status_aktif == 0 : false">Non-aktif</option>
-                </select>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-inksub font-medium mb-1">URL Aplikasi</label>
+                    <input type="url" name="url" :value="editItem?.url" placeholder="https://dgip.go.id" class="w-full px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
+                </div>
+                <div>
+                    <label class="block text-inksub font-medium mb-1">Status Aplikasi <span class="text-crit">*</span></label>
+                    <select name="status_aktif" required class="w-full px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
+                        <option value="1" :selected="editItem ? editItem?.status_aktif == 1 : true">Aktif</option>
+                        <option value="0" :selected="editItem ? editItem?.status_aktif == 0 : false">Non-aktif</option>
+                    </select>
+                </div>
             </div>
             <div class="pt-3 border-t border-line flex justify-end gap-2">
                 <button type="button" @click="closeModal()" class="px-4 py-2 border border-line rounded-lg hover:bg-base">Batal</button>
@@ -169,22 +213,46 @@
 <!-- MODAL CATEGORY ADD/EDIT -->
 <div x-show="modalType === 'cat'" x-cloak class="fixed inset-0 bg-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" x-data="{
     catPriority: 'medium',
-    catSla: 480,
-    slaMap: { urgent: 60, high: 240, medium: 480, low: 1440 },
+    catSlaValue: 8,
+    catSlaUnit: 'hours',
+    slaPresetMap: {
+        urgent: { value: 1, unit: 'hours' },
+        high: { value: 4, unit: 'hours' },
+        medium: { value: 8, unit: 'hours' },
+        low: { value: 1, unit: 'days' }
+    },
+    get computedCatSlaMinutes() {
+        const val = parseInt(this.catSlaValue) || 1;
+        if (this.catSlaUnit === 'days') return val * 1440;
+        if (this.catSlaUnit === 'hours') return val * 60;
+        return val;
+    },
     syncSla(pri) {
         this.catPriority = pri;
-        if (this.slaMap[pri]) {
-            this.catSla = this.slaMap[pri];
+        if (this.slaPresetMap[pri]) {
+            this.catSlaValue = this.slaPresetMap[pri].value;
+            this.catSlaUnit = this.slaPresetMap[pri].unit;
         }
     }
 }" x-effect="
     if (modalType === 'cat') {
         if (editItem) {
             catPriority = editItem.default_priority || 'medium';
-            catSla = editItem.target_sla_minutes || slaMap[catPriority] || 480;
+            const mins = parseInt(editItem.target_sla_minutes) || 480;
+            if (mins >= 1440 && mins % 1440 === 0) {
+                catSlaValue = mins / 1440;
+                catSlaUnit = 'days';
+            } else if (mins >= 60 && mins % 60 === 0) {
+                catSlaValue = mins / 60;
+                catSlaUnit = 'hours';
+            } else {
+                catSlaValue = mins;
+                catSlaUnit = 'minutes';
+            }
         } else {
             catPriority = 'medium';
-            catSla = 480;
+            catSlaValue = 8;
+            catSlaUnit = 'hours';
         }
     }
 ">
@@ -196,6 +264,7 @@
         <form :action="editItem ? '/master-data/category/' + editItem?.id : '{{ route('master-data.category.store') }}'" method="POST" class="p-6 space-y-4 text-[13px]">
             @csrf
             <template x-if="editItem"><input type="hidden" name="_method" value="PUT"></template>
+            <input type="hidden" name="target_sla_minutes" :value="computedCatSlaMinutes">
             <div>
                 <label class="block text-inksub font-medium mb-1">Nama Kategori <span class="text-crit">*</span></label>
                 <input type="text" name="nama" :value="editItem?.nama" required placeholder="contoh: Akses & Login" class="w-full px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
@@ -204,18 +273,23 @@
                 <div>
                     <label class="block text-inksub font-medium mb-1">Default Prioritas <span class="text-crit">*</span></label>
                     <select name="default_priority" x-model="catPriority" @change="syncSla($event.target.value)" required class="w-full px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
-                        <option value="urgent">Urgent (1 Jam / 60 Mnt)</option>
-                        <option value="high">High (4 Jam / 240 Mnt)</option>
-                        <option value="medium">Medium (8 Jam / 480 Mnt)</option>
-                        <option value="low">Low (24 Jam / 1440 Mnt)</option>
+                        <option value="urgent">Urgent (1 Jam)</option>
+                        <option value="high">High (4 Jam)</option>
+                        <option value="medium">Medium (8 Jam)</option>
+                        <option value="low">Low (1 Hari / 24 Jam)</option>
                     </select>
                 </div>
                 <div>
                     <label class="block text-inksub font-medium mb-1">Target SLA (Durasi) <span class="text-crit">*</span></label>
-                    <div class="relative">
-                        <input type="number" name="target_sla_minutes" x-model="catSla" min="1" required placeholder="480" class="w-full px-3 py-2 pr-14 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
-                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-inksub text-[11.5px] font-mono">Menit</span>
+                    <div class="flex items-center gap-1.5">
+                        <input type="number" x-model="catSlaValue" min="1" required placeholder="1" class="w-20 px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
+                        <select x-model="catSlaUnit" class="flex-1 px-2.5 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium text-ink">
+                            <option value="minutes">Menit</option>
+                            <option value="hours">Jam</option>
+                            <option value="days">Hari</option>
+                        </select>
                     </div>
+                    <div class="text-[11px] text-inksub mt-1 font-mono" x-text="`Total: ${computedCatSlaMinutes} menit`"></div>
                 </div>
             </div>
             <div>
@@ -231,7 +305,35 @@
 </div>
 
 <!-- MODAL SLA ADD/EDIT -->
-<div x-show="modalType === 'sla'" x-cloak class="fixed inset-0 bg-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+<div x-show="modalType === 'sla'" x-cloak class="fixed inset-0 bg-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" x-data="{
+    slaValue: 1,
+    slaUnit: 'hours',
+    get computedSlaMinutes() {
+        const val = parseInt(this.slaValue) || 1;
+        if (this.slaUnit === 'days') return val * 1440;
+        if (this.slaUnit === 'hours') return val * 60;
+        return val;
+    }
+}" x-effect="
+    if (modalType === 'sla') {
+        if (editItem) {
+            const mins = parseInt(editItem.response_time_minutes) || 60;
+            if (mins >= 1440 && mins % 1440 === 0) {
+                slaValue = mins / 1440;
+                slaUnit = 'days';
+            } else if (mins >= 60 && mins % 60 === 0) {
+                slaValue = mins / 60;
+                slaUnit = 'hours';
+            } else {
+                slaValue = mins;
+                slaUnit = 'minutes';
+            }
+        } else {
+            slaValue = 1;
+            slaUnit = 'hours';
+        }
+    }
+">
     <div class="bg-surface rounded-xl shadow-xl border border-line w-full max-w-md" @click.outside="closeModal()">
         <div class="px-6 py-4 border-b border-line flex items-center justify-between">
             <h3 class="font-display font-semibold text-[16px]" x-text="editItem ? 'Edit Kebijakan SLA' : 'Tambah Kebijakan SLA'"></h3>
@@ -240,6 +342,7 @@
         <form :action="editItem ? '/master-data/sla/' + editItem?.id : '{{ route('master-data.sla.store') }}'" method="POST" class="p-6 space-y-4 text-[13px]">
             @csrf
             <template x-if="editItem"><input type="hidden" name="_method" value="PUT"></template>
+            <input type="hidden" name="response_time_minutes" :value="computedSlaMinutes">
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="block text-inksub font-medium mb-1">Prioritas <span class="text-crit">*</span></label>
@@ -251,8 +354,16 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-inksub font-medium mb-1">Waktu (menit) <span class="text-crit">*</span></label>
-                    <input type="number" min="1" name="response_time_minutes" :value="editItem?.response_time_minutes" required placeholder="60" class="w-full px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
+                    <label class="block text-inksub font-medium mb-1">Target Waktu SLA <span class="text-crit">*</span></label>
+                    <div class="flex items-center gap-1.5">
+                        <input type="number" min="1" x-model="slaValue" required placeholder="1" class="w-20 px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
+                        <select x-model="slaUnit" class="flex-1 px-2.5 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium text-ink">
+                            <option value="minutes">Menit</option>
+                            <option value="hours">Jam</option>
+                            <option value="days">Hari</option>
+                        </select>
+                    </div>
+                    <div class="text-[11px] text-inksub mt-1 font-mono" x-text="`Konversi: ${computedSlaMinutes} menit`"></div>
                 </div>
             </div>
             <div>
@@ -283,8 +394,9 @@
                 appId: '', 
                 status: '1',
                 searchPic: '',
+                emailPic: '',
                 showPicDropdown: false,
-                picUsers: {{ json_encode($users->where('role', '!=', 'user')->map(fn($u) => ['id' => (string)$u->id, 'nama' => $u->nama, 'role' => $u->role])->values()) }},
+                picUsers: {{ json_encode($users->where('role', '!=', 'user')->map(fn($u) => ['id' => (string)$u->id, 'nama' => $u->nama, 'email' => $u->email ?? '', 'role' => $u->role])->values()) }},
                 get filteredPicUsers() {
                     if (!this.searchPic || !this.searchPic.trim()) return [];
                     const q = this.searchPic.toLowerCase().trim();
@@ -292,11 +404,12 @@
                     if (selected && this.searchPic === selected.nama + ' (' + selected.role + ')') {
                         return [];
                     }
-                    return this.picUsers.filter(u => u.nama.toLowerCase().includes(q) || u.role.toLowerCase().includes(q));
+                    return this.picUsers.filter(u => u.nama.toLowerCase().includes(q) || (u.email && u.email.toLowerCase().includes(q)) || u.role.toLowerCase().includes(q));
                 },
                 selectPicUser(u) {
                     this.userId = u.id;
                     this.searchPic = u.nama + ' (' + u.role + ')';
+                    this.emailPic = u.email || '';
                     this.showPicDropdown = false;
                     this.showWarning = false;
                 },
@@ -314,7 +427,7 @@
                     );
                 }
               }"
-              x-effect="userId = editItem ? (editItem?.user_id || '') : ''; searchPic = editItem ? (editItem?.user?.nama ? editItem.user.nama + (editItem.user.role ? ' (' + editItem.user.role + ')' : '') : '') : ''; appId = editItem ? (editItem?.apps_id || '') : ''; status = editItem ? (editItem?.status_aktif == 1 || editItem?.status_aktif === true ? '1' : '0') : '1'; showWarning = false"
+              x-effect="userId = editItem ? (editItem?.user_id || '') : ''; searchPic = editItem ? (editItem?.user?.nama ? editItem.user.nama + (editItem.user.role ? ' (' + editItem.user.role + ')' : '') : '') : ''; emailPic = editItem ? (editItem?.user?.email || '') : ''; appId = editItem ? (editItem?.apps_id || '') : ''; status = editItem ? (editItem?.status_aktif == 1 || editItem?.status_aktif === true ? '1' : '0') : '1'; showWarning = false"
               @submit.prevent="if (isDuplicate) { showWarning = true; } else { $el.submit(); }"
               class="p-6 space-y-4 text-[13px]">
             @csrf
@@ -326,12 +439,12 @@
                 <div class="relative">
                     <input type="text" 
                            x-model="searchPic" 
-                           @input="showPicDropdown = searchPic.trim().length > 0; if (!searchPic) userId = ''" 
+                           @input="showPicDropdown = searchPic.trim().length > 0; if (!searchPic) { userId = ''; emailPic = ''; }" 
                            placeholder="Ketik nama teknisi atau nama PIC baru..." 
                            required 
                            class="w-full px-3 py-2 pr-16 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
                     <div class="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                        <button type="button" x-show="userId || searchPic" @click.stop="userId = ''; searchPic = ''; showPicDropdown = true" class="p-1 text-inksub hover:text-ink text-xs font-bold" title="Hapus pilihan">✕</button>
+                        <button type="button" x-show="userId || searchPic" @click.stop="userId = ''; searchPic = ''; emailPic = ''; showPicDropdown = true" class="p-1 text-inksub hover:text-ink text-xs font-bold" title="Hapus pilihan">✕</button>
                         <button type="button" @click.stop="showPicDropdown = !showPicDropdown" class="p-1 text-inksub hover:text-ink" title="Tampilkan daftar">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
                         </button>
@@ -344,11 +457,24 @@
                      class="absolute left-0 right-0 mt-1 max-h-52 overflow-y-auto bg-surface border border-line rounded-lg shadow-xl z-30 divide-y divide-line text-[13px]">
                     <template x-for="u in filteredPicUsers" :key="u.id">
                         <div @click="selectPicUser(u)" class="p-2.5 hover:bg-brandsoft/60 cursor-pointer transition flex items-center justify-between" :class="userId == u.id ? 'bg-brandsoft/80 font-bold' : ''">
-                            <span class="font-medium text-ink" x-text="u.nama"></span>
+                            <div>
+                                <div class="font-medium text-ink" x-text="u.nama"></div>
+                                <div class="text-[11px] font-mono text-inksub" x-text="u.email"></div>
+                            </div>
                             <span class="text-[11px] font-mono text-inksub px-2 py-0.5 rounded bg-base uppercase" x-text="u.role"></span>
                         </div>
                     </template>
                 </div>
+            </div>
+            <div>
+                <label class="block text-inksub font-medium mb-1">Email PIC <span class="text-crit">*</span></label>
+                <input type="email"
+                       name="email_pic"
+                       x-model="emailPic"
+                       required
+                       placeholder="contoh: teknisi@dgip.go.id"
+                       class="w-full px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
+                <span class="text-[11px] text-inksub mt-1 block">Otomatis terisi jika memilih teknisi yang sudah ada, atau ketik email untuk PIC baru.</span>
             </div>
             <div>
                 <label class="block text-inksub font-medium mb-1">Aplikasi</label>
