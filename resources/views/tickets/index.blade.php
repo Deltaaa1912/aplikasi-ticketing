@@ -400,7 +400,7 @@
           <!-- RINCIAN DESKRIPSI PELAPOR -->
           <div class="space-y-2">
             <div class="text-[11.5px] font-bold uppercase tracking-wider text-inksub">Rincian Deskripsi Pelapor</div>
-            <div class="p-4 bg-base/60 border border-line rounded-2xl text-[13px] text-ink font-medium leading-relaxed italic relative">
+            <div class="p-4 bg-base/60 border border-line rounded-lg text-[13px] text-ink font-medium leading-relaxed italic relative">
               <span x-text="`&ldquo;${selectedTicket?.description}&rdquo;`"></span>
             </div>
             <div class="flex items-center justify-between text-[11.5px] text-inksub pt-1 px-1">
@@ -472,23 +472,51 @@
                     
                     <!-- INTERNAL NOTE (YELLOW CARD ZAMMAD STYLE) -->
                     <template x-if="msg.is_internal">
-                      <div class="p-4 rounded-2xl bg-amber-50/90 border border-amber-300 text-amber-950 space-y-2">
+                      <div @contextmenu.prevent="openChatContextMenu($event, msg)"
+                           class="p-4 rounded-2xl bg-amber-50/90 border border-amber-300 text-amber-950 space-y-2 cursor-context-menu transition hover:shadow-sm">
                         <div class="flex items-center justify-between border-b border-amber-200/80 pb-2">
                           <div class="flex items-center gap-2">
                             <span class="text-sm"><svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="24px" fill="#c9a700"><path d="M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm0-80h480v-400H240v400Zm296.5-143.5Q560-327 560-360t-23.5-56.5Q513-440 480-440t-56.5 23.5Q400-393 400-360t23.5 56.5Q447-280 480-280t56.5-23.5ZM360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80ZM240-160v-400 400Z"/></svg></span>
                             <span class="font-bold text-[12px] uppercase tracking-wider text-amber-900">CATATAN INTERNAL (HANYA TIM IT)</span>
                           </div>
-                          <span class="text-[11.5px] font-semibold text-amber-900" x-text="`${msg.sender_name} • ${msg.created_at}`"></span>
+                          <span class="text-[11.5px] font-semibold text-amber-900">
+                            <span x-text="`${msg.sender_name} • ${msg.created_at}`"></span>
+                            <span x-show="msg.is_edited" class="text-[10.5px] italic opacity-75 ml-1">(diedit)</span>
+                          </span>
                         </div>
-                        <div class="text-[13px] whitespace-pre-wrap leading-relaxed pt-1 font-mono text-amber-950" x-text="msg.message"></div>
+                        <div x-show="msg.is_deleted_for_all" class="text-[13px] italic text-amber-800/70 pt-1 flex items-center gap-1.5">
+                          <span class="text-inksub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 18 18" height="18px" width="18px" fill="currentColor"><path d="M6.9,17.38q-1.46-0.63-2.55-1.72T2.63,13.1T2,10Q2,8.33 2.63,6.89T4.34,4.34T6.9,2.63T10.01,2t3.1,0.63t2.54,1.72t1.72,2.54T18,10q0,1.65-0.63,3.1t-1.72,2.55t-2.54,1.72T10.01,18T6.9,17.38ZM10,16.5q1.15,0 2.17-0.38t1.85-1.04l-9.1-9.1Q4.25,6.81 3.88,7.83T3.5,10q0,2.71 1.9,4.6T10,16.5Zm5.08-2.48q0.67-0.83 1.04-1.85T16.5,10q0-2.71-1.9-4.6T10,3.5q-1.15,0-2.17,0.38T5.98,4.92l9.1,9.1ZM10,10Z"/></svg></span>
+                          <span>Pesan ini telah dihapus</span>
+                        </div>
+                        <div x-show="!msg.is_deleted_for_all && msg.message" class="text-[13px] whitespace-pre-wrap leading-relaxed pt-1 font-mono text-amber-950" x-text="msg.message"></div>
+                        <template x-if="msg.attachment_url">
+                          <div class="pt-2">
+                            <template x-if="msg.is_image">
+                              <a :href="msg.attachment_url" target="_blank" class="inline-block group">
+                                <img :src="msg.attachment_url" :alt="msg.attachment_name" class="max-h-48 rounded-xl border border-amber-300 shadow-sm object-cover group-hover:opacity-90 transition">
+                              </a>
+                            </template>
+                            <template x-if="!msg.is_image">
+                              <a :href="msg.attachment_url" target="_blank" class="inline-flex items-center gap-2 px-3 py-2 bg-white border border-amber-300 rounded-xl text-[12px] font-semibold text-amber-900 hover:bg-amber-100 transition shadow-sm">
+                                <span>📄</span>
+                                <span x-text="msg.attachment_name || 'Lampiran PDF'"></span>
+                                <span class="text-[10.5px] uppercase px-1.5 py-0.5 rounded bg-amber-200">Buka</span>
+                              </a>
+                            </template>
+                          </div>
+                        </template>
                       </div>
                     </template>
 
                     <!-- STAFF/PIC MESSAGE (RIGHT ALIGNED SOFT BLUE BUBBLE) -->
                     <template x-if="!msg.is_internal && msg.sender_type === 'staff'">
-                      <div class="p-4 rounded-2xl bg-blue-50/90 border border-blue-200/80 text-ink ml-8 space-y-2">
+                      <div @contextmenu.prevent="openChatContextMenu($event, msg)"
+                           class="p-4 rounded-2xl bg-blue-50/90 border border-blue-200/80 text-ink ml-8 space-y-2 cursor-context-menu transition hover:shadow-sm">
                         <div class="flex items-center justify-between border-b border-blue-200/60 pb-2">
-                          <span class="text-[11px] text-inksub font-mono" x-text="msg.created_at"></span>
+                          <span class="text-[11px] text-inksub font-mono">
+                            <span x-text="msg.created_at"></span>
+                            <span x-show="msg.is_edited" class="italic ml-1">(diedit)</span>
+                          </span>
                           <div class="flex items-center gap-2">
                             <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-brand text-white">IT STAFF / PIC</span>
                             <span class="font-bold text-[13px] text-ink" x-text="msg.sender_name"></span>
@@ -509,13 +537,34 @@
                           </div>
                         </template>
 
-                        <div class="text-[13px] whitespace-pre-wrap leading-relaxed pt-1" x-text="msg.message"></div>
+                        <div x-show="msg.is_deleted_for_all" class="text-[13px] italic text-inksub pt-1 flex items-center gap-1.5">
+                          <span class="text-inksub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 18 18" height="18px" width="18px" fill="currentColor"><path d="M6.9,17.38q-1.46-0.63-2.55-1.72T2.63,13.1T2,10Q2,8.33 2.63,6.89T4.34,4.34T6.9,2.63T10.01,2t3.1,0.63t2.54,1.72t1.72,2.54T18,10q0,1.65-0.63,3.1t-1.72,2.55t-2.54,1.72T10.01,18T6.9,17.38ZM10,16.5q1.15,0 2.17-0.38t1.85-1.04l-9.1-9.1Q4.25,6.81 3.88,7.83T3.5,10q0,2.71 1.9,4.6T10,16.5Zm5.08-2.48q0.67-0.83 1.04-1.85T16.5,10q0-2.71-1.9-4.6T10,3.5q-1.15,0-2.17,0.38T5.98,4.92l9.1,9.1ZM10,10Z"/></svg></span>
+                          <span>Pesan ini telah dihapus</span>
+                        </div>
+                        <div x-show="!msg.is_deleted_for_all && msg.message" class="text-[13px] whitespace-pre-wrap leading-relaxed pt-1" x-text="msg.message"></div>
+                        <template x-if="msg.attachment_url">
+                          <div class="pt-2">
+                            <template x-if="msg.is_image">
+                              <a :href="msg.attachment_url" target="_blank" class="inline-block group">
+                                <img :src="msg.attachment_url" :alt="msg.attachment_name" class="max-h-48 rounded-xl border border-blue-200 shadow-sm object-cover group-hover:opacity-90 transition">
+                              </a>
+                            </template>
+                            <template x-if="!msg.is_image">
+                              <a :href="msg.attachment_url" target="_blank" class="inline-flex items-center gap-2 px-3 py-2 bg-white border border-blue-200 rounded-xl text-[12px] font-semibold text-brand hover:bg-brandsoft transition shadow-sm">
+                                <span>📄</span>
+                                <span x-text="msg.attachment_name || 'Lampiran PDF'"></span>
+                                <span class="text-[10.5px] uppercase px-1.5 py-0.5 rounded bg-brandsoft text-brand">Buka</span>
+                              </a>
+                            </template>
+                          </div>
+                        </template>
                       </div>
                     </template>
 
                     <!-- PELAPOR REPLIES (LEFT ALIGNED SURFACE BUBBLE) -->
                     <template x-if="!msg.is_internal && msg.sender_type === 'user'">
-                      <div class="p-4 rounded-2xl bg-surface border border-line text-ink mr-8 space-y-2">
+                      <div @contextmenu.prevent="openChatContextMenu($event, msg)"
+                           class="p-4 rounded-2xl bg-surface border border-line text-ink mr-8 space-y-2 cursor-context-menu transition hover:shadow-sm">
                         <div class="flex items-center justify-between border-b border-line pb-2">
                           <div class="flex items-center gap-2">
                             <div class="w-6 h-6 rounded-full bg-brand text-white flex items-center justify-center font-bold text-[10px] shrink-0">
@@ -525,8 +574,11 @@
                             <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-base text-inksub border border-line">PELAPOR</span>
                           </div>
                           <div class="flex items-center gap-2">
-                            <span class="text-[11px] text-inksub font-mono" x-text="msg.created_at"></span>
-                            <button type="button" x-show="!isPicReadOnly() && selectedTicket?.status !== 'closed'" @click="setReply(msg)" class="text-[11.5px] text-brand hover:underline font-semibold flex items-center gap-1 transition">
+                            <span class="text-[11px] text-inksub font-mono">
+                              <span x-text="msg.created_at"></span>
+                              <span x-show="msg.is_edited" class="italic ml-1">(diedit)</span>
+                            </span>
+                            <button type="button" x-show="!isPicReadOnly() && selectedTicket?.status !== 'closed' && !msg.is_deleted_for_all" @click="setReply(msg)" class="text-[11.5px] text-brand hover:underline font-semibold flex items-center gap-1 transition">
                               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
                               <span>Balas</span>
                             </button>
@@ -544,7 +596,27 @@
                           </div>
                         </template>
 
-                        <div class="text-[13px] whitespace-pre-wrap leading-relaxed pt-1" x-text="msg.message"></div>
+                        <div x-show="msg.is_deleted_for_all" class="text-[13px] italic text-inksub pt-1 flex items-center gap-1.5">
+                          <span class="text-inksub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 18 18" height="18px" width="18px" fill="currentColor"><path d="M6.9,17.38q-1.46-0.63-2.55-1.72T2.63,13.1T2,10Q2,8.33 2.63,6.89T4.34,4.34T6.9,2.63T10.01,2t3.1,0.63t2.54,1.72t1.72,2.54T18,10q0,1.65-0.63,3.1t-1.72,2.55t-2.54,1.72T10.01,18T6.9,17.38ZM10,16.5q1.15,0 2.17-0.38t1.85-1.04l-9.1-9.1Q4.25,6.81 3.88,7.83T3.5,10q0,2.71 1.9,4.6T10,16.5Zm5.08-2.48q0.67-0.83 1.04-1.85T16.5,10q0-2.71-1.9-4.6T10,3.5q-1.15,0-2.17,0.38T5.98,4.92l9.1,9.1ZM10,10Z"/></svg></span>
+                          <span>Pesan ini telah dihapus</span>
+                        </div>
+                        <div x-show="!msg.is_deleted_for_all && msg.message" class="text-[13px] whitespace-pre-wrap leading-relaxed pt-1" x-text="msg.message"></div>
+                        <template x-if="msg.attachment_url">
+                          <div class="pt-2">
+                            <template x-if="msg.is_image">
+                              <a :href="msg.attachment_url" target="_blank" class="inline-block group">
+                                <img :src="msg.attachment_url" :alt="msg.attachment_name" class="max-h-48 rounded-xl border border-blue-200 shadow-sm object-cover group-hover:opacity-90 transition">
+                              </a>
+                            </template>
+                            <template x-if="!msg.is_image">
+                              <a :href="msg.attachment_url" target="_blank" class="inline-flex items-center gap-2 px-3 py-2 bg-white border border-blue-200 rounded-xl text-[12px] font-semibold text-brand hover:bg-brandsoft transition shadow-sm">
+                                <span>📄</span>
+                                <span x-text="msg.attachment_name || 'Lampiran PDF'"></span>
+                                <span class="text-[10.5px] uppercase px-1.5 py-0.5 rounded bg-brandsoft text-brand">Buka</span>
+                              </a>
+                            </template>
+                          </div>
+                        </template>
                       </div>
                     </template>
 
@@ -559,74 +631,96 @@
               <template x-if="selectedTicket?.status !== 'closed'">
                 <form @submit.prevent="sendMessage()" class="bg-surface border border-line rounded-2xl p-4 space-y-3">
                   
-                  <!-- MODE SWITCH TABS & QUICK TEMPLATES BAR -->
-                  <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-line">
-                    
-                    <div class="flex items-center gap-2">
-                      <button type="button" @click="setChatTab('public')" class="px-3 py-1.5 rounded-xl text-[12px] font-bold transition flex items-center gap-1.5" :class="chatTab === 'public' ? 'bg-brand text-white shadow-sm' : 'bg-base text-inksub hover:text-ink border border-line'">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                        <span>Kirim Pesan ke Pelapor</span>
-                      </button>
-
-                      <button type="button" @click="setChatTab('internal')" class="px-3 py-1.5 rounded-xl text-[12px] font-bold transition flex items-center gap-1.5" :class="chatTab === 'internal' ? 'bg-amber-400 text-amber-950 shadow-sm' : 'bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100'">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                        <span>Tambah Catatan Internal</span>
-                      </button>
-                    </div>
-
-                    <!-- QUICK TEMPLATES -->
-                    <div class="flex items-center gap-1.5 text-[11.5px]">
-                      <span class="text-inksub font-semibold">Template Cepat:</span>
-                      <button type="button" @click="insertQuickTemplate('screenshot')" class="px-2.5 py-1 bg-base hover:bg-line rounded-lg border border-line text-ink font-medium transition">
-                        + Minta Screenshot
-                      </button>
-                      <button type="button" @click="insertQuickTemplate('clear_cache')" class="px-2.5 py-1 bg-base hover:bg-line rounded-lg border border-line text-ink font-medium transition">
-                        + Solusi Clear Cache
-                      </button>
-                    </div>
-
+                  <!-- QUICK TEMPLATES BAR -->
+                  <div class="flex flex-wrap items-center justify-start gap-1.5 text-[11.5px] pb-2 border-b border-line">
+                    <span class="text-inksub font-semibold">Template Cepat:</span>
+                    <button type="button" @click="insertQuickTemplate('screenshot')" class="px-2.5 py-1 bg-base hover:bg-line rounded-lg border border-line text-ink font-medium transition">
+                      + Minta Screenshot
+                    </button>
+                    <button type="button" @click="insertQuickTemplate('clear_cache')" class="px-2.5 py-1 bg-base hover:bg-line rounded-lg border border-line text-ink font-medium transition">
+                      + Solusi Clear Cache
+                    </button>
                   </div>
 
-                  <!-- FLOATING REPLY PREVIEW BAR -->
-                  <div x-show="replyingToMessage" x-cloak class="flex items-center justify-between p-2.5 bg-brandsoft border border-brand/30 rounded-xl text-[12.5px] text-ink">
-                    <div class="flex items-center gap-2 truncate">
-                      <svg class="text-brand shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
-                      <div class="truncate">
-                        <span class="font-bold text-brand" x-text="`Membalas ${replyingToMessage?.sender_name}:`"></span>
-                        <span class="text-inksub italic ml-1" x-text="`&ldquo;${replyingToMessage?.message}&rdquo;`"></span>
-                      </div>
+                  <!-- FLOATING REPLY PREVIEW BAR (WHATSAPP STYLE) -->
+                  <div x-show="replyingToMessage" x-cloak class="flex items-center justify-between px-3 py-2 bg-base border border-line border-l-4 border-l-brand rounded-xl text-[12.5px]">
+                    <div class="min-w-0 pr-3">
+                      <div class="font-bold text-brand text-[12px] truncate" x-text="replyingToMessage?.sender_name"></div>
+                      <div class="text-inksub text-[12px] truncate" x-text="replyingToMessage?.message || '[Lampiran]'"></div>
                     </div>
-                    <button type="button" @click="cancelReply()" class="text-inksub hover:text-crit text-xs font-bold px-2 py-0.5 rounded-lg hover:bg-surface transition">Batal Balas</button>
+                    <button type="button" @click="cancelReply()" class="w-6 h-6 rounded-full hover:bg-line/60 flex items-center justify-center text-inksub hover:text-ink transition shrink-0" title="Batal Balas">✕</button>
                   </div>
 
                   <!-- TEXTAREA INPUT WITH RICH TOOLBAR -->
                   <div class="space-y-2">
-                    <textarea x-model="newMessage" 
+                    <textarea x-ref="workspaceChatInput"
+                              x-model="newMessage" 
                               rows="3" 
                               @keydown.enter="if (!$event.shiftKey) { $event.preventDefault(); sendMessage(); }"
                               :placeholder="chatTab === 'internal' ? 'Tuliskan catatan internal rahasia untuk tim IT...' : 'Tulis tanggapan atau instruksi solusi untuk pelapor...'" 
                               class="w-full px-4 py-3 border rounded-xl text-[13px] focus:ring-2 outline-none font-medium transition"
                               :class="chatTab === 'internal' ? 'bg-amber-50/60 border-amber-300 focus:ring-amber-400 text-amber-950 placeholder-amber-700/60' : 'bg-base/50 border-line focus:ring-brand/30 text-ink'"></textarea>
 
-                    <div class="flex items-center justify-between text-[11.5px] text-inksub px-1">
-                      <div class="flex items-center gap-2 cursor-pointer hover:text-ink transition-colors">
-                        <svg xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="16px" fill="currentColor">
-                          <path d="M720-330q0 104-73 177T470-80q-104 0-177-73t-73-177v-370q0-75 52.5-127.5T400-880q75 0 127.5 52.5T580-700v350q0 46-32 78t-78 32q-46 0-78-32t-32-78v-370h80v370q0 13 8.5 21.5T470-320q13 0 21.5-8.5T500-350v-350q-1-42-29.5-71T400-800q-42 0-71 29t-29 71v370q-1 71 49 120.5T470-160q70 0 119-49.5T640-330v-390h80v390Z"/>
-                        </svg>
-                        <span class="font-mono">Upload File</span>
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-inksub px-1">
+                      <div class="flex items-center gap-2">
+                        <!-- TOMBOL + POPUP UPLOAD FOTO & FILE -->
+                        <div class="relative" x-data="{ showAttachMenu: false }" @click.outside="showAttachMenu = false">
+                          <button type="button"
+                                  @click="showAttachMenu = !showAttachMenu"
+                                  class="w-8 h-8 rounded-full bg-base hover:bg-line border border-line flex items-center justify-center text-ink hover:text-brand transition"
+                                  title="Tambahkan foto & file">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+                          </button>
+                          <input type="file" x-ref="wsFileInput" accept="image/*,.pdf" @change="handleChatFileSelect($event); showAttachMenu = false" class="hidden staff-chat-file-input">
+
+                          <div x-show="showAttachMenu"
+                               x-transition:enter="transition ease-out duration-150"
+                               x-transition:enter-start="opacity-0 scale-95 translate-y-1"
+                               x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                               x-cloak
+                               class="absolute bottom-full left-0 mb-2 w-[400px] bg-surface border border-line rounded-2xl shadow-sm p-1.5 z-40">
+                            <button type="button"
+                                    @click="$refs.wsFileInput.click()"
+                                    class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-base transition text-left">
+                              <svg class="text-inksub shrink-0" xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="20px" fill="currentColor">
+                                <path d="M720-330q0 104-73 177T470-80q-104 0-177-73t-73-177v-370q0-75 52.5-127.5T400-880q75 0 127.5 52.5T580-700v350q0 46-32 78t-78 32q-46 0-78-32t-32-78v-370h80v370q0 13 8.5 21.5T470-320q13 0 21.5-8.5T500-350v-350q-1-42-29.5-71T400-800q-42 0-71 29t-29 71v370q-1 71 49 120.5T470-160q70 0 119-49.5T640-330v-390h80v390Z"/>
+                              </svg>
+                              <div class="leading-tight">
+                                <span class="text-[12.5px] font-semibold text-ink">Tambahkan foto & file</span>
+                                <span class="text-[11px] text-inksub ml-1">Unggah dari komputer</span>
+                              </div>
+                            </button>
+                          </div>
+                        </div>
+                        <template x-if="chatAttachmentName">
+                          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-brandsoft text-brand border border-brand/30 rounded-lg font-mono text-[11.5px]">
+                            <span x-text="chatAttachmentName" class="truncate max-w-[180px]"></span>
+                            <button type="button" @click="clearChatAttachment()" class="text-crit hover:underline font-bold ml-1">✕</button>
+                          </span>
+                        </template>
                       </div>
                       <span class="font-mono">Tekan <strong class="text-ink">Enter</strong> untuk kirim, <strong class="text-ink">Shift + Enter</strong> untuk baris baru</span>
                     </div>
 
-                  <!-- ACTION BUTTONS ROW (ESKALASI, RESOLVED, KIRIM BALASAN) -->
-                  <div class="flex items-center justify-between pt-2 border-t border-line">
-                    <div class="flex items-center gap-2">
-                      <button type="button" @click="quickUpdateStatus('resolved')" class="px-3.5 py-2 bg-successsoft text-success hover:bg-successsoft/80 border border-success/30 text-[12.5px] font-bold rounded-xl transition">
+                  <!-- ACTION BUTTONS ROW (MODE SWITCH, RESOLVED, KIRIM BALASAN) -->
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button type="button" @click="setChatTab('public')" class="px-3 py-2 rounded-xl text-[12px] font-bold transition flex items-center gap-1.5" :class="chatTab === 'public' ? 'bg-brand text-white shadow-sm' : 'bg-base text-inksub hover:text-ink border border-line'">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        <span>Kirim Pesan ke Pelapor</span>
+                      </button>
+
+                      <button type="button" @click="setChatTab('internal')" class="px-3 py-2 rounded-xl text-[12px] font-bold transition flex items-center gap-1.5" :class="chatTab === 'internal' ? 'bg-amber-400 text-amber-950 shadow-sm' : 'bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100'">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span>Tambah Catatan Internal</span>
+                      </button>
+
+                      <button type="button" @click="quickUpdateStatus('resolved')" class="px-3.5 py-2 bg-successsoft text-success hover:bg-successsoft/80 border border-success/30 text-[12px] font-bold rounded-xl transition">
                         Tandai Resolved
                       </button>
                     </div>
 
-                    <button type="submit" :disabled="isSendingMessage || !newMessage.trim()" 
+                    <button type="submit" :disabled="isSendingMessage || (!newMessage.trim() && !chatAttachment)" 
                             class="px-6 py-2.5 text-white font-bold text-[13px] rounded-xl transition disabled:opacity-50 flex items-center gap-2"
                             :class="chatTab === 'internal' ? 'bg-amber-600 hover:bg-amber-700' : 'bg-brand hover:bg-brand/90'">
                       <span x-show="!isSendingMessage" x-text="chatTab === 'internal' ? 'Simpan Catatan' : 'Kirim Balasan ➔'"></span>
@@ -647,10 +741,22 @@
           </template>
 
           <template x-if="isPicReadOnly()">
-            <div class="p-6 bg-base/50 border border-line rounded-2xl text-center space-y-2">
+            <div class="p-6 bg-base/50 border border-line rounded-2xl text-center space-y-3">
               <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 mx-auto flex items-center justify-center text-xl font-bold"><svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="#d17e00"><path d="M263.72-96Q234-96 213-117.15T192-168v-384q0-29.7 21.15-50.85Q234.3-624 264-624h24v-96q0-79.68 56.23-135.84 56.22-56.16 136-56.16Q560-912 616-855.84q56 56.16 56 135.84v96h24q29.7 0 50.85 21.15Q768-581.7 768-552v384q0 29.7-21.16 50.85Q725.68-96 695.96-96H263.72Zm.28-72h432v-384H264v384Zm267-141.21q21-21.21 21-51T530.79-411q-21.21-21-51-21T429-410.79q-21 21.21-21 51T429.21-309q21.21 21 51 21T531-309.21ZM360-624h240v-96q0-50-35-85t-85-35q-50 0-85 35t-35 85v96Zm-96 456v-384 384Z"/></svg></div>
-              <div class="font-bold text-ink text-[14px]">Percakapan & Catatan Internal Disembunyikan</div>
-              <div class="text-[12.5px] text-inksub max-w-md mx-auto">Sebagai PIC, Anda hanya dapat melihat dan membalas percakapan pada tiket yang ditugaskan kepada Anda secara langsung.</div>
+              <div class="font-bold text-ink text-[14px]" x-text="!selectedTicket?.pic_id ? 'Live Chat Terkunci — Tiket Belum Di-Claim' : 'Percakapan & Catatan Internal Disembunyikan'"></div>
+              <div class="text-[12.5px] text-inksub max-w-md mx-auto"
+                   x-text="!selectedTicket?.pic_id ? 'Sebagai PIC, Anda harus melakukan Claim Task terlebih dahulu (atau diarahkan oleh Admin) untuk mengakses Live Chat dengan pelapor.' : 'Sebagai PIC, Anda hanya dapat melihat dan membalas percakapan pada tiket yang ditugaskan kepada Anda secara langsung.'"></div>
+              <template x-if="!selectedTicket?.pic_id && selectedTicket?.status === 'open'">
+                <div class="pt-1">
+                  <button type="button"
+                          @click="claimTask(selectedTicket.id, selectedTicket.ticket_number)"
+                          :disabled="isClaimingTask"
+                          class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold text-[12.5px] rounded-xl transition shadow-sm inline-flex items-center gap-1.5 disabled:opacity-50">
+                    <span x-show="!isClaimingTask">✓ Claim Task & Buka Live Chat</span>
+                    <span x-show="isClaimingTask">Meng-claim task...</span>
+                  </button>
+                </div>
+              </template>
             </div>
           </template>
 
@@ -915,7 +1021,7 @@
           <div class="flex items-center justify-between gap-2">
             <span class="font-bold text-[12px] text-ink">ℹ Deskripsi: {{ $app->nama }}</span>
             <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-mono font-bold text-[11px]">
-              {{ $app->kode_tiket ?: \App\Models\ManajemenApp::generateAutoCode($app->nama) }}-{{ date('Y') }}-XXXX
+              {{ $app->kode_tiket ?: \App\Models\ManajemenApp::generateAutoCode($app->nama) }}-XXXX
             </span>
           </div>
           <p class="text-[12px] text-inksub leading-relaxed">{{ $app->deskripsi ?: 'Layanan sistem informasi resmi di lingkungan DJKI.' }}</p>
@@ -1090,8 +1196,7 @@
           </div>
         </div>
 
-        @if(auth()->user()?->role !== 'supervisi')
-        <!-- LIVE CHAT & CATATAN INTERNAL -->
+        <!-- LIVE CHAT & CATATAN INTERNAL (ADMIN, PIC, & SUPERVISI) -->
         <template x-if="!isPicReadOnly()">
           <div class="border-t border-line pt-4 space-y-3">
             <div class="flex items-center justify-between">
@@ -1108,7 +1213,8 @@
                 <div class="text-center text-inksub py-4">Belum ada percakapan atau catatan pada tiket ini.</div>
               </template>
               <template x-for="msg in chatMessages" :key="msg.id">
-                <div class="p-3 rounded-xl space-y-1 transition"
+                <div @contextmenu.prevent="openChatContextMenu($event, msg)"
+                     class="p-3 rounded-xl space-y-1 transition cursor-context-menu hover:shadow-sm"
                      :class="msg.is_internal ? 'bg-amber-50 border border-amber-200 text-amber-900' : (msg.sender_type === 'staff' ? 'bg-brandsoft/50 border border-brand/20 text-ink' : 'bg-surface border border-line text-ink')">
                   <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
@@ -1116,9 +1222,37 @@
                       <span x-show="msg.is_internal" class="px-2 py-0.5 text-[10px] font-semibold uppercase rounded bg-amber-200 text-amber-800">Catatan Internal (Khusus IT)</span>
                       <span x-show="!msg.is_internal && msg.sender_type === 'staff'" class="px-2 py-0.5 text-[10px] font-semibold uppercase rounded bg-brandsoft text-brand">IT Staff</span>
                     </div>
-                    <span class="text-[10.5px] text-inksub font-mono" x-text="msg.created_at"></span>
+                    <span class="text-[10.5px] text-inksub font-mono">
+                      <span x-text="msg.created_at"></span>
+                      <span x-show="msg.is_edited" class="italic ml-1">(diedit)</span>
+                    </span>
                   </div>
-                  <div class="text-[12.5px] whitespace-pre-wrap" x-text="msg.message"></div>
+                  <template x-if="msg.reply_to">
+                    <div class="p-2 bg-black/5 rounded-lg border-l-2 border-brand text-[11px] text-inksub truncate">
+                      <span class="font-bold text-ink" x-text="`Membalas ${msg.reply_to.sender_name}: `"></span>
+                      <span class="italic" x-text="msg.reply_to.message"></span>
+                    </div>
+                  </template>
+                  <div x-show="msg.is_deleted_for_all" class="text-[12.5px] italic text-inksub flex items-center gap-1.5">
+                    <span class="text-inksub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 18 18" height="18px" width="18px" fill="currentColor"><path d="M6.9,17.38q-1.46-0.63-2.55-1.72T2.63,13.1T2,10Q2,8.33 2.63,6.89T4.34,4.34T6.9,2.63T10.01,2t3.1,0.63t2.54,1.72t1.72,2.54T18,10q0,1.65-0.63,3.1t-1.72,2.55t-2.54,1.72T10.01,18T6.9,17.38ZM10,16.5q1.15,0 2.17-0.38t1.85-1.04l-9.1-9.1Q4.25,6.81 3.88,7.83T3.5,10q0,2.71 1.9,4.6T10,16.5Zm5.08-2.48q0.67-0.83 1.04-1.85T16.5,10q0-2.71-1.9-4.6T10,3.5q-1.15,0-2.17,0.38T5.98,4.92l9.1,9.1ZM10,10Z"/></svg></span>
+                    <span>Pesan ini telah dihapus</span>
+                  </div>
+                  <div x-show="!msg.is_deleted_for_all && msg.message" class="text-[12.5px] whitespace-pre-wrap" x-text="msg.message"></div>
+                  <template x-if="msg.attachment_url">
+                    <div class="pt-1.5">
+                      <template x-if="msg.is_image">
+                        <a :href="msg.attachment_url" target="_blank" class="inline-block">
+                          <img :src="msg.attachment_url" :alt="msg.attachment_name" class="max-h-40 rounded-lg border border-line shadow-sm object-cover">
+                        </a>
+                      </template>
+                      <template x-if="!msg.is_image">
+                        <a :href="msg.attachment_url" target="_blank" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-surface border border-line rounded-lg text-[11.5px] font-semibold text-brand hover:bg-brandsoft transition">
+                          <span>📄</span>
+                          <span x-text="msg.attachment_name || 'Lampiran PDF'"></span>
+                        </a>
+                      </template>
+                    </div>
+                  </template>
                 </div>
               </template>
             </div>
@@ -1126,13 +1260,56 @@
             <!-- CHAT INPUT FORM -->
             <template x-if="selectedTicket?.status !== 'closed'">
               <form @submit.prevent="sendMessage()" class="space-y-2">
+                <!-- REPLY BAR IN MODAL (WHATSAPP STYLE) -->
+                <div x-show="replyingToMessage" x-cloak class="flex items-center justify-between px-3 py-2 bg-base border border-line border-l-4 border-l-brand rounded-lg text-[11.5px]">
+                  <div class="min-w-0 pr-2">
+                    <div class="font-bold text-brand truncate" x-text="replyingToMessage?.sender_name"></div>
+                    <div class="text-inksub truncate" x-text="replyingToMessage?.message || '[Lampiran]'"></div>
+                  </div>
+                  <button type="button" @click="cancelReply()" class="text-inksub hover:text-ink font-bold ml-2 shrink-0">✕</button>
+                </div>
                 <div class="flex items-center gap-2">
-                  <input type="text" x-model="newMessage" placeholder="Tuliskan balasan atau catatan internal..." class="flex-1 px-3 py-2 border border-line rounded-lg bg-surface text-[12.5px] focus:outline-none focus:ring-2 focus:ring-brand/30">
-                  <button type="submit" :disabled="isSendingMessage || !newMessage.trim()" class="px-3.5 py-2 bg-brand text-white font-medium text-[12.5px] rounded-lg hover:bg-brand/90 transition disabled:opacity-50">
+                  <!-- TOMBOL + POPUP UPLOAD FOTO & FILE -->
+                  <div class="relative shrink-0" x-data="{ showAttachMenu: false }" @click.outside="showAttachMenu = false">
+                    <button type="button"
+                            @click="showAttachMenu = !showAttachMenu"
+                            class="w-9 h-9 rounded-full bg-base hover:bg-line border border-line flex items-center justify-center text-ink hover:text-brand transition shadow-sm"
+                            title="Tambahkan foto & file">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+                    </button>
+                    <input type="file" x-ref="modalFileInput" accept="image/*,.pdf" @change="handleChatFileSelect($event); showAttachMenu = false" class="hidden staff-chat-file-input">
+
+                    <div x-show="showAttachMenu"
+                         x-transition:enter="transition ease-out duration-150"
+                         x-transition:enter-start="opacity-0 scale-95 translate-y-1"
+                         x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                         x-cloak
+                         class="absolute bottom-full left-0 mb-2 w-72 bg-surface border border-line rounded-2xl shadow-xl p-1.5 z-50">
+                      <button type="button"
+                              @click="$refs.modalFileInput.click()"
+                              class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-base transition text-left">
+                        <svg class="text-inksub shrink-0" xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 -960 960 960" width="18px" fill="currentColor">
+                          <path d="M720-330q0 104-73 177T470-80q-104 0-177-73t-73-177v-370q0-75 52.5-127.5T400-880q75 0 127.5 52.5T580-700v350q0 46-32 78t-78 32q-46 0-78-32t-32-78v-370h80v370q0 13 8.5 21.5T470-320q13 0 21.5-8.5T500-350v-350q-1-42-29.5-71T400-800q-42 0-71 29t-29 71v370q-1 71 49 120.5T470-160q70 0 119-49.5T640-330v-390h80v390Z"/>
+                        </svg>
+                        <div class="leading-tight">
+                          <span class="text-[12.5px] font-semibold text-ink">Tambahkan foto & file</span>
+                          <span class="text-[11px] text-inksub ml-1">Unggah dari komputer</span>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+                  <input type="text" x-ref="modalChatInput" x-model="newMessage" placeholder="Tuliskan balasan atau catatan internal..." class="flex-1 px-3 py-2 border border-line rounded-lg bg-surface text-[12.5px] focus:outline-none focus:ring-2 focus:ring-brand/30">
+                  <button type="submit" :disabled="isSendingMessage || (!newMessage.trim() && !chatAttachment)" class="px-3.5 py-2 bg-brand text-white font-medium text-[12.5px] rounded-lg hover:bg-brand/90 transition disabled:opacity-50">
                     <span x-show="!isSendingMessage">Kirim</span>
                     <span x-show="isSendingMessage">...</span>
                   </button>
                 </div>
+                <template x-if="chatAttachmentName">
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-brandsoft text-brand border border-brand/30 rounded-lg font-mono text-[11px]">
+                    <span x-text="`📎 ${chatAttachmentName}`" class="truncate max-w-[220px]"></span>
+                    <button type="button" @click="clearChatAttachment()" class="text-crit font-bold ml-1">✕</button>
+                  </div>
+                </template>
                 <div class="flex items-center justify-between text-[11.5px]">
                   <label class="flex items-center gap-1.5 text-amber-700 font-medium cursor-pointer">
                     <input type="checkbox" x-model="isInternalNote" class="rounded border-amber-400 text-amber-600 focus:ring-amber-500">
@@ -1143,18 +1320,30 @@
             </template>
             <template x-if="selectedTicket?.status === 'closed'">
               <div class="p-3 bg-base border border-line rounded-xl text-center text-inksub text-[12px] font-medium italic">
-                🔒 Tiket telah ditutup (Closed). Percakapan telah selesai.
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 18 18" height="18px" width="18px" fill="#000000">
+                  <path d="M5.49,18q-0.62,0-1.06-0.44T4,16.5v-8Q4,7.88 4.44,7.44T5.5,7H6V5Q6,3.34 7.17,2.17T10,1t2.83,1.17T14,5V7h0.5q0.62,0 1.06,0.44T16,8.5v8q0,0.62-0.44,1.06T14.5,18H5.49ZM5.5,16.5h9v-8h-9v8Zm5.56-2.94q0.44-0.44 0.44-1.06q0-0.62-0.44-1.06T10,11q-0.62,0-1.06,0.44T8.5,12.5t0.44,1.06T10,14t1.06-0.44ZM7.5,7h5V5q0-1.04-0.73-1.77T10,2.5T8.23,3.23T7.5,5V7Zm-2,9.5v-8v8Z"/></svg>
+                  <span>Tiket telah ditutup (Closed). Percakapan telah selesai.</span>
               </div>
             </template>
           </div>
         </template>
         <template x-if="isPicReadOnly()">
-          <div class="border-t border-line pt-4 text-center text-inksub text-[12.5px] italic p-4 bg-base/50 rounded-xl space-y-1">
-            <div class="font-bold text-ink text-[12.5px]">🔒 Percakapan Disembunyikan</div>
-            <div>Sebagai PIC, Anda hanya dapat melihat percakapan pada tiket yang ditugaskan kepada Anda.</div>
+          <div class="border-t border-line pt-4 text-center text-inksub text-[12.5px] italic p-4 bg-base/50 rounded-xl space-y-2">
+            <div class="font-bold text-ink text-[12.5px] not-italic" x-text="!selectedTicket?.pic_id ? '🔒 Live Chat Terkunci — Tiket Belum Di-Claim' : '🔒 Percakapan Disembunyikan'"></div>
+            <div x-text="!selectedTicket?.pic_id ? 'Silakan Claim Task terlebih dahulu (atau tunggu penugasan dari Admin) agar Anda dapat mengakses Live Chat dengan pelapor.' : 'Sebagai PIC, Anda hanya dapat melihat percakapan pada tiket yang ditugaskan kepada Anda.'"></div>
+            <template x-if="!selectedTicket?.pic_id && selectedTicket?.status === 'open'">
+              <div class="pt-1 not-italic">
+                <button type="button"
+                        @click="claimTask(selectedTicket.id, selectedTicket.ticket_number)"
+                        :disabled="isClaimingTask"
+                        class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-[12px] rounded-lg transition shadow-sm disabled:opacity-50">
+                  <span x-show="!isClaimingTask">✓ Claim Task & Buka Live Chat</span>
+                  <span x-show="isClaimingTask">Meng-claim...</span>
+                </button>
+              </div>
+            </template>
           </div>
         </template>
-        @endif
       </div>
     </div>
   </div>
@@ -1215,6 +1404,124 @@
           <button type="button" @click="closeModal()" class="px-4 py-2 border border-line rounded-lg hover:bg-base text-ink">Batal</button>
           <button type="submit" class="px-4 py-2 bg-brand text-white font-medium rounded-lg hover:bg-brand/90">Update Status</button>
         </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FLOATING RIGHT-CLICK CONTEXT MENU FOR LIVE CHAT -->
+  <div x-show="contextMenu.show"
+       x-cloak
+       @click.outside="closeChatContextMenu()"
+       @keydown.escape.window="closeChatContextMenu()"
+       :style="`top: ${contextMenu.y}px; left: ${contextMenu.x}px;`"
+       class="fixed z-[100] w-52 bg-surface border border-line rounded-xl shadow-2xl py-1.5 text-[13px]">
+    <button type="button"
+            x-show="!contextMenu.msg?.is_deleted_for_all"
+            @click="setReply(contextMenu.msg); closeChatContextMenu()"
+            class="w-full px-3.5 py-2 text-left hover:bg-base flex items-center gap-2.5 text-ink font-medium transition">
+      <span><svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 18 18" height="18px" width="18px" fill="currentcolor">
+        <path d="M15.5,15.63v-3q0-1.04-0.73-1.77T13,10.13H5.88l2.56,2.56L7.38,13.75L3,9.38L7.38,5L8.44,6.06L5.88,8.63H13q1.67,0 2.83,1.17T17,12.63v3H15.5Z"/></svg></span>
+      <span>Balas (Reply)</span>
+    </button>
+    <template x-if="contextMenu.msg?.can_modify && !contextMenu.msg?.is_deleted_for_all">
+      <div>
+        <button type="button"
+                @click="startEditMessage(contextMenu.msg)"
+                class="w-full px-3.5 py-2 text-left hover:bg-base flex items-center gap-2.5 text-ink font-medium transition">
+          <span><svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 18 18" height="18px" width="18px" fill="currentcolor">
+            <path d="M4.5,15.5H5.56l7.81-7.81L12.31,6.63L4.5,14.44V15.5ZM3,17V13.81L13.38,3.44q0.23-0.23 0.5-0.33T14.43,3T15,3.1t0.5,0.33L16.56,4.5Q16.79,4.73 16.9,5T17,5.55q0,0.3-0.1,0.57t-0.33,0.5L6.19,17H3ZM15.5,5.56L14.44,4.5L15.5,5.56Zm-2.67,1.6L12.31,6.63l1.06,1.06L12.83,7.17Z"/></svg></span>
+          <span>Edit Pesan</span>
+        </button>
+        <button type="button"
+                :disabled="!canUnsendMsg(contextMenu.msg)"
+                @click="if(canUnsendMsg(contextMenu.msg)) unsendMessage(contextMenu.msg)"
+                :class="canUnsendMsg(contextMenu.msg) ? 'hover:bg-amber-50 text-amber-700 cursor-pointer' : 'opacity-45 text-inksub cursor-not-allowed'"
+                class="w-full px-3.5 py-2 text-left flex items-center gap-2.5 font-medium transition">
+          <span><svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 18 18" height="18px" width="18px" fill="currentcolor">
+            <path d="M6.88,10.75l4.19,4.19L10,16L4,10l6-6l1.06,1.06L6.88,9.25H16v1.5H6.88Z"/></svg></span>
+          <span>Unsend</span>
+        </button>
+      </div>
+    </template>
+    <div class="my-1 border-t border-line"></div>
+    <button type="button"
+            @click="openDeleteModal(contextMenu.msg)"
+            class="w-full px-3.5 py-2 text-left hover:bg-critsoft flex items-center gap-2.5 text-crit font-semibold transition">
+      <span><svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 18 18" height="18px" width="18px" fill="currentcolor">
+        <path d="M6.5,17q-0.62,0-1.06-0.44T5,15.5V5.5H4V4H8V3h4V4h4V5.5H15v9.99q0,0.63-0.44,1.07T13.5,17h-7Zm7-11.5h-7v10h7V5.5ZM8,14H9.5V7H8v7Zm2.5,0H12V7H10.5v7Zm-4-8.5v10V5.5Z"/></svg></span>
+      <span>Hapus Pesan</span>
+    </button>
+  </div>
+
+  <!-- MODAL PILIHAN HAPUS PESAN (UNTUK SEMUA / UNTUK SAYA) -->
+  <div x-show="deleteModal.show"
+       x-cloak
+       @keydown.escape.window="closeDeleteModal()"
+       class="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 backdrop-blur-[1px] p-4">
+    <div @click.outside="closeDeleteModal()"
+         class="w-full max-w-sm bg-surface border border-line rounded-2xl shadow-2xl p-5 space-y-4">
+      <div class="space-y-1">
+        <h3 class="text-[15px] font-bold text-ink">Hapus Pesan?</h3>
+        <p class="text-[12.5px] text-inksub">Pilih cara penghapusan pesan ini dari percakapan.</p>
+      </div>
+      <div class="flex flex-col gap-2">
+        <template x-if="deleteModal.msg?.can_modify && !deleteModal.msg?.is_deleted_for_all">
+          <button type="button"
+                  :disabled="!canDeleteForAllMsg(deleteModal.msg)"
+                  @click="if(canDeleteForAllMsg(deleteModal.msg)) deleteMessage(deleteModal.msg, 'for_all')"
+                  :class="canDeleteForAllMsg(deleteModal.msg) ? 'bg-critsoft text-crit hover:bg-crit hover:text-white border-crit/30 cursor-pointer' : 'bg-base text-inksub border-line opacity-60 cursor-not-allowed'"
+                  class="w-full px-4 py-2.5 rounded-xl border text-[13px] font-semibold transition text-left">
+            Hapus untuk Semua
+          </button>
+        </template>
+        <button type="button"
+                @click="deleteMessage(deleteModal.msg, 'for_me')"
+                class="w-full px-4 py-2.5 rounded-xl border border-line bg-base hover:bg-line/50 text-ink text-[13px] font-semibold transition text-left">
+          Hapus untuk Saya
+        </button>
+        <button type="button"
+                @click="closeDeleteModal()"
+                class="w-full px-4 py-2 rounded-xl text-[12.5px] font-medium text-inksub hover:text-ink transition mt-1">
+          Batal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT PESAN (POP-UP WHATSAPP STYLE) -->
+  <div x-show="editingMessage"
+       x-cloak
+       @keydown.escape.window="cancelEditMessage()"
+       class="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 backdrop-blur-[1px] p-4">
+    <div @click.outside="cancelEditMessage()"
+         class="w-full max-w-md bg-surface border border-line rounded-2xl shadow-2xl overflow-hidden">
+      <!-- HEADER -->
+      <div class="flex items-center gap-3 px-4 py-3 border-b border-line bg-surface">
+        <button type="button" @click="cancelEditMessage()" class="w-7 h-7 rounded-full hover:bg-base flex items-center justify-center text-inksub hover:text-ink transition">✕</button>
+        <h3 class="text-[14.5px] font-bold text-ink">Edit Pesan</h3>
+      </div>
+      <!-- PREVIEW BUBBLE -->
+      <div class="p-5 bg-base/80 border-b border-line flex justify-end">
+        <div class="max-w-[85%] px-3.5 py-2 rounded-2xl rounded-tr-none bg-brandsoft border border-brand/25 text-ink shadow-sm">
+          <div class="text-[13px] whitespace-pre-wrap break-words" x-text="editingMessage?.message"></div>
+          <div class="text-[10px] text-inksub text-right mt-1 font-mono" x-text="editingMessage?.created_at"></div>
+        </div>
+      </div>
+      <!-- INPUT + CHECKMARK SUBMIT -->
+      <form @submit.prevent="saveEditMessage()" class="p-3 bg-surface flex items-center gap-2.5">
+        <input type="text"
+               x-ref="editModalInput"
+               x-model="editModalText"
+               @keydown.enter.prevent="saveEditMessage()"
+               placeholder="Tulis perubahan pesan..."
+               class="flex-1 bg-transparent border-b-2 border-brand px-2 py-2 text-[13.5px] text-ink focus:outline-none">
+        <button type="submit"
+                :disabled="isSavingEdit || !editModalText.trim()"
+                class="w-10 h-10 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center shadow-md transition disabled:opacity-50 shrink-0"
+                title="Simpan Perubahan">
+          <svg x-show="!isSavingEdit" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span x-show="isSavingEdit" class="text-[11px] font-bold">...</span>
+        </button>
       </form>
     </div>
   </div>

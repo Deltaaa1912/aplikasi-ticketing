@@ -222,7 +222,7 @@
             <!-- FLOATING BADGE 2 -->
             <div class="absolute bottom-4 right-3 bg-navy text-white px-3 py-1.5 rounded-xl shadow-lg border border-white/20 flex items-center gap-2 text-[11px]">
               <span class="w-2.5 h-2.5 rounded-full bg-brand animate-ping"></span>
-              <span class="font-mono text-brandsoft font-bold">TCK-2026-AUTO</span>
+              <span class="font-mono text-brandsoft font-bold">TCK-APP-0001</span>
             </div>
           </div>
         </div>
@@ -464,7 +464,7 @@
         <h2 class="font-display text-2xl font-bold text-ink">Cek Status Perkembangan Tiket</h2>
         <p class="text-[13px] text-inksub">
           Pilih aplikasi dan masukkan nomor tiket Anda Sesuai Aplikasi (contoh:
-          <code class="font-mono font-bold text-brand" x-text="`${selectedStatusApp?.kode_tiket || 'TCK-WDJKI'}-{{ date('Y') }}-0001`"></code>
+          <code class="font-mono font-bold text-brand" x-text="`${selectedStatusApp?.kode_tiket || 'TCK-WDJKI'}-0001`"></code>
           atau cukup ketik urutan <code class="font-mono font-bold text-brand">0001</code>) untuk melacak perkembangan penanganan.
         </p>
       </div>
@@ -495,7 +495,7 @@
                        x-model="searchTicketNumber" 
                        @input="syncAppFromTicketInput()"
                        :disabled="!searchStatusAppId"
-                       :placeholder="selectedStatusApp ? `Contoh: ${selectedStatusApp.kode_tiket || 'TCK'}-{{ date('Y') }}-0001 atau 0001` : 'Pilih aplikasi terlebih dahulu...'" 
+                       :placeholder="selectedStatusApp ? `Contoh: ${selectedStatusApp.kode_tiket || 'TCK'}-0001 atau 0001` : 'Pilih aplikasi terlebih dahulu...'" 
                        required 
                        class="w-full pl-10 pr-4 py-3 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-mono text-[11.5px] font-semibold disabled:opacity-60 disabled:cursor-not-allowed">
                 <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-inksub" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -518,34 +518,6 @@
             </div>
           </div>
         </form>
-
-        <!-- PANEL DESKRIPSI & FORMAT NOMOR TIKET APLIKASI YANG DIPILIH -->
-        <div x-show="selectedStatusApp"
-             x-transition:enter="transition ease-out duration-200"
-             x-transition:enter-start="opacity-0 -translate-y-1"
-             x-transition:enter-end="opacity-100 translate-y-0"
-             x-cloak
-             class="p-3.5 bg-brandsoft/50 border border-brand/20 rounded-lg space-y-1">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="flex h-6 w-6 shrink-0 items-center justify-center text-brand">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      width="24"
-                      height="24"
-                      fill="currentColor">
-                      <path d="M11 17h2v-6h-2v6Zm1-8q.42 0 .71-.29T13 8q0-.42-.29-.71T12 7q-.42 0-.71.29T11 8q0 .42.29.71T12 9Zm0 13a10 10 0 1 1 0-20 10 10 0 0 1 0 20Z"/>
-                    </svg>
-                  </span>
-              <span class="font-display font-bold text-[13px] text-ink" x-text="selectedStatusApp?.nama"></span>
-            </div>
-            <span class="px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-mono font-bold text-[11.5px]"
-                  x-text="`Format Nomor Tiket: ${selectedStatusApp?.kode_tiket || 'TCK'}-{{ date('Y') }}-XXXX`"></span>
-          </div>
-          <p class="text-[12px] text-inksub leading-relaxed pl-7"
-             x-text="selectedStatusApp?.deskripsi || 'Layanan sistem informasi resmi di lingkungan Direktorat Jenderal Kekayaan Intelektual (DJKI).'"></p>
-        </div>
       </div>
 
       <!-- TICKET STATUS RESULT CONTAINER -->
@@ -788,7 +760,8 @@
               </div>
             </template>
             <template x-for="msg in publicChatMessages" :key="msg.id">
-              <div class="p-3.5 rounded-2xl space-y-1 transition"
+              <div @contextmenu.prevent="openPublicContextMenu($event, msg)"
+                   class="p-3.5 rounded-2xl space-y-1 transition cursor-context-menu hover:shadow-sm"
                    :class="msg.sender_type === 'staff' ? 'bg-brandsoft/60 border border-brand/20 text-ink ml-4' : 'bg-surface border border-line text-ink mr-4 shadow-sm'">
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-2">
@@ -796,21 +769,117 @@
                     <span x-show="msg.sender_type === 'staff'" class="px-2 py-0.5 text-[10px] font-semibold uppercase rounded bg-brand text-white">IT Support / PIC</span>
                     <span x-show="msg.sender_type === 'user'" class="px-2 py-0.5 text-[10px] font-semibold uppercase rounded bg-base text-inksub border border-line">Anda (Pelapor)</span>
                   </div>
-                  <span class="text-[11px] text-inksub font-mono" x-text="msg.created_at"></span>
+                  <span class="text-[11px] text-inksub font-mono">
+                    <span x-text="msg.created_at"></span>
+                    <span x-show="msg.is_edited" class="italic ml-1">(diedit)</span>
+                  </span>
                 </div>
-                <div class="text-[13px] whitespace-pre-wrap leading-relaxed" x-text="msg.message"></div>
+                <template x-if="msg.reply_to && !msg.is_deleted_for_all">
+                  <div class="p-2.5 bg-black/5 rounded-xl border-l-4 border-brand text-[12px] text-inksub mb-1 space-y-0.5">
+                    <div class="font-bold text-ink flex items-center gap-1 text-[11.5px]">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+                      <span x-text="`Membalas ${msg.reply_to.sender_name}`"></span>
+                    </div>
+                    <div class="italic text-[12px] truncate" x-text="`&ldquo;${msg.reply_to.message}&rdquo;`"></div>
+                  </div>
+                </template>
+                <div x-show="msg.is_deleted_for_all" class="text-[13px] italic text-inksub flex items-center gap-1.5">
+                  <span class="text-inksub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 18 18" height="18px" width="18px" fill="currentColor"><path d="M6.9,17.38q-1.46-0.63-2.55-1.72T2.63,13.1T2,10Q2,8.33 2.63,6.89T4.34,4.34T6.9,2.63T10.01,2t3.1,0.63t2.54,1.72t1.72,2.54T18,10q0,1.65-0.63,3.1t-1.72,2.55t-2.54,1.72T10.01,18T6.9,17.38ZM10,16.5q1.15,0 2.17-0.38t1.85-1.04l-9.1-9.1Q4.25,6.81 3.88,7.83T3.5,10q0,2.71 1.9,4.6T10,16.5Zm5.08-2.48q0.67-0.83 1.04-1.85T16.5,10q0-2.71-1.9-4.6T10,3.5q-1.15,0-2.17,0.38T5.98,4.92l9.1,9.1ZM10,10Z"/></svg></span>
+                  <span>Pesan ini telah dihapus</span>
+                </div>
+                <div x-show="!msg.is_deleted_for_all && msg.message" class="text-[13px] whitespace-pre-wrap leading-relaxed" x-text="msg.message"></div>
+                <template x-if="msg.attachment_url">
+                  <div class="pt-2">
+                    <template x-if="msg.is_image">
+                      <a :href="msg.attachment_url" target="_blank" class="inline-block group">
+                        <img :src="msg.attachment_url" :alt="msg.attachment_name" class="max-h-48 rounded-xl border border-line shadow-sm object-cover group-hover:opacity-90 transition">
+                      </a>
+                    </template>
+                    <template x-if="!msg.is_image">
+                      <a :href="msg.attachment_url" target="_blank" class="inline-flex items-center gap-2 px-3 py-2 bg-surface border border-line rounded-xl text-[12px] font-semibold text-brand hover:bg-brandsoft transition shadow-sm">
+                        <span><svg xmlns="http://w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff0000d3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <text x="12" y="16" text-anchor="middle" font-size="6" font-family="sans-serif" font-weight="bold" fill="#ff0000d3" stroke="none">PDF</text>
+                              </svg></span>
+                        <span x-text="msg.attachment_name || 'Lampiran PDF'"></span>
+                        <span class="text-[10.5px] uppercase px-1.5 py-0.5 rounded bg-brandsoft text-brand">Buka</span>
+                      </a>
+                    </template>
+                  </div>
+                </template>
               </div>
             </template>
           </div>
 
           <!-- SEND MESSAGE FORM -->
           <template x-if="searchedTicket?.status !== 'closed' && !searchedTicket?.feedback">
-            <form @submit.prevent="sendPublicMessage()" class="flex items-center gap-2">
-              <input type="text" x-model="newPublicMessage" placeholder="Ketik pesan atau pertanyaan untuk tim IT Support..." class="flex-1 px-4 py-2.5 border border-line rounded-xl bg-surface text-[13px] focus:ring-2 focus:ring-brand/30 outline-none font-medium">
-              <button type="submit" :disabled="isSendingPublicMessage || !newPublicMessage.trim()" class="px-5 py-2.5 bg-brand hover:bg-brand/90 text-white font-semibold text-[13px] rounded-xl transition shadow-md disabled:opacity-50 flex items-center gap-1.5 whitespace-nowrap">
-                <span x-show="!isSendingPublicMessage">Kirim Pesan</span>
-                <span x-show="isSendingPublicMessage">Mengirim...</span>
-              </button>
+            <form @submit.prevent="sendPublicMessage()" class="space-y-2">
+              <!-- REPLY PREVIEW BAR (WHATSAPP STYLE) -->
+              <div x-show="publicReplyingTo" x-cloak class="flex items-center justify-between px-3 py-2 bg-base border border-line border-l-4 border-l-brand rounded-xl text-[12px]">
+                <div class="min-w-0 pr-3">
+                  <div class="font-bold text-brand text-[11.5px] truncate" x-text="publicReplyingTo?.sender_name"></div>
+                  <div class="text-inksub text-[12px] truncate" x-text="publicReplyingTo?.message || '[Lampiran]'"></div>
+                </div>
+                <button type="button" @click="publicReplyingTo = null" class="w-6 h-6 rounded-full hover:bg-line/60 flex items-center justify-center text-inksub hover:text-ink transition shrink-0" title="Batal Balas">✕</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <!-- TOMBOL + POPUP UPLOAD FOTO & FILE -->
+                <div class="relative shrink-0" x-data="{ showAttachMenu: false }" @click.outside="showAttachMenu = false">
+                  <button type="button"
+                          @click="showAttachMenu = !showAttachMenu"
+                          class="w-10 h-10 rounded-full bg-surface hover:bg-base border border-line flex items-center justify-center text-ink hover:text-brand transition shadow-sm"
+                          title="Tambahkan foto & file">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                  <input type="file" x-ref="publicFileInput" id="public-chat-file-input" accept="image/*,.pdf" @change="handlePublicChatFileSelect($event); showAttachMenu = false" class="hidden">
+
+                  <div x-show="showAttachMenu"
+                       x-transition:enter="transition ease-out duration-150"
+                       x-transition:enter-start="opacity-0 scale-95 translate-y-1"
+                       x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                       x-cloak
+                       class="absolute bottom-full left-0 mb-2 w-[400px] bg-surface border border-line rounded-2xl shadow-sm p-1.5 z-40">
+                    <button type="button"
+                            @click="$refs.publicFileInput.click()"
+                            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-base transition text-left">
+                      <svg class="text-inksub shrink-0" xmlns="http://www.w3.org/2000/svg" height="16px" viewBox="0 -960 960 960" width="20px" fill="currentColor">
+                        <path d="M720-330q0 104-73 177T470-80q-104 0-177-73t-73-177v-370q0-75 52.5-127.5T400-880q75 0 127.5 52.5T580-700v350q0 46-32 78t-78 32q-46 0-78-32t-32-78v-370h80v370q0 13 8.5 21.5T470-320q13 0 21.5-8.5T500-350v-350q-1-42-29.5-71T400-800q-42 0-71 29t-29 71v370q-1 71 49 120.5T470-160q70 0 119-49.5T640-330v-390h80v390Z"/>
+                      </svg>
+                      <div class="leading-tight">
+                        <span class="text-[13px] font-semibold text-ink">Tambahkan foto & file</span>
+                        <span class="text-[11.5px] text-inksub ml-1">Unggah dari komputer</span>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+
+                <input type="text" x-ref="publicChatInput" x-model="newPublicMessage" placeholder="Ketik pesan atau lampirkan foto/PDF untuk tim IT Support..." class="flex-1 px-4 py-2.5 border border-line rounded-xl bg-surface text-[13px] focus:ring-2 focus:ring-brand/30 outline-none font-medium">
+                <button type="submit" :disabled="isSendingPublicMessage || (!newPublicMessage.trim() && !publicChatAttachment)" class="px-5 py-2.5 bg-brand hover:bg-brand/90 text-white font-semibold text-[13px] rounded-xl transition disabled:opacity-50 flex items-center gap-1.5 whitespace-nowrap">
+                  <span x-show="!isSendingPublicMessage">Kirim Pesan</span>
+                  <span x-show="isSendingPublicMessage">Mengirim...</span>
+                </button>
+              </div>
+              <template x-if="publicChatAttachmentName">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-brandsoft text-brand border border-brand/30 rounded-xl font-mono text-[11.5px]">
+                  <!-- Ikon attachment -->
+                  <svg class="shrink-0" xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24" height="16px" width="16px" fill="currentColor">
+                      <path d="M18,15.75q0,2.6-1.82,4.43T11.75,22T7.33,20.18T5.5,15.75V6.5q0-1.88 1.31-3.19T10,2t3.19,1.31T14.5,6.5v8.75q0,1.15-0.8,1.95T11.75,18T9.8,17.2T9,15.25V6h2v9.25q0,0.32 0.21,0.54T11.75,16t0.54-0.21t0.21-0.54V6.5q-0.02-1.05-0.74-1.78T10,4T8.23,4.72T7.5,6.5v9.25q-0.02,1.77 1.22,3.01Q9.98,20 11.75,20q1.75 0 2.98-1.24T16,15.75V6h2v9.75Z"/>
+                  </svg>
+                  <!-- Nama file -->
+                  <span x-text="publicChatAttachmentName"
+                        class="truncate max-w-[260px]">
+                  </span>
+                  <!-- Tombol hapus -->
+                  <button type="button"
+                          @click="clearPublicChatAttachment()"
+                          class="text-crit font-bold hover:underline shrink-0">
+                      ✕
+                  </button>
+
+              </div>
+              </template>
             </form>
           </template>
           <template x-if="searchedTicket?.status === 'closed' || searchedTicket?.feedback">
@@ -1140,6 +1209,121 @@
     </div>
   </div>
 
+  <!-- FLOATING CONTEXT MENU LIVE CHAT (KLIK KANAN) -->
+  <div x-show="publicContextMenu.show"
+       x-cloak
+       @click.away="closePublicContextMenu()"
+       @keydown.escape.window="closePublicContextMenu()"
+       :style="`top: ${publicContextMenu.y}px; left: ${publicContextMenu.x}px;`"
+       class="fixed z-[100] w-52 bg-surface border border-line rounded-xl shadow-lg py-1.5 text-[12px] text-ink select-none">
+    <button type="button"
+            x-show="!publicContextMenu.msg?.is_deleted_for_all"
+            @click="startPublicReply(publicContextMenu.msg)"
+            class="w-full text-left px-3.5 py-2 hover:bg-base flex items-center gap-2 transition">
+      <span><svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 18 18" height="18px" width="18px" fill="currentcolor">
+        <path d="M15.5,15.63v-3q0-1.04-0.73-1.77T13,10.13H5.88l2.56,2.56L7.38,13.75L3,9.38L7.38,5L8.44,6.06L5.88,8.63H13q1.67,0 2.83,1.17T17,12.63v3H15.5Z"/></svg></span>
+      <span class="font-medium">Balas (Reply)</span>
+    </button>
+    <template x-if="publicContextMenu.msg?.can_modify && !publicContextMenu.msg?.is_deleted_for_all">
+      <div>
+        <button type="button"
+                @click="startPublicEdit(publicContextMenu.msg)"
+                class="w-full text-left px-3.5 py-2 hover:bg-base flex items-center gap-2 transition">
+          <span><svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 18 18" height="18px" width="18px" fill="currentcolor">
+            <path d="M4.5,15.5H5.56l7.81-7.81L12.31,6.63L4.5,14.44V15.5ZM3,17V13.81L13.38,3.44q0.23-0.23 0.5-0.33T14.43,3T15,3.1t0.5,0.33L16.56,4.5Q16.79,4.73 16.9,5T17,5.55q0,0.3-0.1,0.57t-0.33,0.5L6.19,17H3ZM15.5,5.56L14.44,4.5L15.5,5.56Zm-2.67,1.6L12.31,6.63l1.06,1.06L12.83,7.17Z"/></svg></span>
+          <span class="font-medium">Edit Pesan</span>
+        </button>
+        <button type="button"
+                :disabled="!canUnsendPublicMsg(publicContextMenu.msg)"
+                @click="if(canUnsendPublicMsg(publicContextMenu.msg)) unsendPublicMessage(publicContextMenu.msg)"
+                :class="canUnsendPublicMsg(publicContextMenu.msg) ? 'hover:bg-amber-50 text-amber-700 cursor-pointer' : 'opacity-45 text-inksub cursor-not-allowed'"
+                class="w-full text-left px-3.5 py-2 flex items-center gap-2 transition">
+          <span><svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 18 18" height="18px" width="18px" fill="currentcolor">
+            <path d="M6.88,10.75l4.19,4.19L10,16L4,10l6-6l1.06,1.06L6.88,9.25H16v1.5H6.88Z"/></svg></span>
+          <span class="font-medium">Tarik (Unsend)</span>
+        </button>
+      </div>
+    </template>
+    <div class="my-1 border-t border-line"></div>
+    <button type="button"
+            @click="openPublicDeleteModal(publicContextMenu.msg)"
+            class="w-full text-left px-3.5 py-2 hover:bg-red-50 text-red-600 flex items-center gap-2 transition">
+      <span><svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 18 18" height="18px" width="18px" fill="currentcolor">
+        <path d="M6.5,17q-0.62,0-1.06-0.44T5,15.5V5.5H4V4H8V3h4V4h4V5.5H15v9.99q0,0.63-0.44,1.07T13.5,17h-7Zm7-11.5h-7v10h7V5.5ZM8,14H9.5V7H8v7Zm2.5,0H12V7H10.5v7Zm-4-8.5v10V5.5Z"/></svg></span>
+      <span class="font-semibold">Hapus Pesan</span>
+    </button>
+  </div>
+
+  <!-- MODAL PILIHAN HAPUS PESAN PORTAL PUBLIK (UNTUK SEMUA / UNTUK SAYA) -->
+  <div x-show="publicDeleteModal.show"
+       x-cloak
+       @keydown.escape.window="closePublicDeleteModal()"
+       class="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 backdrop-blur-[1px] p-4">
+    <div @click.away="closePublicDeleteModal()"
+         class="w-full max-w-sm bg-surface border border-line rounded-2xl shadow-2xl p-5 space-y-4">
+      <div class="space-y-1">
+        <h3 class="text-[15px] font-bold text-ink">Hapus Pesan?</h3>
+        <p class="text-[12.5px] text-inksub">Pilih cara penghapusan pesan ini dari percakapan.</p>
+      </div>
+      <div class="flex flex-col gap-2">
+        <template x-if="publicDeleteModal.msg?.can_modify && !publicDeleteModal.msg?.is_deleted_for_all">
+          <button type="button"
+                  :disabled="!canDeleteForAllPublicMsg(publicDeleteModal.msg)"
+                  @click="if(canDeleteForAllPublicMsg(publicDeleteModal.msg)) deletePublicMessage(publicDeleteModal.msg, 'for_all')"
+                  :class="canDeleteForAllPublicMsg(publicDeleteModal.msg) ? 'bg-red-50 text-red-600 hover:bg-red-600 hover:text-white border-red-200 cursor-pointer' : 'bg-base text-inksub border-line opacity-60 cursor-not-allowed'"
+                  class="w-full px-4 py-2.5 rounded-xl border text-[13px] font-semibold transition text-left">
+            Hapus untuk Semua
+          </button>
+        </template>
+        <button type="button"
+                @click="deletePublicMessage(publicDeleteModal.msg, 'for_me')"
+                class="w-full px-4 py-2.5 rounded-xl border border-line bg-base hover:bg-line/50 text-ink text-[13px] font-semibold transition text-left">
+          Hapus untuk Saya
+        </button>
+        <button type="button"
+                @click="closePublicDeleteModal()"
+                class="w-full px-4 py-2 rounded-xl text-[12.5px] font-medium text-inksub hover:text-ink transition mt-1">
+          Batal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT PESAN PORTAL PUBLIK (POP-UP WHATSAPP STYLE) -->
+  <div x-show="publicEditingMsg"
+       x-cloak
+       @keydown.escape.window="cancelPublicEdit()"
+       class="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 backdrop-blur-[1px] p-4">
+    <div @click.outside="cancelPublicEdit()"
+         class="w-full max-w-md bg-surface border border-line rounded-2xl shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-3 px-4 py-3 border-b border-line bg-surface">
+        <button type="button" @click="cancelPublicEdit()" class="w-7 h-7 rounded-full hover:bg-base flex items-center justify-center text-inksub hover:text-ink transition">✕</button>
+        <h3 class="text-[14.5px] font-bold text-ink">Edit Pesan</h3>
+      </div>
+      <div class="p-5 bg-base/80 border-b border-line flex justify-end">
+        <div class="max-w-[85%] px-3.5 py-2 rounded-2xl rounded-tr-none bg-brandsoft border border-brand/25 text-ink shadow-sm">
+          <div class="text-[13px] whitespace-pre-wrap break-words" x-text="publicEditingMsg?.message"></div>
+          <div class="text-[10px] text-inksub text-right mt-1 font-mono" x-text="publicEditingMsg?.created_at"></div>
+        </div>
+      </div>
+      <form @submit.prevent="savePublicEdit()" class="p-3 bg-surface flex items-center gap-2.5">
+        <input type="text"
+               x-ref="publicEditModalInput"
+               x-model="publicEditModalText"
+               @keydown.enter.prevent="savePublicEdit()"
+               placeholder="Tulis perubahan pesan..."
+               class="flex-1 bg-transparent border-b-2 border-brand px-2 py-2 text-[13.5px] text-ink focus:outline-none">
+        <button type="submit"
+                :disabled="isSavingPublicEdit || !publicEditModalText.trim()"
+                class="w-10 h-10 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center shadow-md transition disabled:opacity-50 shrink-0"
+                title="Simpan Perubahan">
+          <svg x-show="!isSavingPublicEdit" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span x-show="isSavingPublicEdit" class="text-[11px] font-bold">...</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- FOOTER -->
   <footer class="py-5 text-center text-[12px] text-inksub border-t border-line bg-surface">
     &copy; {{ date('Y') }} Aplikasi Ticketing — Support & Helpdesk System.
@@ -1178,8 +1362,153 @@
         // Live Chat State
         publicChatMessages: [],
         newPublicMessage: '',
+        publicChatAttachment: null,
+        publicChatAttachmentName: '',
         isSendingPublicMessage: false,
         publicChatPollTimer: null,
+        publicContextMenu: { show: false, x: 0, y: 0, msg: null },
+        publicDeleteModal: { show: false, msg: null },
+        publicReplyingTo: null,
+        publicEditingMsg: null,
+        publicEditModalText: '',
+        isSavingPublicEdit: false,
+
+        openPublicContextMenu(event, msg) {
+          if (this.searchedTicket?.status === 'closed' || this.searchedTicket?.feedback) return;
+          const x = Math.min(event.clientX, window.innerWidth - 220);
+          const y = Math.min(event.clientY, window.innerHeight - 230);
+          this.publicContextMenu = { show: true, x: Math.max(10, x), y: Math.max(10, y), msg };
+        },
+
+        closePublicContextMenu() {
+          this.publicContextMenu.show = false;
+        },
+
+        canUnsendPublicMsg(msg) {
+          if (!msg?.can_modify || msg?.is_deleted_for_all) return false;
+          if (!msg.created_at_ms) return !!msg.can_unsend;
+          return (Date.now() - msg.created_at_ms) <= 120000;
+        },
+
+        canDeleteForAllPublicMsg(msg) {
+          if (!msg?.can_modify || msg?.is_deleted_for_all) return false;
+          if (!msg.created_at_ms) return !!msg.can_delete_for_all;
+          return (Date.now() - msg.created_at_ms) <= 300000;
+        },
+
+        openPublicDeleteModal(msg) {
+          this.closePublicContextMenu();
+          if (!msg?.id) return;
+          this.publicDeleteModal = { show: true, msg };
+        },
+
+        closePublicDeleteModal() {
+          this.publicDeleteModal = { show: false, msg: null };
+        },
+
+        startPublicReply(msg) {
+          if (msg?.is_deleted_for_all) return;
+          this.closePublicContextMenu();
+          this.publicEditingMsg = null;
+          this.publicReplyingTo = msg;
+          this.$nextTick(() => {
+            if (this.$refs.publicChatInput) this.$refs.publicChatInput.focus();
+          });
+        },
+
+        startPublicEdit(msg) {
+          if (!msg?.can_modify || msg?.is_deleted_for_all) return;
+          this.closePublicContextMenu();
+          this.publicEditingMsg = msg;
+          this.publicEditModalText = msg.message || '';
+          this.$nextTick(() => {
+            if (this.$refs.publicEditModalInput) this.$refs.publicEditModalInput.focus();
+          });
+        },
+
+        cancelPublicEdit() {
+          this.publicEditingMsg = null;
+          this.publicEditModalText = '';
+        },
+
+        async savePublicEdit() {
+          if (!this.publicEditingMsg?.id || !this.publicEditModalText.trim() || !this.searchedTicket?.id || this.isSavingPublicEdit) return;
+          this.isSavingPublicEdit = true;
+          try {
+            const baseUrl = "{{ url('/public/tickets') }}";
+            const res = await fetch(`${baseUrl}/${this.searchedTicket.id}/messages/${this.publicEditingMsg.id}`, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+              },
+              body: JSON.stringify({ message: this.publicEditModalText.trim() })
+            });
+            const data = await res.json();
+            if (data.success) {
+              this.cancelPublicEdit();
+              this.showToast('Pesan berhasil diperbarui!', 'success');
+              await this.fetchPublicChatMessages();
+            } else {
+              this.showToast(data.message || 'Gagal mengedit pesan.', 'error');
+            }
+          } catch (err) {
+            console.error(err);
+            this.showToast('Terjadi kesalahan saat mengedit pesan.', 'error');
+          } finally {
+            this.isSavingPublicEdit = false;
+          }
+        },
+
+        async unsendPublicMessage(msg) {
+          await this.deletePublicMessage(msg, 'unsend');
+        },
+
+        async deletePublicMessage(msg, mode = 'unsend') {
+          this.closePublicContextMenu();
+          this.closePublicDeleteModal();
+          if (!msg?.id || !this.searchedTicket?.id) return;
+          try {
+            const baseUrl = "{{ url('/public/tickets') }}";
+            const res = await fetch(`${baseUrl}/${this.searchedTicket.id}/messages/${msg.id}?mode=${encodeURIComponent(mode)}`, {
+              method: 'DELETE',
+              headers: {
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+              }
+            });
+            const data = await res.json();
+            if (data.success) {
+              this.showToast(data.message || 'Pesan berhasil dihapus!', 'success');
+              await this.fetchPublicChatMessages();
+            } else {
+              this.showToast(data.message || 'Gagal memproses pesan.', 'error');
+            }
+          } catch (err) {
+            console.error(err);
+            this.showToast('Terjadi kesalahan saat memproses pesan.', 'error');
+          }
+        },
+
+        handlePublicChatFileSelect(event) {
+          const file = event.target.files[0];
+          if (!file) return;
+          if (file.size > 10 * 1024 * 1024) {
+            this.showToast('Ukuran file maksimal 10 MB!', 'warning');
+            event.target.value = '';
+            return;
+          }
+          this.publicChatAttachment = file;
+          this.publicChatAttachmentName = file.name;
+        },
+
+        clearPublicChatAttachment() {
+          this.publicChatAttachment = null;
+          this.publicChatAttachmentName = '';
+          const input = document.getElementById('public-chat-file-input');
+          if (input) input.value = '';
+        },
 
         // Custom UI Toast State
         toast: {
@@ -1377,7 +1706,7 @@
         },
 
         async sendPublicMessage() {
-          if (!this.newPublicMessage.trim() || !this.searchedTicket?.id) return;
+          if ((!this.newPublicMessage.trim() && !this.publicChatAttachment) || !this.searchedTicket?.id) return;
           if (this.searchedTicket?.status === 'closed' || this.searchedTicket?.feedback) {
             this.showToast('Akses Ditolak! Tiket ini telah ditutup (Closed) atau telah diberi ulasan. Percakapan telah selesai dan tidak dapat menerima pesan baru.', 'warning');
             return;
@@ -1386,21 +1715,29 @@
 
           try {
             const baseUrl = "{{ url('/public/tickets') }}";
+            const formData = new FormData();
+            formData.append('message', this.newPublicMessage.trim());
+            formData.append('sender_name', this.searchedTicket.user?.nama || 'Pelapor');
+            if (this.publicReplyingTo?.id) {
+              formData.append('reply_to_id', this.publicReplyingTo.id);
+            }
+            if (this.publicChatAttachment) {
+              formData.append('attachment', this.publicChatAttachment);
+            }
+
             const res = await fetch(`${baseUrl}/${this.searchedTicket.id}/messages`, {
               method: 'POST',
               headers: {
-                'Content-Type': 'application/json',
                 'Accept': 'application/json',
                 'X-CSRF-TOKEN': '{{ csrf_token() }}'
               },
-              body: JSON.stringify({
-                message: this.newPublicMessage,
-                sender_name: this.searchedTicket.user?.nama || 'Pelapor'
-              })
+              body: formData
             });
             const data = await res.json();
             if (data.success) {
               this.newPublicMessage = '';
+              this.publicReplyingTo = null;
+              this.clearPublicChatAttachment();
               await this.fetchPublicChatMessages();
               this.scrollToBottom();
             } else {

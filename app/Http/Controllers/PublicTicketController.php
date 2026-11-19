@@ -180,7 +180,7 @@ class PublicTicketController extends Controller
                 $prefix = $selectedApp->kode_tiket ?: ManajemenApp::generateAutoCode($selectedApp->nama);
                 return response()->json([
                     'success' => false,
-                    'message' => "Nomor tiket '{$cleanQuery}' pada aplikasi {$selectedApp->nama} tidak ditemukan (Contoh format tiket aplikasi ini: {$prefix}-" . date('Y') . "-0001)."
+                    'message' => "Nomor tiket '{$cleanQuery}' pada aplikasi {$selectedApp->nama} tidak ditemukan (Contoh format tiket aplikasi ini: {$prefix}-0001)."
                 ], 404);
             }
             return response()->json(['success' => false, 'message' => "Nomor tiket '{$cleanQuery}' tidak ditemukan dalam sistem."], 404);

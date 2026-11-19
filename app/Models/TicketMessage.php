@@ -19,10 +19,18 @@ class TicketMessage extends Model
         'message',
         'is_internal',
         'attachment_path',
+        'edited_at',
+        'deleted_for_all_at',
+        'deleted_for_reporter',
+        'deleted_for_staff_ids',
     ];
 
     protected $casts = [
         'is_internal' => 'boolean',
+        'edited_at' => 'datetime',
+        'deleted_for_all_at' => 'datetime',
+        'deleted_for_reporter' => 'boolean',
+        'deleted_for_staff_ids' => 'array',
     ];
 
     public function ticket()

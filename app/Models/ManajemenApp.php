@@ -59,7 +59,7 @@ class ManajemenApp extends Model
     }
 
     /**
-     * Generate nomor tiket unik sesuai kode_tiket aplikasi: {PREFIX}-{YYYY}-{XXXX}
+     * Generate nomor tiket unik sesuai kode_tiket aplikasi: {PREFIX}-{XXXX}
      */
     public static function generateTicketNumber($appId = null): string
     {
@@ -76,8 +76,7 @@ class ManajemenApp extends Model
             $prefix = 'TCK';
         }
 
-        $year = date('Y');
-        $likePattern = "{$prefix}-{$year}-%";
+        $likePattern = "{$prefix}-%";
 
         $latestTicket = Ticket::withTrashed()
             ->where('ticket_number', 'like', $likePattern)
@@ -91,7 +90,7 @@ class ManajemenApp extends Model
         }
 
         do {
-            $ticketNumber = $prefix . '-' . $year . '-' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+            $ticketNumber = $prefix . '-' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
             $exists = Ticket::withTrashed()->where('ticket_number', $ticketNumber)->exists();
             if ($exists) {
                 $nextNumber++;

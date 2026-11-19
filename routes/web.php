@@ -19,6 +19,8 @@ Route::get('/riwayat-tiket/{user_id?}', [PublicTicketController::class, 'getHist
 Route::post('/rating-tiket', [PublicTicketController::class, 'submitFeedback'])->name('public.ticket.feedback');
 Route::get('/public/tickets/{id}/messages', [TicketMessageController::class, 'index'])->name('public.ticket.messages.index');
 Route::post('/public/tickets/{id}/messages', [TicketMessageController::class, 'store'])->name('public.ticket.messages.store');
+Route::put('/public/tickets/{id}/messages/{msgId}', [TicketMessageController::class, 'update'])->name('public.ticket.messages.update');
+Route::delete('/public/tickets/{id}/messages/{msgId}', [TicketMessageController::class, 'destroy'])->name('public.ticket.messages.destroy');
 
 // GUEST ROUTES (Authentication Login Page)
 Route::middleware('guest')->group(function () {
@@ -44,6 +46,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/tickets/{id}/claim-task', [TicketController::class, 'claimTask'])->name('tickets.claimTask');
     Route::get('/tickets/{id}/messages', [TicketMessageController::class, 'index'])->name('tickets.messages.index');
     Route::post('/tickets/{id}/messages', [TicketMessageController::class, 'store'])->name('tickets.messages.store');
+    Route::put('/tickets/{id}/messages/{msgId}', [TicketMessageController::class, 'update'])->name('tickets.messages.update');
+    Route::delete('/tickets/{id}/messages/{msgId}', [TicketMessageController::class, 'destroy'])->name('tickets.messages.destroy');
 
     // Knowledge Base / Knowledge Management
     Route::prefix('knowledge')->name('knowledge.')->group(function () {

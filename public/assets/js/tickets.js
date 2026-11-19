@@ -62,10 +62,144 @@ document.addEventListener('alpine:init', () => {
 
         chatMessages: [],
         newMessage: '',
+        chatAttachment: null,
+        chatAttachmentName: '',
         isInternalNote: false,
         isSendingMessage: false,
         isLoadingChat: false,
         chatPollTimer: null,
+        contextMenu: { show: false, x: 0, y: 0, msg: null },
+        deleteModal: { show: false, msg: null },
+        editingMessage: null,
+        editModalText: '',
+        isSavingEdit: false,
+
+        openChatContextMenu(event, msg) {
+            if (this.isPicReadOnly() || this.selectedTicket?.status === 'closed') return;
+            const x = Math.min(event.clientX, window.innerWidth - 220);
+            const y = Math.min(event.clientY, window.innerHeight - 230);
+            this.contextMenu = { show: true, x: Math.max(10, x), y: Math.max(10, y), msg };
+        },
+
+        closeChatContextMenu() {
+            this.contextMenu.show = false;
+        },
+
+        canUnsendMsg(msg) {
+            if (!msg?.can_modify || msg?.is_deleted_for_all) return false;
+            if (!msg.created_at_ms) return !!msg.can_unsend;
+            return (Date.now() - msg.created_at_ms) <= 120000;
+        },
+
+        canDeleteForAllMsg(msg) {
+            if (!msg?.can_modify || msg?.is_deleted_for_all) return false;
+            if (!msg.created_at_ms) return !!msg.can_delete_for_all;
+            return (Date.now() - msg.created_at_ms) <= 300000;
+        },
+
+        openDeleteModal(msg) {
+            this.closeChatContextMenu();
+            if (!msg?.id) return;
+            this.deleteModal = { show: true, msg };
+        },
+
+        closeDeleteModal() {
+            this.deleteModal = { show: false, msg: null };
+        },
+
+        startEditMessage(msg) {
+            if (!msg?.can_modify || msg?.is_deleted_for_all) return;
+            this.closeChatContextMenu();
+            this.editingMessage = msg;
+            this.editModalText = msg.message || '';
+            this.$nextTick(() => {
+                const el = this.$refs.editModalInput;
+                if (el) el.focus();
+            });
+        },
+
+        cancelEditMessage() {
+            this.editingMessage = null;
+            this.editModalText = '';
+        },
+
+        async saveEditMessage() {
+            if (!this.editingMessage?.id || !this.editModalText.trim() || !this.selectedTicket?.id || this.isSavingEdit) return;
+            this.isSavingEdit = true;
+            try {
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                const res = await fetch(`/tickets/${this.selectedTicket.id}/messages/${this.editingMessage.id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: JSON.stringify({ message: this.editModalText.trim() })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    this.cancelEditMessage();
+                    this.showToast(data.message || 'Pesan berhasil diperbarui!', 'success');
+                    await this.fetchChatMessages();
+                } else {
+                    this.showToast(data.message || 'Gagal mengedit pesan.', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                this.showToast('Terjadi kesalahan saat mengedit pesan.', 'error');
+            } finally {
+                this.isSavingEdit = false;
+            }
+        },
+
+        async unsendMessage(msg) {
+            await this.deleteMessage(msg, 'unsend');
+        },
+
+        async deleteMessage(msg, mode = 'unsend') {
+            this.closeChatContextMenu();
+            this.closeDeleteModal();
+            if (!msg?.id || !this.selectedTicket?.id) return;
+            try {
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                const res = await fetch(`/tickets/${this.selectedTicket.id}/messages/${msg.id}?mode=${encodeURIComponent(mode)}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    this.showToast(data.message || 'Pesan berhasil dihapus!', 'success');
+                    await this.fetchChatMessages();
+                } else {
+                    this.showToast(data.message || 'Gagal memproses pesan.', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                this.showToast('Terjadi kesalahan saat memproses pesan.', 'error');
+            }
+        },
+
+        handleChatFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (file.size > 10 * 1024 * 1024) {
+                this.showToast('Ukuran file maksimal 10 MB!', 'warning');
+                event.target.value = '';
+                return;
+            }
+            this.chatAttachment = file;
+            this.chatAttachmentName = file.name;
+        },
+
+        clearChatAttachment() {
+            this.chatAttachment = null;
+            this.chatAttachmentName = '';
+            document.querySelectorAll('.staff-chat-file-input').forEach(el => { el.value = ''; });
+        },
 
         async init() {
             const urlParams = new URLSearchParams(window.location.search);
@@ -474,6 +608,10 @@ document.addEventListener('alpine:init', () => {
                 sender_name: msg.sender_name || msg.user?.nama || 'Pelapor',
                 message: (msg.message || msg.description || '').substring(0, 100)
             };
+            this.$nextTick(() => {
+                const el = this.activeModal === 'detail' ? this.$refs.modalChatInput : this.$refs.workspaceChatInput;
+                if (el) el.focus();
+            });
         },
 
         cancelReply() {
@@ -481,7 +619,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         async sendMessage() {
-            if (!this.newMessage.trim() || !this.selectedTicket?.id) return;
+            if ((!this.newMessage.trim() && !this.chatAttachment) || !this.selectedTicket?.id) return;
             if (this.selectedTicket?.status === 'closed') {
                 this.showToast('Akses Ditolak! Tiket ini telah ditutup (Closed). Percakapan telah selesai dan tidak dapat menerima pesan baru.', 'warning');
                 return;
@@ -495,22 +633,28 @@ document.addEventListener('alpine:init', () => {
             try {
                 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') 
                     || '{{ csrf_token() }}';
+                const formData = new FormData();
+                formData.append('message', this.newMessage.trim());
+                formData.append('is_internal', this.isInternalNote ? '1' : '0');
+                if (this.replyingToMessage?.id) {
+                    formData.append('reply_to_id', this.replyingToMessage.id);
+                }
+                if (this.chatAttachment) {
+                    formData.append('attachment', this.chatAttachment);
+                }
+
                 const res = await fetch(`/tickets/${this.selectedTicket.id}/messages`, {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/json',
                         'Accept': 'application/json',
                         'X-CSRF-TOKEN': csrfToken
                     },
-                    body: JSON.stringify({
-                        message: this.newMessage,
-                        is_internal: this.isInternalNote,
-                        reply_to_id: this.replyingToMessage?.id || null
-                    })
+                    body: formData
                 });
                 const data = await res.json();
                 if (data.success) {
                     this.newMessage = '';
+                    this.clearChatAttachment();
                     this.replyingToMessage = null;
                     await this.fetchChatMessages();
                     this.scrollToBottom();

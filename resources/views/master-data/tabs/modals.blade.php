@@ -140,7 +140,7 @@
                 <div>
                     <label class="block text-inksub font-medium mb-1">Kode Nomor Tiket <span class="text-[11px] font-normal text-inksub">(Opsional)</span></label>
                     <input type="text" name="kode_tiket" x-model="kodeTiket" placeholder="Kosongkan = Otomatis" class="w-full px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none font-mono uppercase">
-                    <span class="text-[11px] text-brand font-mono mt-1 block">Format: <strong x-text="`${autoPrefix}-{{ date('Y') }}-0001`"></strong></span>
+                    <span class="text-[11px] text-brand font-mono mt-1 block">Format: <strong x-text="`${autoPrefix}-0001`"></strong></span>
                 </div>
             </div>
             <div>
