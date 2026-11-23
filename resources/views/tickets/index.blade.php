@@ -103,16 +103,16 @@
     @endif
 
     <!-- FILTER & SEARCH BAR -->
-    <form action="{{ route('tickets.index') }}" method="GET" class="bg-surface border border-line rounded-xl p-4 flex flex-wrap items-center gap-3 shadow-sm">
+    <form action="{{ route('tickets.index') }}" method="GET" class="bg-surface border border-line rounded-xl p-3.5 flex flex-wrap xl:flex-nowrap items-center gap-2.5 shadow-sm">
       
       <!-- SEARCH INPUT SERBAGUNA -->
-      <div class="relative w-72">
+      <div class="relative flex-1 min-w-[200px]">
         <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-inksub" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
         <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari No. Tiket, Apps, PIC, Pelapor..." class="w-full pl-9 pr-3 py-2 text-[13px] bg-base rounded-lg border border-line focus:outline-none focus:ring-2 focus:ring-brand/30">
       </div>
 
       <!-- STATUS FILTER -->
-      <select name="status" onchange="this.form.submit()" class="text-[13px] border border-line rounded-lg px-3 py-2 bg-surface hover:border-inksub/40 min-w-[140px] text-ink">
+      <select name="status" onchange="this.form.submit()" class="w-full sm:w-[135px] shrink-0 text-[13px] border border-line rounded-lg px-2.5 py-2 bg-surface hover:border-inksub/40 text-ink truncate">
         <option value="Semua status" {{ request('status') == 'Semua status' ? 'selected' : '' }}>Semua status</option>
         <option value="Open" {{ request('status') == 'Open' ? 'selected' : '' }}>Open</option>
         <option value="Pending" {{ request('status') == 'Pending' ? 'selected' : '' }}>Pending</option>
@@ -124,7 +124,7 @@
       </select>
 
       <!-- PRIORITY FILTER -->
-      <select name="priority" onchange="this.form.submit()" class="text-[13px] border border-line rounded-lg px-3 py-2 bg-surface hover:border-inksub/40 min-w-[150px] text-ink">
+      <select name="priority" onchange="this.form.submit()" class="w-full sm:w-[145px] shrink-0 text-[13px] border border-line rounded-lg px-2.5 py-2 bg-surface hover:border-inksub/40 text-ink truncate">
         <option value="Semua prioritas" {{ request('priority') == 'Semua prioritas' ? 'selected' : '' }}>Semua prioritas</option>
         <option value="Urgent" {{ request('priority') == 'Urgent' ? 'selected' : '' }}>Urgent</option>
         <option value="High" {{ request('priority') == 'High' ? 'selected' : '' }}>High</option>
@@ -133,22 +133,22 @@
       </select>
 
       <!-- APP FILTER -->
-      <select name="app_id" onchange="this.form.submit()" class="text-[13px] border border-line rounded-lg px-3 py-2 bg-surface hover:border-inksub/40 min-w-[140px] text-ink">
+      <select name="app_id" onchange="this.form.submit()" class="w-full sm:w-[170px] shrink-0 text-[13px] border border-line rounded-lg px-2.5 py-2 bg-surface hover:border-inksub/40 text-ink truncate">
         <option value="">Semua apps</option>
         @foreach($apps as $app)
         <option value="{{ $app->id }}" {{ request('app_id') == $app->id ? 'selected' : '' }}>{{ $app->nama }}</option>
         @endforeach
       </select>
 
-      <button type="submit" class="bg-navy text-white text-[13px] px-3.5 py-2 rounded-lg hover:bg-navy2 transition">Cari</button>
+      <button type="submit" class="bg-navy text-white text-[13px] px-4 py-2 rounded-lg hover:bg-navy2 transition shrink-0 whitespace-nowrap">Cari</button>
 
       @if(request()->hasAny(['status', 'priority', 'app_id', 'search', 'sort']))
-      <a href="{{ route('tickets.index') }}" class="text-[12.5px] text-brand font-medium hover:underline px-1">Reset Filter</a>
+      <a href="{{ route('tickets.index') }}" class="text-[12.5px] text-brand font-medium hover:underline px-1 shrink-0 whitespace-nowrap">Reset</a>
       @endif
 
-      <div class="ml-auto flex items-center gap-2 text-[13px]">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-inksub"><path d="M3 6h18M6 12h12M9 18h6"/></svg>
-        <select name="sort" onchange="this.form.submit()" class="text-[13px] border border-line rounded-lg px-3 py-2 bg-surface hover:border-inksub/40 text-ink font-medium cursor-pointer">
+      <div class="w-full sm:w-auto shrink-0 flex items-center gap-2 text-[13px] xl:ml-auto xl:pl-2.5 xl:border-l border-line">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-inksub shrink-0"><path d="M3 6h18M6 12h12M9 18h6"/></svg>
+        <select name="sort" onchange="this.form.submit()" class="w-full sm:w-[175px] text-[13px] border border-line rounded-lg px-2.5 py-2 bg-surface hover:border-inksub/40 text-ink font-medium cursor-pointer truncate">
           <option value="latest" {{ request('sort', 'latest') == 'latest' ? 'selected' : '' }}>Urutkan: Terbaru</option>
           <option value="oldest" {{ request('sort') == 'oldest' ? 'selected' : '' }}>Urutkan: Terlama</option>
           <option value="priority_desc" {{ request('sort') == 'priority_desc' ? 'selected' : '' }}>Urutkan: Prioritas Tertinggi</option>
@@ -1224,7 +1224,7 @@
                     </div>
                     <span class="text-[10.5px] text-inksub font-mono">
                       <span x-text="msg.created_at"></span>
-                      <span x-show="msg.is_edited" class="italic ml-1">(diedit)</span>
+                      <span x-show="msg.is_edited" class="italic ml-1">diedit</span>
                     </span>
                   </div>
                   <template x-if="msg.reply_to">
@@ -1247,7 +1247,8 @@
                       </template>
                       <template x-if="!msg.is_image">
                         <a :href="msg.attachment_url" target="_blank" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-surface border border-line rounded-lg text-[11.5px] font-semibold text-brand hover:bg-brandsoft transition">
-                          <span>📄</span>
+                          <span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" height="20px" width="20px" fill="#000000">
+                            <path d="M6,18q-0.69,0-1.09-0.41T4.5,16.5V3.5q0-0.69 0.41-1.09T6,2h4.38q0.28,0 0.55,0.1t0.5,0.33l3.63,3.63q0.23,0.23 0.33,0.5t0.1,0.56V16.5q0,0.69-0.41,1.09T14,18H6ZM9,3.5H6v13h8V8H11.25Q10.31,8 9.66,7.34T9,5.75V3.5Zm1.5,0.13V5.76q0,0.3 0.22,0.52T11.25,6.5h2.13L10.5,3.63ZM8.25,15q-0.32,0-0.53-0.21T7.5,14.25t0.22-0.54T8.25,13.5h2q0.32,0 0.53,0.21T11,14.25t-0.22,0.54T10.25,15h-2Zm0-3q-0.32,0-0.53-0.21T7.5,11.25t0.22-0.54T8.25,10.5h3.5q0.32,0 0.53,0.21t0.22,0.53t-0.22,0.54T11.75,12H8.25Z"/></svg></span>
                           <span x-text="msg.attachment_name || 'Lampiran PDF'"></span>
                         </a>
                       </template>

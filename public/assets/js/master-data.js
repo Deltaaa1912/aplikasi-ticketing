@@ -11,8 +11,20 @@ document.addEventListener('alpine:init', () => {
         staffFilter: 'all',
         staffSearch: '',
         regularSearch: '',
+        deptSearch: '',
+        appSearch: '',
+        featureSearch: '',
+        catSearch: '',
+        slaSearch: '',
+        picSearch: '',
         showToast: false,
         toastMessage: '',
+
+        matchesSearch(query, ...fields) {
+            const q = (query || '').trim().toLowerCase();
+            if (!q) return true;
+            return fields.some(f => String(f || '').toLowerCase().includes(q));
+        },
 
         openAddModal(type) {
             this.modalType = type;

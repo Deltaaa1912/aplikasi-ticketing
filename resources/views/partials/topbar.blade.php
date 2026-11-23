@@ -5,6 +5,129 @@
     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nomor tiket..." class="w-full pl-9 pr-3 py-2 text-[13px] bg-base rounded-lg border border-line focus:outline-none focus:ring-2 focus:ring-brand/30">
   </form>
   <div class="flex items-center gap-4">
+    @if(auth()->check() && auth()->user()->role === 'admin')
+    @php
+        $portalSetting = \App\Models\PortalSetting::current();
+        $portalAvail = $portalSetting->evaluateAvailability();
+    @endphp
+    <!-- KONTROL PORTAL PUBLIK & JAM KERJA (KHUSUS ADMIN) -->
+    <div x-data="{
+        open: false,
+        saving: false,
+        portalEnabled: {{ $portalSetting->portal_enabled ? 'true' : 'false' }},
+        workHoursEnabled: {{ $portalSetting->work_hours_enabled ? 'true' : 'false' }},
+        workStart: '{{ $portalSetting->work_start_time }}',
+        workEnd: '{{ $portalSetting->work_end_time }}',
+        closedMessage: {{ json_encode($portalSetting->closed_message ?? '') }},
+        isCurrentlyOpen: {{ $portalAvail['is_open'] ? 'true' : 'false' }},
+        statusTitle: {{ json_encode($portalAvail['title']) }},
+        async saveSettings(toggleMaster = false) {
+            if (this.saving) return;
+            if (toggleMaster) {
+                this.portalEnabled = !this.portalEnabled;
+            }
+            this.saving = true;
+            try {
+                const res = await fetch('{{ route('admin.portal-setting.update') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({
+                        portal_enabled: this.portalEnabled,
+                        work_hours_enabled: this.workHoursEnabled,
+                        work_start_time: this.workStart,
+                        work_end_time: this.workEnd,
+                        closed_message: this.closedMessage
+                    })
+                });
+                const data = await res.json();
+                if (data.success && data.availability) {
+                    this.isCurrentlyOpen = !!data.availability.is_open;
+                    this.statusTitle = data.availability.title || '';
+                }
+            } catch (e) {
+                console.error(e);
+            } finally {
+                this.saving = false;
+            }
+        }
+    }" class="relative flex items-center gap-1.5">
+      <!-- BUTTON ON / OFF PORTAL PUBLIK -->
+      <button type="button"
+              @click="saveSettings(true)"
+              :disabled="saving"
+              :title="portalEnabled ? 'Klik untuk mematikan Portal Publik (Hari Libur)' : 'Klik untuk mengaktifkan Portal Publik'"
+              class="flex items-center gap-2 text-[12px] font-semibold px-3 py-1.5 rounded-lg border transition shadow-sm"
+              :class="portalEnabled
+                ? (isCurrentlyOpen ? 'bg-successsoft/60 text-success border-success/30 hover:bg-successsoft' : 'bg-warnsoft/70 text-warn border-warn/30 hover:bg-warnsoft')
+                : 'bg-critsoft text-crit border-crit/30 hover:bg-critsoft/80'">
+        <span class="w-2 h-2 rounded-full"
+              :class="portalEnabled ? (isCurrentlyOpen ? 'bg-success animate-pulse' : 'bg-warn') : 'bg-crit'"></span>
+        <span x-text="portalEnabled ? 'Portal: ON' : 'Portal: OFF (Libur)'"></span>
+      </button>
+
+      <!-- TOMBOL PENGATURAN JAM KERJA & WEEKEND -->
+      <button type="button"
+              @click="open = !open"
+              class="p-1.5 rounded-lg border border-line bg-surface hover:bg-base text-inksub hover:text-ink transition shadow-sm"
+              title="Pengaturan Hari Kerja, Jam Kerja & Weekend">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+
+      <!-- DROPDOWN PANEL PENGATURAN JAM KERJA -->
+      <div x-show="open" @click.outside="open = false" x-cloak
+           class="absolute right-0 top-full mt-2 w-80 bg-surface border border-line rounded-2xl shadow-2xl p-4 space-y-3.5 z-40 text-[12.5px]">
+        <div class="flex items-center justify-between border-b border-line pb-2.5">
+          <div>
+            <div class="font-display font-bold text-[13.5px] text-ink">Operasional Portal Publik</div>
+            <div class="text-[11px] font-medium" :class="isCurrentlyOpen ? 'text-success' : 'text-crit'" x-text="statusTitle"></div>
+          </div>
+          <button type="button" @click="open = false" class="text-inksub hover:text-ink text-xs font-bold">✕</button>
+        </div>
+
+        <label class="flex items-center justify-between gap-2 cursor-pointer p-2 rounded-xl bg-base/70 border border-line">
+          <div>
+            <div class="font-semibold text-ink">Status Portal (ON / OFF)</div>
+            <div class="text-[11px] text-inksub">Matikan saat hari libur nasional / cuti bersama</div>
+          </div>
+          <input type="checkbox" x-model="portalEnabled" class="w-4 h-4 rounded text-brand focus:ring-brand">
+        </label>
+
+        <div class="space-y-2.5 pt-1">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" x-model="workHoursEnabled" class="w-4 h-4 rounded text-brand focus:ring-brand">
+            <span class="font-semibold text-ink">Batasi Hari & Jam Kerja (Senin–Jumat)</span>
+          </label>
+
+          <div class="grid grid-cols-2 gap-2" x-show="workHoursEnabled">
+            <div>
+              <label class="block text-[11px] text-inksub mb-1">Jam Mulai (WIB)</label>
+              <input type="time" x-model="workStart" class="w-full px-2.5 py-1.5 text-[12.5px] bg-base border border-line rounded-lg">
+            </div>
+            <div>
+              <label class="block text-[11px] text-inksub mb-1">Jam Selesai (WIB)</label>
+              <input type="time" x-model="workEnd" class="w-full px-2.5 py-1.5 text-[12.5px] bg-base border border-line rounded-lg">
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-inksub mb-1">Pesan Keterangan Libur (Opsional)</label>
+          <textarea x-model="closedMessage" rows="2" placeholder="Contoh: Portal tutup sementara karena Hari Libur Nasional..." class="w-full px-2.5 py-1.5 text-[12px] bg-base border border-line rounded-lg resize-none"></textarea>
+        </div>
+
+        <button type="button" @click="saveSettings(false); open = false" :disabled="saving"
+                class="w-full py-2 bg-brand hover:bg-brand/90 text-white font-semibold rounded-xl transition text-[12.5px]">
+          <span x-text="saving ? 'Menyimpan...' : 'Simpan Pengaturan'"></span>
+        </button>
+      </div>
+    </div>
+    @endif
+
     @if(auth()->check() && auth()->user()->role === 'pic')
     <!-- STATUS TOGGLE DROPDOWN KHUSUS PETUGAS PIC -->
     <div x-data="{

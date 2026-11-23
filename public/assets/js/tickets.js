@@ -3,7 +3,7 @@
  */
 document.addEventListener('alpine:init', () => {
     Alpine.data('ticketManagement', () => ({
-        viewMode: 'table', // 'table' or 'zammad'
+        viewMode: 'table',
         activeModal: null,
         selectedTicket: null,
         deleteFormAction: null,

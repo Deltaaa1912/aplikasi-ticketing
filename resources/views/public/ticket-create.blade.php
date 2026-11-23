@@ -161,6 +161,17 @@
     <!-- ========================================== -->
     <section x-show="activeTab === 'beranda'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 transform scale-95" x-transition:enter-end="opacity-100 transform scale-100" class="space-y-8">
       
+      @if(!$portalAvailability['is_open'])
+      <div class="bg-red-50 border border-red-200 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 text-red-900 shadow-sm">
+        <div class="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0 text-lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" height="20px" width="20px" fill="currentcolor">
+          <path d="M5.49,18q-0.62,0-1.06-0.44T4,16.5v-8Q4,7.88 4.44,7.44T5.5,7H6V5Q6,3.34 7.17,2.17T10,1t2.83,1.17T14,5V7h0.5q0.62,0 1.06,0.44T16,8.5v8q0,0.62-0.44,1.06T14.5,18H5.49ZM5.5,16.5h9v-8h-9v8Zm5.56-2.94q0.44-0.44 0.44-1.06q0-0.62-0.44-1.06T10,11q-0.62,0-1.06,0.44T8.5,12.5t0.44,1.06T10,14t1.06-0.44ZM7.5,7h5V5q0-1.04-0.73-1.77T10,2.5T8.23,3.23T7.5,5V7Zm-2,9.5v-8v8Z"/></svg></div>
+        <div class="space-y-1">
+          <div class="font-display font-bold text-[14.5px]">{{ $portalAvailability['title'] }}</div>
+          <p class="text-[13px] text-red-800 leading-relaxed">{{ $portalAvailability['message'] }}</p>
+        </div>
+      </div>
+      @endif
+
       <!-- HERO BANNER WITH CUSTOM VISUAL ILLUSTRATION -->
       <div class="bg-gradient-to-r from-navy via-navy2 to-brand/90 rounded-2xl p-6 sm:p-10 text-white relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8 border border-white/10">
         
@@ -171,8 +182,12 @@
         <!-- HERO LEFT CONTENT -->
         <div class="max-w-xl z-10 text-center md:text-left space-y-4">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white text-[12px] font-medium">
-            <span class="w-2 h-2 rounded-full bg-success animate-pulse"></span>
-            <span>Sistem Layanan Helpdesk IT 24/7</span>
+            <span class="w-2 h-2 rounded-full {{ $portalAvailability['is_open'] ? 'bg-success animate-pulse' : 'bg-red-400' }}"></span>
+            @if($portalAvailability['is_open'])
+              <span>Layanan Aktif • Senin–Jumat ({{ $portalSetting->work_start_time }}–{{ $portalSetting->work_end_time }} WIB)</span>
+            @else
+              <span>{{ $portalAvailability['title'] }}</span>
+            @endif
           </div>
 
           <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
@@ -296,6 +311,31 @@
       </div>
 
       <!-- MAIN FORM CARD -->
+      @if(!$portalAvailability['is_open'])
+      <div class="bg-surface border border-red-200 rounded-2xl p-8 text-center shadow-sm space-y-4">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center text-3xl"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" height="28px" width="28px" fill="currentcolor">
+          <path d="M5.49,18q-0.62,0-1.06-0.44T4,16.5v-8Q4,7.88 4.44,7.44T5.5,7H6V5Q6,3.34 7.17,2.17T10,1t2.83,1.17T14,5V7h0.5q0.62,0 1.06,0.44T16,8.5v8q0,0.62-0.44,1.06T14.5,18H5.49ZM5.5,16.5h9v-8h-9v8Zm5.56-2.94q0.44-0.44 0.44-1.06q0-0.62-0.44-1.06T10,11q-0.62,0-1.06,0.44T8.5,12.5t0.44,1.06T10,14t1.06-0.44ZM7.5,7h5V5q0-1.04-0.73-1.77T10,2.5T8.23,3.23T7.5,5V7Zm-2,9.5v-8v8Z"/></svg></div>
+        <div class="space-y-1.5 max-w-md mx-auto">
+          <h3 class="font-display text-lg font-bold text-ink">{{ $portalAvailability['title'] }}</h3>
+          <p class="text-[13px] text-inksub leading-relaxed">{{ $portalAvailability['message'] }}</p>
+        </div>
+        @if($portalSetting->work_hours_enabled)
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-base border border-line text-[12px] text-inksub font-medium">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 18 18" height="18px" width="18px" fill="currentcolor">
+            <path d="M12.79,13.54l1.06-1.06l-3.1-3.1V5H9.25v5l3.54,3.54ZM10,18q-1.65,0-3.11-0.63T4.34,15.66T2.63,13.11T2,9.99T2.63,6.88T4.34,4.33T6.89,2.63T10.01,2t3.12,0.63t2.54,1.71t1.71,2.54T18,10q0,1.65-0.63,3.11t-1.71,2.55t-2.54,1.72T10,18Zm0-8Zm0.01,6.5q2.7,0 4.59-1.91t1.9-4.6T14.6,5.4T10.01,3.5T5.41,5.4T3.5,9.99t1.91,4.6t4.6,1.91Z"/></svg>
+          <span> Jam Operasional: Senin–Jumat, {{ $portalSetting->work_start_time }} – {{ $portalSetting->work_end_time }} WIB</span>
+        </div>
+        @endif
+        <div class="pt-2 flex justify-center gap-2.5">
+          <button type="button" @click="activeTab = 'cek-status'" class="px-4 py-2.5 bg-brand text-white text-[13px] font-semibold rounded-xl hover:bg-brand/90 transition">
+            Cek Status Tiket Saya
+          </button>
+          <button type="button" @click="activeTab = 'beranda'" class="px-4 py-2.5 bg-base border border-line text-ink text-[13px] font-semibold rounded-xl hover:bg-line/50 transition">
+            Kembali ke Beranda
+          </button>
+        </div>
+      </div>
+      @else
       <div class="bg-surface border border-line rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
         <form @submit.prevent="submitForm()" class="space-y-5 text-[13px]">
 
@@ -452,6 +492,7 @@
           </div>
         </form>
       </div>
+      @endif
     </section>
 
     <!-- ========================================== -->

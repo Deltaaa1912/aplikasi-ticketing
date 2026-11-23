@@ -1,14 +1,20 @@
 <!-- TAB 5: KATEGORI TROUBLE (TABLE LIST WITH SEQUENTIAL NUMBERS) -->
 <div x-show="activeTab === 'categories'" x-cloak class="space-y-4">
-    <div class="flex items-center justify-between">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
             <h2 class="font-display font-semibold text-[16px]">Kategori Trouble</h2>
             <p class="text-[12.5px] text-inksub mt-0.5">Klasifikasi jenis masalah yang dapat dilaporkan</p>
         </div>
-        <button @click="openAddModal('cat')" class="flex items-center gap-2 bg-brand text-white text-[13px] font-medium px-4 py-2.5 rounded-lg hover:bg-brand/90 transition shadow-sm">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-            Tambah Kategori
-        </button>
+        <div class="flex items-center gap-2.5">
+            <div class="relative">
+                <input type="text" x-model="catSearch" placeholder="Cari kategori..." class="pl-8 pr-3 py-2 text-[12.5px] bg-surface rounded-lg border border-line focus:outline-none focus:ring-2 focus:ring-brand/30 w-full sm:w-56">
+                <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 text-inksub" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            </div>
+            <button @click="openAddModal('cat')" class="flex items-center gap-2 bg-brand text-white text-[13px] font-medium px-4 py-2.5 rounded-lg hover:bg-brand/90 transition shadow-sm whitespace-nowrap">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+                Tambah Kategori
+            </button>
+        </div>
     </div>
 
     <!-- TABLE LIST -->
@@ -27,7 +33,8 @@
                 </thead>
                 <tbody class="divide-y divide-line">
                     @forelse($categories as $cat)
-                    <tr class="hover:bg-base/50 transition">
+                    <tr x-show="matchesSearch(catSearch, {{ json_encode($cat->nama) }}, {{ json_encode($cat->deskripsi ?? '') }}, {{ json_encode($cat->default_priority ?? '') }})"
+                        class="hover:bg-base/50 transition">
                         <td class="px-4 py-3.5 text-center font-medium text-inksub text-[12px]">{{ $loop->iteration }}</td>
                         <td class="px-5 py-3.5 font-semibold text-ink font-display text-[14px]">{{ $cat->nama }}</td>
                         <td class="px-5 py-3.5 text-inksub max-w-md truncate">{{ $cat->deskripsi ?? '-' }}</td>

@@ -1,14 +1,20 @@
 <!-- TAB 4: FITUR (TABLE LIST WITH SEQUENTIAL NUMBERS & STATUS) -->
 <div x-show="activeTab === 'features'" x-cloak class="space-y-4">
-    <div class="flex items-center justify-between">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
             <h2 class="font-display font-semibold text-[16px]">Fitur Aplikasi</h2>
             <p class="text-[12.5px] text-inksub mt-0.5">Modul dan fitur yang tersedia per aplikasi</p>
         </div>
-        <button @click="openAddModal('feat')" class="flex items-center gap-2 bg-brand text-white text-[13px] font-medium px-4 py-2.5 rounded-lg hover:bg-brand/90 transition shadow-sm">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-            Tambah Fitur
-        </button>
+        <div class="flex items-center gap-2.5">
+            <div class="relative">
+                <input type="text" x-model="featureSearch" placeholder="Cari fitur atau aplikasi..." class="pl-8 pr-3 py-2 text-[12.5px] bg-surface rounded-lg border border-line focus:outline-none focus:ring-2 focus:ring-brand/30 w-full sm:w-56">
+                <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 text-inksub" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            </div>
+            <button @click="openAddModal('feat')" class="flex items-center gap-2 bg-brand text-white text-[13px] font-medium px-4 py-2.5 rounded-lg hover:bg-brand/90 transition shadow-sm whitespace-nowrap">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+                Tambah Fitur
+            </button>
+        </div>
     </div>
     <div class="bg-surface border border-line rounded-xl overflow-hidden shadow-sm">
         <div class="overflow-x-auto">
@@ -25,7 +31,8 @@
                 </thead>
                 <tbody class="divide-y divide-line">
                     @forelse($features as $feat)
-                    <tr class="hover:bg-base/50 transition">
+                    <tr x-show="matchesSearch(featureSearch, {{ json_encode($feat->feature) }}, {{ json_encode($feat->app->nama ?? '') }}, {{ json_encode($feat->deskripsi_fitur ?? '') }})"
+                        class="hover:bg-base/50 transition">
                         <td class="px-4 py-3.5 text-center font-medium text-inksub text-[12px]">{{ $loop->iteration }}</td>
                         <td class="px-5 py-3.5 font-semibold text-ink">{{ $feat->feature }}</td>
                         <td class="px-5 py-3.5">

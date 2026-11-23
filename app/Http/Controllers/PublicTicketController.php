@@ -12,6 +12,7 @@ use App\Models\SlaPolicy;
 use App\Models\TicketStatusHistory;
 use App\Models\TicketAssignmentLog;
 use App\Models\Feedback;
+use App\Models\PortalSetting;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
@@ -23,12 +24,22 @@ class PublicTicketController extends Controller
         $features = Feature::where('status_aktif', true)->orderBy('feature', 'asc')->get();
         $categories = TroubleCategory::all();
         $users = User::with('department')->where('status_aktif', true)->get();
+        $portalSetting = PortalSetting::current();
+        $portalAvailability = $portalSetting->evaluateAvailability();
 
-        return view('public.ticket-create', compact('apps', 'features', 'categories', 'users'));
+        return view('public.ticket-create', compact('apps', 'features', 'categories', 'users', 'portalSetting', 'portalAvailability'));
     }
 
     public function store(Request $request)
     {
+        $portalAvailability = PortalSetting::current()->evaluateAvailability();
+        if (!$portalAvailability['is_open']) {
+            return response()->json([
+                'success' => false,
+                'message' => $portalAvailability['message'],
+                'availability' => $portalAvailability,
+            ], 403);
+        }
         $validated = $request->validate([
             'user_id' => 'nullable|uuid|exists:users,id',
             'nama_pelapor' => 'nullable|string|max:255',

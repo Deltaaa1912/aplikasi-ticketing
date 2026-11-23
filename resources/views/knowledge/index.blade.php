@@ -137,71 +137,68 @@
   </div>
 
   <!-- FILTER & SEARCH BAR -->
-  <div class="bg-surface border border-line rounded-2xl p-4 shadow-sm">
-    <form action="{{ route('knowledge.index') }}" method="GET" class="flex items-center justify-between gap-3 flex-wrap">
+  <div class="bg-surface border border-line rounded-2xl p-3.5 shadow-sm">
+    <form action="{{ route('knowledge.index') }}" method="GET" class="flex flex-wrap xl:flex-nowrap items-center gap-2.5">
       
-      <!-- DROPDOWNS LEFT -->
-      <div class="flex items-center gap-3 flex-wrap">
-        <!-- SEARCH INPUT -->
-        <div class="relative w-60">
-          <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-          <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari solusi atau kata kunci..." class="w-full pl-9 pr-3 py-2 text-[13px] bg-base rounded-xl border border-line focus:outline-none focus:ring-2 focus:ring-brand/30">
-        </div>
-
-        <!-- BANK DATA TYPE FILTER -->
-        <select name="jenis_bank_data" onchange="this.form.submit()" class="text-[13px] bg-base border border-line rounded-xl px-3 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-brand/30 font-medium">
-          <option value="all" {{ request('jenis_bank_data') == 'all' ? 'selected' : '' }}>Semua Tipe Bank Data</option>
-          <option value="sdm" {{ request('jenis_bank_data') == 'sdm' ? 'selected' : '' }}>SDM TI</option>
-          <option value="infrastruktur" {{ request('jenis_bank_data') == 'infrastruktur' ? 'selected' : '' }}>Infrastruktur TI</option>
-          <option value="software" {{ request('jenis_bank_data') == 'software' ? 'selected' : '' }}>Software TI</option>
-          <option value="dokumentasi" {{ request('jenis_bank_data') == 'dokumentasi' ? 'selected' : '' }}>Dokumentasi TI</option>
-          <option value="troubleshooting" {{ request('jenis_bank_data') == 'troubleshooting' ? 'selected' : '' }}>Solusi & Troubleshooting</option>
-        </select>
-
-        <!-- CATEGORY FILTER -->
-        <select name="category_id" onchange="this.form.submit()" class="text-[13px] bg-base border border-line rounded-xl px-3 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-brand/30">
-          <option value="all">Semua kategori</option>
-          @foreach($categories as $cat)
-            <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->nama }}</option>
-          @endforeach
-        </select>
-
-        <!-- APP FILTER -->
-        <select name="app_id" onchange="this.form.submit()" class="text-[13px] bg-base border border-line rounded-xl px-3 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-brand/30">
-          <option value="all">Semua apps</option>
-          @foreach($apps as $app)
-            <option value="{{ $app->id }}" {{ request('app_id') == $app->id ? 'selected' : '' }}>{{ $app->nama }}</option>
-          @endforeach
-        </select>
-
-        <!-- STATUS FILTER (Hanya untuk Admin/Supervisi/PIC) -->
-        <select name="status" onchange="this.form.submit()" class="text-[13px] bg-base border border-line rounded-xl px-3 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-brand/30">
-          <option value="all" {{ request('status') == 'all' ? 'selected' : '' }}>Semua Status</option>
-          <option value="published" {{ request('status', 'published') == 'published' ? 'selected' : '' }}>Published</option>
-          <option value="draft" {{ request('status') == 'draft' ? 'selected' : '' }}>Draft</option>
-          <option value="pending_review" {{ request('status') == 'pending_review' ? 'selected' : '' }}>Perlu Direview</option>
-          <option value="rejected" {{ request('status') == 'rejected' ? 'selected' : '' }}>Ditolak</option>
-        </select>
-
-        <!-- RESET FILTER BUTTON -->
-        @if(request()->filled('search') || (request()->filled('jenis_bank_data') && request('jenis_bank_data') !== 'all') || (request()->filled('category_id') && request('category_id') !== 'all') || (request()->filled('app_id') && request('app_id') !== 'all') || (request()->filled('status') && request('status') !== 'all' && request('status') !== 'published') || (request()->filled('sort') && request('sort') !== 'helpful'))
-          <a href="{{ route('knowledge.index') }}" title="Bersihkan semua filter" class="flex items-center gap-1.5 text-[12.5px] text-crit font-medium px-3 py-1.5 bg-critsoft/70 hover:bg-critsoft rounded-xl transition border border-critsoft">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
-            <span>Reset Filter</span>
-          </a>
-        @else
-          <a href="{{ route('knowledge.index') }}" title="Reset filter ke kondisi awal" class="flex items-center gap-1.5 text-[12.5px] text-inksub hover:text-ink font-medium px-2.5 py-1.5 rounded-xl hover:bg-base border border-transparent transition">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-            <span>Reset Filter</span>
-          </a>
-        @endif
+      <!-- SEARCH INPUT (FLEXIBLE WIDTH) -->
+      <div class="relative flex-1 min-w-[200px]">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari solusi atau kata kunci..." class="w-full pl-9 pr-3 py-2 text-[13px] bg-base rounded-xl border border-line focus:outline-none focus:ring-2 focus:ring-brand/30">
       </div>
 
+      <!-- BANK DATA TYPE FILTER -->
+      <select name="jenis_bank_data" onchange="this.form.submit()" class="w-full sm:w-[165px] shrink-0 text-[13px] bg-base border border-line rounded-xl px-2.5 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-brand/30 font-medium truncate">
+        <option value="all" {{ request('jenis_bank_data') == 'all' ? 'selected' : '' }}>Semua Tipe Bank Data</option>
+        <option value="sdm" {{ request('jenis_bank_data') == 'sdm' ? 'selected' : '' }}>SDM TI</option>
+        <option value="infrastruktur" {{ request('jenis_bank_data') == 'infrastruktur' ? 'selected' : '' }}>Infrastruktur TI</option>
+        <option value="software" {{ request('jenis_bank_data') == 'software' ? 'selected' : '' }}>Software TI</option>
+        <option value="dokumentasi" {{ request('jenis_bank_data') == 'dokumentasi' ? 'selected' : '' }}>Dokumentasi TI</option>
+        <option value="troubleshooting" {{ request('jenis_bank_data') == 'troubleshooting' ? 'selected' : '' }}>Solusi & Troubleshooting</option>
+      </select>
+
+      <!-- CATEGORY FILTER -->
+      <select name="category_id" onchange="this.form.submit()" class="w-full sm:w-[150px] shrink-0 text-[13px] bg-base border border-line rounded-xl px-2.5 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-brand/30 truncate">
+        <option value="all">Semua kategori</option>
+        @foreach($categories as $cat)
+          <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->nama }}</option>
+        @endforeach
+      </select>
+
+      <!-- APP FILTER -->
+      <select name="app_id" onchange="this.form.submit()" class="w-full sm:w-[150px] shrink-0 text-[13px] bg-base border border-line rounded-xl px-2.5 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-brand/30 truncate">
+        <option value="all">Semua apps</option>
+        @foreach($apps as $app)
+          <option value="{{ $app->id }}" {{ request('app_id') == $app->id ? 'selected' : '' }}>{{ $app->nama }}</option>
+        @endforeach
+      </select>
+
+      <!-- STATUS FILTER (Hanya untuk Admin/Supervisi/PIC) -->
+      <select name="status" onchange="this.form.submit()" class="w-full sm:w-[120px] shrink-0 text-[13px] bg-base border border-line rounded-xl px-2.5 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-brand/30 truncate">
+        <option value="all" {{ request('status') == 'all' ? 'selected' : '' }}>Semua Status</option>
+        <option value="published" {{ request('status', 'published') == 'published' ? 'selected' : '' }}>Published</option>
+        <option value="draft" {{ request('status') == 'draft' ? 'selected' : '' }}>Draft</option>
+        <option value="pending_review" {{ request('status') == 'pending_review' ? 'selected' : '' }}>Perlu Direview</option>
+        <option value="rejected" {{ request('status') == 'rejected' ? 'selected' : '' }}>Ditolak</option>
+      </select>
+
+      <!-- RESET FILTER BUTTON -->
+      @if(request()->filled('search') || (request()->filled('jenis_bank_data') && request('jenis_bank_data') !== 'all') || (request()->filled('category_id') && request('category_id') !== 'all') || (request()->filled('app_id') && request('app_id') !== 'all') || (request()->filled('status') && request('status') !== 'all' && request('status') !== 'published') || (request()->filled('sort') && request('sort') !== 'helpful'))
+        <a href="{{ route('knowledge.index') }}" title="Bersihkan semua filter" class="shrink-0 whitespace-nowrap flex items-center gap-1.5 text-[12.5px] text-crit font-medium px-2.5 py-2 bg-critsoft/70 hover:bg-critsoft rounded-xl transition border border-critsoft">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          <span>Reset</span>
+        </a>
+      @else
+        <a href="{{ route('knowledge.index') }}" title="Reset filter ke kondisi awal" class="shrink-0 whitespace-nowrap flex items-center gap-1.5 text-[12.5px] text-inksub hover:text-ink font-medium px-2.5 py-2 rounded-xl hover:bg-base border border-transparent transition">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>Reset</span>
+        </a>
+      @endif
+
       <!-- SORT DROPDOWN RIGHT -->
-      <div class="flex items-center gap-2 text-[13px] text-inksub">
+      <div class="flex items-center gap-1.5 text-[13px] text-inksub shrink-0 whitespace-nowrap pl-1 border-l border-line">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 4h10"/><path d="M11 8h7"/><path d="M11 12h4"/></svg>
         <span>Urutkan:</span>
-        <select name="sort" onchange="this.form.submit()" class="text-[13px] font-medium bg-transparent border-0 text-ink focus:outline-none cursor-pointer">
+        <select name="sort" onchange="this.form.submit()" class="text-[13px] font-medium bg-transparent border-0 text-ink focus:outline-none cursor-pointer pr-1">
           <option value="helpful" {{ request('sort') == 'helpful' ? 'selected' : '' }}>Paling membantu</option>
           <option value="recent" {{ request('sort') == 'recent' ? 'selected' : '' }}>Terbaru</option>
           <option value="views" {{ request('sort') == 'views' ? 'selected' : '' }}>Paling banyak dilihat</option>

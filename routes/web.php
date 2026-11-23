@@ -9,6 +9,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicTicketController;
 use App\Http\Controllers\TicketMessageController;
 use App\Http\Controllers\KnowledgeController;
+use App\Http\Controllers\PortalSettingController;
 
 // PUBLIC REPORTER PORTAL (Tanpa Login / Guest Access)
 Route::get('/', [PublicTicketController::class, 'index'])->name('public.ticket.index');
@@ -34,6 +35,7 @@ Route::middleware('auth')->group(function () {
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('/admin/portal-setting', [PortalSettingController::class, 'update'])->name('admin.portal-setting.update');
 
     // Tiket
     Route::get('/tickets', [TicketController::class, 'index'])->name('tickets.index');
