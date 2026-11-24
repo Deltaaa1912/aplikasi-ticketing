@@ -103,7 +103,7 @@
     @endif
 
     <!-- FILTER & SEARCH BAR -->
-    <form action="{{ route('tickets.index') }}" method="GET" class="bg-surface border border-line rounded-xl p-3.5 flex flex-wrap xl:flex-nowrap items-center gap-2.5 shadow-sm">
+    <form action="{{ route('tickets.index') }}" method="GET" class="bg-surface border border-line rounded-xl p-3.5 flex flex-wrap xl:flex-nowrap items-center gap-2.5">
       
       <!-- SEARCH INPUT SERBAGUNA -->
       <div class="relative flex-1 min-w-[200px]">
@@ -112,33 +112,42 @@
       </div>
 
       <!-- STATUS FILTER -->
-      <select name="status" onchange="this.form.submit()" class="w-full sm:w-[135px] shrink-0 text-[13px] border border-line rounded-lg px-2.5 py-2 bg-surface hover:border-inksub/40 text-ink truncate">
-        <option value="Semua status" {{ request('status') == 'Semua status' ? 'selected' : '' }}>Semua status</option>
-        <option value="Open" {{ request('status') == 'Open' ? 'selected' : '' }}>Open</option>
-        <option value="Pending" {{ request('status') == 'Pending' ? 'selected' : '' }}>Pending</option>
-        <option value="Resolved" {{ request('status') == 'Resolved' ? 'selected' : '' }}>Resolved</option>
-        <option value="Unresolved" {{ request('status') == 'Unresolved' ? 'selected' : '' }}>Unresolved</option>
-        <option value="Escalated" {{ request('status') == 'Escalated' ? 'selected' : '' }}>Escalated</option>
-        <option value="Closed" {{ request('status') == 'Closed' ? 'selected' : '' }}>Closed</option>
-        <option value="Reopen" {{ request('status') == 'Reopen' ? 'selected' : '' }}>Reopen</option>
-      </select>
+      <div class="relative">
+        <select name="status" onchange="this.form.submit()" class="appearance-none w-full sm:w-[135px] shrink-0 text-[13px] border border-line rounded-lg px-2.5 py-2 bg-surface hover:border-inksub/40 text-ink truncate">
+          <option value="Semua status" {{ request('status') == 'Semua status' ? 'selected' : '' }}>Semua status</option>
+          <option value="Open" {{ request('status') == 'Open' ? 'selected' : '' }}>Open</option>
+          <option value="Pending" {{ request('status') == 'Pending' ? 'selected' : '' }}>Pending</option>
+          <option value="Resolved" {{ request('status') == 'Resolved' ? 'selected' : '' }}>Resolved</option>
+          <option value="Unresolved" {{ request('status') == 'Unresolved' ? 'selected' : '' }}>Unresolved</option>
+          <option value="Escalated" {{ request('status') == 'Escalated' ? 'selected' : '' }}>Escalated</option>
+          <option value="Closed" {{ request('status') == 'Closed' ? 'selected' : '' }}>Closed</option>
+          <option value="Reopen" {{ request('status') == 'Reopen' ? 'selected' : '' }}>Reopen</option>
+        </select>
+        <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
 
       <!-- PRIORITY FILTER -->
-      <select name="priority" onchange="this.form.submit()" class="w-full sm:w-[145px] shrink-0 text-[13px] border border-line rounded-lg px-2.5 py-2 bg-surface hover:border-inksub/40 text-ink truncate">
-        <option value="Semua prioritas" {{ request('priority') == 'Semua prioritas' ? 'selected' : '' }}>Semua prioritas</option>
-        <option value="Urgent" {{ request('priority') == 'Urgent' ? 'selected' : '' }}>Urgent</option>
-        <option value="High" {{ request('priority') == 'High' ? 'selected' : '' }}>High</option>
-        <option value="Medium" {{ request('priority') == 'Medium' ? 'selected' : '' }}>Medium</option>
-        <option value="Low" {{ request('priority') == 'Low' ? 'selected' : '' }}>Low</option>
-      </select>
+      <div class="relative">
+        <select name="priority" onchange="this.form.submit()" class="appearance-none w-full sm:w-[145px] shrink-0 text-[13px] border border-line rounded-lg px-2.5 py-2 bg-surface hover:border-inksub/40 text-ink truncate">
+          <option value="Semua prioritas" {{ request('priority') == 'Semua prioritas' ? 'selected' : '' }}>Semua prioritas</option>
+          <option value="Urgent" {{ request('priority') == 'Urgent' ? 'selected' : '' }}>Urgent</option>
+          <option value="High" {{ request('priority') == 'High' ? 'selected' : '' }}>High</option>
+          <option value="Medium" {{ request('priority') == 'Medium' ? 'selected' : '' }}>Medium</option>
+          <option value="Low" {{ request('priority') == 'Low' ? 'selected' : '' }}>Low</option>
+        </select>
+        <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
 
       <!-- APP FILTER -->
-      <select name="app_id" onchange="this.form.submit()" class="w-full sm:w-[170px] shrink-0 text-[13px] border border-line rounded-lg px-2.5 py-2 bg-surface hover:border-inksub/40 text-ink truncate">
-        <option value="">Semua apps</option>
-        @foreach($apps as $app)
-        <option value="{{ $app->id }}" {{ request('app_id') == $app->id ? 'selected' : '' }}>{{ $app->nama }}</option>
-        @endforeach
-      </select>
+      <div class="relative">
+        <select name="app_id" onchange="this.form.submit()" class="appearance-none w-full sm:w-[170px] shrink-0 text-[13px] border border-line rounded-lg px-2.5 py-2 pr-8 bg-surface hover:border-inksub/40 text-ink truncate">
+          <option value="">Semua apps</option>
+          @foreach($apps as $app)
+          <option value="{{ $app->id }}" {{ request('app_id') == $app->id ? 'selected' : '' }}>{{ $app->nama }}</option>
+          @endforeach
+        </select>
+        <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
 
       <button type="submit" class="bg-navy text-white text-[13px] px-4 py-2 rounded-lg hover:bg-navy2 transition shrink-0 whitespace-nowrap">Cari</button>
 
@@ -146,13 +155,16 @@
       <a href="{{ route('tickets.index') }}" class="text-[12.5px] text-brand font-medium hover:underline px-1 shrink-0 whitespace-nowrap">Reset</a>
       @endif
 
-      <div class="w-full sm:w-auto shrink-0 flex items-center gap-2 text-[13px] xl:ml-auto xl:pl-2.5 xl:border-l border-line">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-inksub shrink-0"><path d="M3 6h18M6 12h12M9 18h6"/></svg>
-        <select name="sort" onchange="this.form.submit()" class="w-full sm:w-[175px] text-[13px] border border-line rounded-lg px-2.5 py-2 bg-surface hover:border-inksub/40 text-ink font-medium cursor-pointer truncate">
-          <option value="latest" {{ request('sort', 'latest') == 'latest' ? 'selected' : '' }}>Urutkan: Terbaru</option>
-          <option value="oldest" {{ request('sort') == 'oldest' ? 'selected' : '' }}>Urutkan: Terlama</option>
-          <option value="priority_desc" {{ request('sort') == 'priority_desc' ? 'selected' : '' }}>Urutkan: Prioritas Tertinggi</option>
-        </select>
+      <div class="relative">
+        <div class="w-full sm:w-auto shrink-0 flex items-center gap-2 text-[13px] xl:ml-auto xl:pl-2.5 xl:border-l border-line">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-inksub shrink-0"><path d="M3 6h18M6 12h12M9 18h6"/></svg>
+          <select name="sort" onchange="this.form.submit()" class="appearance-none w-full sm:w-[175px] text-[13px] border border-line rounded-lg px-2.5 py-2 bg-surface hover:border-inksub/40 text-ink font-medium cursor-pointer truncate">
+            <option value="latest" {{ request('sort', 'latest') == 'latest' ? 'selected' : '' }}>Urutkan: Terbaru</option>
+            <option value="oldest" {{ request('sort') == 'oldest' ? 'selected' : '' }}>Urutkan: Terlama</option>
+            <option value="priority_desc" {{ request('sort') == 'priority_desc' ? 'selected' : '' }}>Urutkan: Prioritas Tertinggi</option>
+          </select>
+          <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
       </div>
     </form>
 

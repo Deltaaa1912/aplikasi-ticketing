@@ -380,27 +380,33 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-inksub font-medium mb-1">Gedung / Lokasi <span class="text-crit">*</span></label>
-              <select x-model="form.gedung" required class="w-full px-3 py-2.5 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium">
-                <option value="">-- Pilih Gedung --</option>
-                <option value="Gedung Utama (Kantor Pusat)">Gedung Utama (Kantor Pusat)</option>
-                <option value="Gedung A (Operasional)">Gedung 2 (Tangerang)</option>
-              </select>
+              <div class="relative">
+                <select x-model="form.gedung" required class="appearance-none w-full px-3 py-2.5 pr-8 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium">
+                  <option value="">-- Pilih Gedung --</option>
+                  <option value="Gedung Utama (Kantor Pusat)">Gedung Utama (Kantor Pusat)</option>
+                  <option value="Gedung A (Operasional)">Gedung 2 (Tangerang)</option>
+                </select>
+                <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
             </div>
             <div>
               <label class="block text-inksub font-medium mb-1">Lantai <span class="text-crit">*</span></label>
-              <select x-model="form.lantai" required class="w-full px-3 py-2.5 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium">
-                <option value="">-- Pilih Lantai --</option>
-                <option value="Lantai 1">Lantai 1</option>
-                <option value="Lantai 2">Lantai 2</option>
-                <option value="Lantai 3">Lantai 3</option>
-                <option value="Lantai 4">Lantai 4</option>
-                <option value="Lantai 5">Lantai 5</option>
-                <option value="Lantai 6">Lantai 6</option>
-                <option value="Lantai 7">Lantai 7</option>
-                <option value="Lantai 8">Lantai 8</option>
-                <option value="Lantai 9">Lantai 9</option>
-                <option value="Lantai 10">Lantai 10</option>
-              </select>
+              <div class="relative">
+                <select x-model="form.lantai" required class="appearance-none w-full px-3 py-2.5 pr-8 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium">
+                  <option value="">-- Pilih Lantai --</option>
+                  <option value="Lantai 1">Lantai 1</option>
+                  <option value="Lantai 2">Lantai 2</option>
+                  <option value="Lantai 3">Lantai 3</option>
+                  <option value="Lantai 4">Lantai 4</option>
+                  <option value="Lantai 5">Lantai 5</option>
+                  <option value="Lantai 6">Lantai 6</option>
+                  <option value="Lantai 7">Lantai 7</option>
+                  <option value="Lantai 8">Lantai 8</option>
+                  <option value="Lantai 9">Lantai 9</option>
+                  <option value="Lantai 10">Lantai 10</option>
+                </select>
+                <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
             </div>
           </div>
 
@@ -408,21 +414,27 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-inksub font-medium mb-1">Aplikasi Bermasalah <span class="text-crit">*</span></label>
-              <select x-model="form.apps_id" @change="form.feature_id = ''" required class="w-full px-3 py-2.5 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium">
-                <option value="">-- Pilih Aplikasi --</option>
-                @foreach($apps as $app)
-                <option value="{{ $app->id }}">{{ $app->nama }}</option>
-                @endforeach
-              </select>
+              <div class="relative">
+                <select x-model="form.apps_id" @change="form.feature_id = ''" required class="appearance-none w-full px-3 py-2.5 pr-8 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium">
+                  <option value="">-- Pilih Aplikasi --</option>
+                  @foreach($apps as $app)
+                  <option value="{{ $app->id }}">{{ $app->nama }}</option>
+                  @endforeach
+                </select>
+                <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
             </div>
             <div>
               <label class="block text-inksub font-medium mb-1">Fitur Spesifik</label>
-              <select x-model="form.feature_id" :disabled="!form.apps_id" class="w-full px-3 py-2.5 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none disabled:opacity-50">
-                <option value="">-- Opsional --</option>
-                @foreach($features as $feat)
-                <option value="{{ $feat->id }}" x-show="!form.apps_id || '{{ $feat->apps_id }}' == form.apps_id">{{ $feat->feature }}</option>
-                @endforeach
-              </select>
+              <div class="relative">
+                <select x-model="form.feature_id" :disabled="!form.apps_id" class="appearance-none w-full px-3 py-2.5 pr-8 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none disabled:opacity-50">
+                  <option value="">-- Opsional --</option>
+                  @foreach($features as $feat)
+                  <option value="{{ $feat->id }}" x-show="!form.apps_id || '{{ $feat->apps_id }}' == form.apps_id">{{ $feat->feature }}</option>
+                  @endforeach
+                </select>
+                <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" :class="!form.apps_id ? 'opacity-50' : ''" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
             </div>
           </div>
 
@@ -462,12 +474,15 @@
           <!-- KATEGORI TROUBLE -->
           <div>
             <label class="block text-inksub font-medium mb-1">Kategori Kendala <span class="text-crit">*</span></label>
-            <select x-model="form.trouble_category_id" required class="w-full px-3 py-2.5 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium">
-              <option value="">-- Pilih Jenis Kategori Kendala --</option>
-              @foreach($categories as $cat)
-              <option value="{{ $cat->id }}">{{ $cat->nama }}</option>
-              @endforeach
-            </select>
+            <div class="relative">
+              <select x-model="form.trouble_category_id" required class="appearance-none w-full px-3 py-2.5 pr-8 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium">
+                <option value="">-- Pilih Jenis Kategori Kendala --</option>
+                @foreach($categories as $cat)
+                <option value="{{ $cat->id }}">{{ $cat->nama }}</option>
+                @endforeach
+              </select>
+              <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
           </div>
 
           <!-- DESKRIPSI MASALAH -->
@@ -511,26 +526,29 @@
       </div>
 
       <!-- SEARCH INPUT BAR (PILIH APLIKASI + KETIK NOMOR TIKET) -->
-      <div class="bg-surface border border-line rounded-2xl p-5 shadow-sm space-y-4">
+      <div class="bg-surface border border-line rounded-2xl p-5 space-y-4">
         <form @submit.prevent="searchTicketStatus()" class="space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
             <!-- PILIH APLIKASI (WAJIB DIPILIH) -->
             <div class="sm:col-span-5">
-              <label class="block text-[11.5px] font-semibold text-inksub uppercase tracking-wider mb-1">1. Pilih Aplikasi <span class="text-crit">*</span></label>
-              <select x-model="searchStatusAppId"
-                      @change="onStatusAppChange()"
-                      required
-                      class="w-full px-3.5 py-3 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none text-[13.5px] font-medium text-ink">
-                <option value="" disabled>-- Pilih Aplikasi --</option>
-                @foreach($apps as $app)
-                <option value="{{ $app->id }}">{{ $app->nama }} ({{ $app->kode_tiket ?: \App\Models\ManajemenApp::generateAutoCode($app->nama) }})</option>
-                @endforeach
-              </select>
+              <label class="block text-[11px] font-semibold text-inksub uppercase tracking-wider mb-1">1. Pilih Aplikasi <span class="text-crit">*</span></label>
+              <div class="relative">
+                <select x-model="searchStatusAppId"
+                        @change="onStatusAppChange()"
+                        required
+                        class="appearance-none w-full px-3.5 py-3 pr-8 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none text-[12.5px] font-medium text-ink">
+                  <option value="" disabled>-- Pilih Aplikasi --</option>
+                  @foreach($apps as $app)
+                  <option value="{{ $app->id }}">{{ $app->nama }} ({{ $app->kode_tiket ?: \App\Models\ManajemenApp::generateAutoCode($app->nama) }})</option>
+                  @endforeach
+                </select>
+                <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
             </div>
 
             <!-- INPUT NOMOR TIKET -->
             <div class="sm:col-span-5">
-              <label class="block text-[11.5px] font-semibold text-inksub uppercase tracking-wider mb-1">2. Nomor Tiket <span class="text-crit">*</span></label>
+              <label class="block text-[11px] font-semibold text-inksub uppercase tracking-wider mb-1">2. Nomor Tiket <span class="text-crit">*</span></label>
               <div class="relative">
                 <input type="text" 
                        x-model="searchTicketNumber" 
@@ -538,7 +556,7 @@
                        :disabled="!searchStatusAppId"
                        :placeholder="selectedStatusApp ? `Contoh: ${selectedStatusApp.kode_tiket || 'TCK'}-0001 atau 0001` : 'Pilih aplikasi terlebih dahulu...'" 
                        required 
-                       class="w-full pl-10 pr-4 py-3 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-mono text-[11.5px] font-semibold disabled:opacity-60 disabled:cursor-not-allowed">
+                       class="w-full pl-10 pr-4 py-3 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-mono text-[11px] font-semibold disabled:opacity-60 disabled:cursor-not-allowed">
                 <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-inksub" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
               </div>
             </div>
@@ -562,7 +580,7 @@
       </div>
 
       <!-- TICKET STATUS RESULT CONTAINER -->
-      <div x-show="searchedTicket" x-cloak class="bg-surface border border-line rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+      <div x-show="searchedTicket" x-cloak class="bg-surface border border-line rounded-2xl p-6 sm:p-8 space-y-6">
         
         <!-- TOP SUMMARY HEADER -->
         <div class="flex flex-wrap items-center justify-between border-b border-line pb-4 gap-3">
@@ -709,7 +727,7 @@
                   </template>
                   <span class="text-[14px] font-bold text-ink ml-2" x-text="`${searchedTicket.feedback.rating} / 5 Star`"></span>
                 </div>
-                <p x-show="searchedTicket.feedback.comment" class="text-[13px] text-inksub italic bg-surface p-3 rounded-xl border border-line max-w-md mx-auto" x-text="`&ldquo;${searchedTicket.feedback.comment}&rdquo;`"></p>
+                <p x-show="searchedTicket.feedback.comment" class="text-[13px] text-inksub italic bg-surface p-3 rounded-xl border border-line max-w-md w-full mx-auto break-words [overflow-wrap:anywhere] max-h-[68px] overflow-y-auto leading-relaxed [scrollbar-width:thin] [scrollbar-color:#e2e8f0_transparent] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full" x-text="`&ldquo;${searchedTicket.feedback.comment}&rdquo;`"></p>
                 <div class="text-[11px] text-inksub" x-text="`Dikirim pada: ${searchedTicket.feedback.created_at}`"></div>
               </div>
             </template>

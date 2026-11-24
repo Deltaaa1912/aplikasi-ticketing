@@ -485,6 +485,114 @@
     </div>
   </div>
 
+  <!-- SECTION: RATING KEPUASAN PER APLIKASI & PER TIKET (ADMIN & SUPERVISI) -->
+  <div class="space-y-5">
+    <!-- PANEL 1: RATING PER APLIKASI (3 KOLOM) -->
+    <div class="bg-surface border border-line rounded-xl p-5 shadow-sm flex flex-col">
+      <div class="flex items-center justify-between gap-3 mb-3.5">
+        <div>
+          <h2 class="font-display font-semibold text-[15px] text-ink">Rating per Aplikasi</h2>
+          <p class="text-[12px] text-inksub mt-0.5">Rata-rata rating dari seluruh tiket yang ditangani</p>
+        </div>
+        @php
+          $ratedAppsOnly = $appRatings->where('rated_count', '>', 0);
+          $overallAppAvg = $ratedAppsOnly->count() > 0 ? round($ratedAppsOnly->avg('avg_rating'), 1) : null;
+        @endphp
+        @if($overallAppAvg !== null)
+        <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[12px] font-bold flex items-center gap-1 shrink-0">
+          <span>★</span>
+          <span>{{ number_format($overallAppAvg, 1) }}</span>
+        </span>
+        @else
+        <span class="px-2.5 py-1 rounded-full bg-base text-inksub text-[11.5px] font-medium shrink-0">Belum ada rating</span>
+        @endif
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[260px] overflow-y-auto pr-1.5 [scrollbar-width:thin] [scrollbar-color:#e2e8f0_transparent] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300">
+        @forelse($appRatings as $appRate)
+        <div class="h-full flex items-center justify-between p-3 bg-base/50 rounded-xl border border-line/60 hover:border-amber-300/80 transition gap-3">
+          <div class="min-w-0">
+            <div class="font-semibold text-[13px] text-ink line-clamp-2 leading-snug" title="{{ $appRate['nama'] }}">{{ $appRate['nama'] }}</div>
+            <div class="text-[11.5px] text-inksub mt-1">
+              {{ $appRate['total_tickets'] }} tiket ditangani • <strong class="text-ink">{{ $appRate['rated_count'] }}</strong> dirating
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            @if($appRate['avg_rating'] !== null)
+              <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 font-bold text-[12.5px]">
+                <span class="text-amber-500">★</span>
+                <span>{{ number_format($appRate['avg_rating'], 1) }}</span>
+                <span class="text-[10.5px] font-normal text-amber-600/80">/ 5</span>
+              </div>
+            @else
+              <span class="text-[12px] text-gray-400 italic">Belum ada</span>
+            @endif
+          </div>
+        </div>
+        @empty
+        <div class="col-span-3 py-8 text-center text-inksub text-[13px]">Belum ada data aplikasi.</div>
+        @endforelse
+      </div>
+    </div>
+
+    <!-- PANEL 2: RATING PER TIKET (3 KOLOM, HANYA TIKET YANG SUDAH DIRATING) -->
+    <div class="bg-surface border border-line rounded-xl p-5 shadow-sm flex flex-col">
+      <div class="flex items-center justify-between gap-3 mb-3.5">
+        <div>
+          <h2 class="font-display font-semibold text-[15px] text-ink">Rating per Tiket</h2>
+          <p class="text-[12px] text-inksub mt-0.5">Daftar tiket yang telah diberi rating & ulasan oleh pelapor</p>
+        </div>
+        <span class="text-[11.5px] font-semibold text-brand bg-brandsoft px-2.5 py-1 rounded-full shrink-0 font-mono">
+          {{ $ratedTickets->count() }} Tiket Dirating
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 items-stretch gap-3 max-h-[280px] overflow-y-auto pr-1.5 [scrollbar-width:thin] [scrollbar-color:#e2e8f0_transparent] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300">
+        @forelse($ratedTickets as $rt)
+        <div class="h-full p-3 bg-base/50 rounded-xl border border-line/60 hover:border-brand/30 transition flex flex-col justify-between gap-2.5">
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <a href="{{ route('tickets.index', ['search' => $rt->ticket_number]) }}" class="font-mono text-[12px] font-bold text-brand hover:underline block">
+                  {{ $rt->ticket_number }}
+                </a>
+                <div class="flex items-center gap-1.5 text-[12px] text-inksub mt-0.5 min-w-0">
+                  <span class="font-semibold text-ink truncate">{{ $rt->app->nama ?? '-' }}</span>
+                  <span class="shrink-0">•</span>
+                  <span class="truncate">{{ $rt->user->nama ?? 'Pelapor' }}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0 pt-0.5">
+                <div class="flex items-center text-[12px] tracking-tight" title="Rating {{ $rt->feedback->rating }}/5">
+                  @for($i = 1; $i <= 5; $i++)
+                    <span class="{{ $i <= (int)$rt->feedback->rating ? 'text-amber-400' : 'text-gray-300' }}">★</span>
+                  @endfor
+                </div>
+                <span class="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded font-mono">
+                  {{ $rt->feedback->rating }}/5
+                </span>
+              </div>
+            </div>
+
+            @if(!empty($rt->feedback->comment))
+            <p class="text-[12px] text-ink bg-surface border border-line/70 rounded-lg px-2.5 py-1.5 italic leading-relaxed line-clamp-2 overflow-hidden break-words [overflow-wrap:anywhere]" title="{{ $rt->feedback->comment }}">
+              "{{ $rt->feedback->comment }}"
+            </p>
+            @endif
+          </div>
+
+          <div class="mt-auto flex items-center justify-between gap-2 text-[11px] text-inksub pt-2 border-t border-line/50">
+            <span class="truncate">PIC: <strong class="text-ink">{{ $rt->pic?->user?->nama ?? '-' }}</strong></span>
+            <span class="font-mono shrink-0">{{ $rt->feedback->created_at ? $rt->feedback->created_at->format('d M Y, H:i') : '' }}</span>
+          </div>
+        </div>
+        @empty
+        <div class="col-span-3 py-10 text-center text-inksub text-[13px]">Belum ada tiket yang diberi rating oleh pelapor.</div>
+        @endforelse
+      </div>
+    </div>
+  </div>
+
   <!-- SECTION: AKUN PETUGAS AKTIF & LOGIN TERAKHIR (HANYA DITAMPILKAN UNTUK ROLE ADMIN) -->
   @if(auth()->user()?->role === 'admin')
   <div class="bg-surface border border-line rounded-xl p-5 shadow-sm space-y-4">

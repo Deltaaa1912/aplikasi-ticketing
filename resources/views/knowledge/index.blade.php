@@ -147,39 +147,51 @@
       </div>
 
       <!-- BANK DATA TYPE FILTER -->
-      <select name="jenis_bank_data" onchange="this.form.submit()" class="w-full sm:w-[165px] shrink-0 text-[13px] bg-base border border-line rounded-xl px-2.5 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-brand/30 font-medium truncate">
-        <option value="all" {{ request('jenis_bank_data') == 'all' ? 'selected' : '' }}>Semua Tipe Bank Data</option>
-        <option value="sdm" {{ request('jenis_bank_data') == 'sdm' ? 'selected' : '' }}>SDM TI</option>
-        <option value="infrastruktur" {{ request('jenis_bank_data') == 'infrastruktur' ? 'selected' : '' }}>Infrastruktur TI</option>
-        <option value="software" {{ request('jenis_bank_data') == 'software' ? 'selected' : '' }}>Software TI</option>
-        <option value="dokumentasi" {{ request('jenis_bank_data') == 'dokumentasi' ? 'selected' : '' }}>Dokumentasi TI</option>
-        <option value="troubleshooting" {{ request('jenis_bank_data') == 'troubleshooting' ? 'selected' : '' }}>Solusi & Troubleshooting</option>
-      </select>
+      <div class="relative">
+        <select name="jenis_bank_data" onchange="this.form.submit()" class="appearance-none w-full sm:w-[165px] shrink-0 text-[13px] bg-base border border-line rounded-xl px-2.5 py-2 pr-8 text-ink focus:outline-none focus:ring-2 focus:ring-brand/30 font-medium truncate">
+          <option value="all" {{ request('jenis_bank_data') == 'all' ? 'selected' : '' }}>Semua Tipe Bank Data</option>
+          <option value="sdm" {{ request('jenis_bank_data') == 'sdm' ? 'selected' : '' }}>SDM TI</option>
+          <option value="infrastruktur" {{ request('jenis_bank_data') == 'infrastruktur' ? 'selected' : '' }}>Infrastruktur TI</option>
+          <option value="software" {{ request('jenis_bank_data') == 'software' ? 'selected' : '' }}>Software TI</option>
+          <option value="dokumentasi" {{ request('jenis_bank_data') == 'dokumentasi' ? 'selected' : '' }}>Dokumentasi TI</option>
+          <option value="troubleshooting" {{ request('jenis_bank_data') == 'troubleshooting' ? 'selected' : '' }}>Solusi & Troubleshooting</option>
+        </select>
+        <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
 
       <!-- CATEGORY FILTER -->
-      <select name="category_id" onchange="this.form.submit()" class="w-full sm:w-[150px] shrink-0 text-[13px] bg-base border border-line rounded-xl px-2.5 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-brand/30 truncate">
-        <option value="all">Semua kategori</option>
-        @foreach($categories as $cat)
-          <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->nama }}</option>
-        @endforeach
-      </select>
+      <div class="relative">
+        <select name="category_id" onchange="this.form.submit()" class="appearance-none w-full sm:w-[150px] shrink-0 text-[13px] bg-base border border-line rounded-xl px-2.5 py-2 pr-8 text-ink focus:outline-none focus:ring-2 focus:ring-brand/30 truncate">
+          <option value="all">Semua kategori</option>
+          @foreach($categories as $cat)
+            <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->nama }}</option>
+          @endforeach
+        </select>
+        <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
 
       <!-- APP FILTER -->
-      <select name="app_id" onchange="this.form.submit()" class="w-full sm:w-[150px] shrink-0 text-[13px] bg-base border border-line rounded-xl px-2.5 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-brand/30 truncate">
-        <option value="all">Semua apps</option>
-        @foreach($apps as $app)
-          <option value="{{ $app->id }}" {{ request('app_id') == $app->id ? 'selected' : '' }}>{{ $app->nama }}</option>
-        @endforeach
-      </select>
+      <div class="relative">
+        <select name="app_id" onchange="this.form.submit()" class="appearance-none w-full sm:w-[150px] shrink-0 text-[13px] bg-base border border-line rounded-xl px-2.5 py-2 pr-8 text-ink focus:outline-none focus:ring-2 focus:ring-brand/30 truncate">
+          <option value="all">Semua apps</option>
+          @foreach($apps as $app)
+            <option value="{{ $app->id }}" {{ request('app_id') == $app->id ? 'selected' : '' }}>{{ $app->nama }}</option>
+          @endforeach
+        </select>
+        <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
 
       <!-- STATUS FILTER (Hanya untuk Admin/Supervisi/PIC) -->
-      <select name="status" onchange="this.form.submit()" class="w-full sm:w-[120px] shrink-0 text-[13px] bg-base border border-line rounded-xl px-2.5 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-brand/30 truncate">
-        <option value="all" {{ request('status') == 'all' ? 'selected' : '' }}>Semua Status</option>
-        <option value="published" {{ request('status', 'published') == 'published' ? 'selected' : '' }}>Published</option>
-        <option value="draft" {{ request('status') == 'draft' ? 'selected' : '' }}>Draft</option>
-        <option value="pending_review" {{ request('status') == 'pending_review' ? 'selected' : '' }}>Perlu Direview</option>
-        <option value="rejected" {{ request('status') == 'rejected' ? 'selected' : '' }}>Ditolak</option>
-      </select>
+      <div class="relative">
+        <select name="status" onchange="this.form.submit()" class="appearance-none w-full sm:w-[120px] shrink-0 text-[13px] bg-base border border-line rounded-xl px-2.5 py-2 pr-8 text-ink focus:outline-none focus:ring-2 focus:ring-brand/30 truncate">
+          <option value="all" {{ request('status') == 'all' ? 'selected' : '' }}>Semua Status</option>
+          <option value="published" {{ request('status', 'published') == 'published' ? 'selected' : '' }}>Published</option>
+          <option value="draft" {{ request('status') == 'draft' ? 'selected' : '' }}>Draft</option>
+          <option value="pending_review" {{ request('status') == 'pending_review' ? 'selected' : '' }}>Perlu Direview</option>
+          <option value="rejected" {{ request('status') == 'rejected' ? 'selected' : '' }}>Ditolak</option>
+        </select>
+        <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
 
       <!-- RESET FILTER BUTTON -->
       @if(request()->filled('search') || (request()->filled('jenis_bank_data') && request('jenis_bank_data') !== 'all') || (request()->filled('category_id') && request('category_id') !== 'all') || (request()->filled('app_id') && request('app_id') !== 'all') || (request()->filled('status') && request('status') !== 'all' && request('status') !== 'published') || (request()->filled('sort') && request('sort') !== 'helpful'))

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Ticket;
 use App\Models\TroubleCategory;
 use App\Models\Pic;
+use App\Models\ManajemenApp;
+use App\Models\Feedback;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
@@ -202,6 +204,41 @@ class DashboardController extends Controller
         $broadcastTickets = $broadcastPoolQuery->orderBy('created_at', 'desc')->get();
         $broadcastCount = $broadcastTickets->count();
 
+        // Rating per Aplikasi (dari semua tiket yang memiliki feedback/rating)
+        $appsWithStats = ManajemenApp::withCount('tickets')
+            ->orderBy('nama', 'asc')
+            ->get();
+
+        $appFeedbackStats = Feedback::join('tickets', 'feedbacks.ticket_id', '=', 'tickets.id')
+            ->selectRaw('tickets.apps_id, COUNT(feedbacks.id) as rated_count, AVG(feedbacks.rating) as avg_rating')
+            ->groupBy('tickets.apps_id')
+            ->get()
+            ->keyBy('apps_id');
+
+        $appRatings = $appsWithStats->map(function ($app) use ($appFeedbackStats) {
+            $stat = $appFeedbackStats->get($app->id);
+            return [
+                'id' => $app->id,
+                'nama' => $app->nama,
+                'total_tickets' => (int) $app->tickets_count,
+                'rated_count' => (int) ($stat->rated_count ?? 0),
+                'avg_rating' => $stat && $stat->rated_count > 0 ? round((float) $stat->avg_rating, 1) : null,
+            ];
+        })->sortByDesc(function ($item) {
+            return [$item['rated_count'] > 0 ? 1 : 0, $item['avg_rating'] ?? 0, $item['rated_count']];
+        })->values();
+
+        // Rating per Tiket (hanya tiket yang sudah dirating)
+        $ratedTickets = Ticket::with(['app', 'user', 'pic.user', 'feedback'])
+            ->whereHas('feedback')
+            ->orderByDesc(
+                Feedback::select('created_at')
+                    ->whereColumn('feedbacks.ticket_id', 'tickets.id')
+                    ->limit(1)
+            )
+            ->take(20)
+            ->get();
+
         return view('dashboard', compact(
             'totalActive',
             'totalOpen',
@@ -219,7 +256,9 @@ class DashboardController extends Controller
             'picCompletedTodayCount',
             'picTickets',
             'broadcastTickets',
-            'broadcastCount'
+            'broadcastCount',
+            'appRatings',
+            'ratedTickets'
         ));
     }
 }
