@@ -64,12 +64,53 @@
         },
         getPriorityBadgeClass(priority) {
             switch((priority || '').toLowerCase()) {
-                case 'urgent': return 'bg-critsoft text-crit font-semibold';
-                case 'high': return 'bg-warnsoft text-warn font-semibold';
-                case 'medium': return 'bg-base text-inksub border border-line font-medium';
-                case 'low': return 'bg-successsoft text-success font-medium';
-                default: return 'bg-base text-inksub';
+                case 'urgent': return 'bg-red-50 text-red-700 font-semibold border border-red-200';
+                case 'high': return 'bg-amber-50 text-amber-700 font-semibold border border-amber-200';
+                case 'medium': return 'bg-blue-50 text-blue-700 font-semibold border border-blue-200';
+                case 'low': return 'bg-gray-100 text-gray-700 font-semibold border border-gray-200';
+                default: return 'bg-gray-100 text-gray-700 border border-gray-200';
             }
+        },
+        getPriorityDotClass(priority) {
+            switch((priority || '').toLowerCase()) {
+                case 'urgent': return 'bg-red-500';
+                case 'high': return 'bg-amber-500';
+                case 'medium': return 'bg-blue-500';
+                case 'low': return 'bg-gray-400';
+                default: return 'bg-gray-400';
+            }
+        },
+        getBroadcastSlaMinutes(bt) {
+            const direct = parseInt(bt?.sla_policy?.response_time_minutes || bt?.sla_policy?.resolution_time_minutes || bt?.category?.target_sla_minutes || 0);
+            if (direct > 0) return direct;
+            switch((bt?.priority || '').toLowerCase()) {
+                case 'urgent': return 60;
+                case 'high': return 240;
+                case 'medium': return 480;
+                case 'low': return 1440;
+                default: return 120;
+            }
+        },
+        getBroadcastTargetLabel(bt) {
+            const mins = this.getBroadcastSlaMinutes(bt);
+            const days = Math.floor(mins / 1440);
+            const hours = Math.floor((mins % 1440) / 60);
+            const remMins = mins % 60;
+            const parts = [];
+            if (days > 0) parts.push(`${days} Hari`);
+            if (hours > 0) parts.push(`${hours} Jam`);
+            if (remMins > 0 || parts.length === 0) parts.push(`${remMins} Menit`);
+            return parts.join(' ');
+        },
+        getBroadcastDeadlineLabel(bt) {
+            const base = bt?.waktu_awal || bt?.created_at;
+            if (!base) return '-';
+            const d = new Date(base);
+            if (isNaN(d.getTime())) return '-';
+            d.setMinutes(d.getMinutes() + this.getBroadcastSlaMinutes(bt));
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            return `${hh}:${mm} WIB`;
         },
         getStatusBadgeClass(status) {
             switch((status || '').toLowerCase()) {
@@ -140,31 +181,51 @@
     <template x-if="broadcastList.length > 0">
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-1">
         <template x-for="bt in broadcastList" :key="bt.id">
-          <div class="bg-surface border border-amber-500/40 hover:border-amber-500 rounded-xl p-4 space-y-3 transition transform hover:-translate-y-0.5 relative flex flex-col justify-between">
+          <div class="bg-surface border border-amber-500/40 hover:border-amber-500 rounded-xl p-4 space-y-3 transition-colors duration-200 relative flex flex-col justify-between">
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2 border-b border-line pb-2">
                 <div class="flex items-center gap-2">
                   <span class="px-2 py-0.5 text-[10.5px] font-bold rounded bg-amber-500/20 text-amber-600 border border-amber-500/30 font-mono" x-text="bt.ticket_number"></span>
                   <span class="text-[12px] font-bold text-ink truncate max-w-[120px]" x-text="bt.app ? bt.app.nama : 'Semua App'"></span>
                 </div>
-                <span class="text-[10.5px] font-bold px-2 py-0.5 rounded inline-flex items-center"
+                <span class="text-[10.5px] px-2 py-0.5 rounded inline-flex items-center gap-1.5"
                       :class="getPriorityBadgeClass(bt.priority)">
-                  🔥 <span x-text="(bt.priority || '').toUpperCase()"></span>
+                  <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="getPriorityDotClass(bt.priority)"></span>
+                  <span x-text="(bt.priority || '').toUpperCase()"></span>
                 </span>
               </div>
 
               <div class="space-y-1">
                 <div class="text-[12.5px] font-medium text-ink line-clamp-2 leading-relaxed" :title="bt.description" x-text="bt.description"></div>
-                <div class="flex items-center gap-2 text-[11.5px] text-inksub pt-1 flex-wrap">
-                  <span>👤 Pelapor: <strong class="text-ink" x-text="bt.user ? bt.user.nama : 'Pelapor'"></strong></span>
-                  <span>📍 <span x-text="bt.gedung || 'Gedung Pusat'"></span> (<span x-text="bt.lantai || 'Lantai 1'"></span>)</span>
+                <div class="flex items-center gap-3 text-[11.5px] text-inksub pt-1 flex-wrap">
+                  <span class="inline-flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-inksub">
+                      <circle cx="12" cy="8" r="5"/>
+                      <path d="M20 21a8 8 0 0 0-16 0"/>
+                    </svg>
+                    <span>Pelapor: <strong class="text-ink" x-text="bt.user ? bt.user.nama : 'Pelapor'"></strong></span>
+                  </span>
+                  <span class="inline-flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-inksub">
+                      <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/>
+                      <circle cx="12" cy="10" r="2.5"/>
+                    </svg>
+                    <span><span x-text="bt.gedung || 'Gedung Pusat'"></span> (<span x-text="bt.lantai || 'Lantai 1'"></span>)</span>
+                  </span>
                 </div>
               </div>
             </div>
 
             <div class="pt-3 border-t border-line flex items-center justify-between gap-2 mt-2">
-              <div class="text-[11px] text-inksub">
-                ⏱️ Target: <strong class="text-ink" x-text="bt.sla_policy ? bt.sla_policy.response_time : '2 jam'"></strong>
+              <div class="flex items-start gap-1.5 text-[11px] text-inksub leading-tight">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-inksub mt-0.5">
+                  <circle cx="12" cy="13" r="8"/>
+                  <path d="M12 9v4l2.5 2.5M9 2h6M12 5V2"/>
+                </svg>
+                <div class="space-y-0.5">
+                  <div>Target: <span class="text-ink font-medium" x-text="getBroadcastTargetLabel(bt)"></span></div>
+                  <div>Batas SLA: <span class="text-ink font-mono font-medium" x-text="getBroadcastDeadlineLabel(bt)"></span></div>
+                </div>
               </div>
               <button type="button" 
                       @click="claimTask(bt.id, bt.ticket_number)"
@@ -237,19 +298,23 @@
                 <div class="font-medium text-[13px] text-ink truncate" x-text="ticket.description"></div>
                 <div class="text-[11.5px] text-inksub" x-text="ticket.app ? ticket.app.nama : ''"></div>
               </td>
+
               <td class="py-3.5">
                 <span class="px-2.5 py-1 rounded-full text-[11.5px] capitalize"
                       :class="getPriorityBadgeClass(ticket.priority)"
                       x-text="ticket.priority"></span>
               </td>
+
               <td class="py-3.5">
                 <span class="px-2.5 py-1 rounded-full text-[11.5px] capitalize"
                       :class="getStatusBadgeClass(ticket.status)"
                       x-text="ticket.status"></span>
               </td>
+
               <td class="py-3.5">
                 <span :class="ticket.sla_color || 'text-inksub'" class="text-[12.5px]" x-text="ticket.sla_label || 'No SLA'"></span>
               </td>
+
               <td class="py-3.5 text-right">
                 <a :href="`/tickets?open_workspace=${ticket.ticket_number}`" class="text-brand font-semibold text-[13px] hover:underline"
                    x-text="['open', 'pending'].includes((ticket.status || '').toLowerCase()) ? 'Tangani' : 'Buka'"></a>
@@ -275,6 +340,7 @@
       <h1 class="font-display text-[22px] font-semibold text-ink">Dashboard Tiket</h1>
       <p class="text-[13px] text-inksub mt-0.5">Ringkasan status tiket dan kepatuhan SLA hari ini</p>
     </div>
+
     <div x-data="{ open:false, val:'7 hari terakhir' }" class="relative">
       <button @click="open=!open" class="flex items-center gap-2 text-[13px] bg-surface border border-line rounded-lg px-3.5 py-2 hover:border-inksub/40">
         <span x-text="val"></span>
@@ -298,11 +364,13 @@
         4 tiket baru vs kemarin
       </div>
     </div>
+
     <div class="bg-surface border border-line rounded-xl p-5 shadow-sm">
       <div class="text-[12.5px] text-inksub">Status Open</div>
       <div class="font-display text-[28px] font-semibold mt-1.5">{{ $totalOpen }}</div>
       <div class="text-[12px] text-inksub mt-1.5">Menunggu penanganan PIC</div>
     </div>
+
     <div class="bg-surface border border-line rounded-xl p-5 shadow-sm">
       <div class="text-[12.5px] text-inksub">Melewati SLA</div>
       <div class="font-display text-[28px] font-semibold mt-1.5 text-crit">{{ $slaBreached }}</div>
@@ -311,6 +379,7 @@
         Butuh eskalasi segera
       </div>
     </div>
+
     <div class="bg-surface border border-line rounded-xl p-5 shadow-sm">
       <div class="text-[12.5px] text-inksub">Rata-rata Waktu Selesai</div>
       <div class="font-display text-[28px] font-semibold mt-1.5">{{ $avgCompletionHours }}<span class="text-[15px] text-inksub font-body font-normal"> jam</span></div>
@@ -485,6 +554,94 @@
     </div>
   </div>
 
+  <!-- SECTION: DETAIL REPORT TIKET PER APLIKASI (OPEN & CLOSED) -->
+  <div class="bg-surface border border-line rounded-xl p-5 shadow-sm space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+      <div>
+        <h2 class="font-display font-semibold text-[15px] text-ink">Detail Report Tiket per Aplikasi</h2>
+        <p class="text-[12px] text-inksub mt-0.5">Jumlah tiket berstatus Open dan Closed pada masing-masing aplikasi</p>
+      </div>
+      <div class="flex items-center gap-2 text-[11.5px] font-semibold">
+        <span class="px-2.5 py-1 rounded-full bg-brandsoft text-brand font-mono whitespace-nowrap">
+          Open: {{ number_format($appTicketReports->sum('open_tickets_count'), 0, ',', '.') }}
+        </span>
+        <span class="px-2.5 py-1 rounded-full bg-successsoft text-success font-mono whitespace-nowrap">
+          Closed: {{ number_format($appTicketReports->sum('closed_tickets_count'), 0, ',', '.') }}
+        </span>
+        <span class="px-2.5 py-1 rounded-full bg-base border border-line text-ink font-mono whitespace-nowrap">
+          Total: {{ number_format($appTicketReports->sum('total_tickets_count'), 0, ',', '.') }}
+        </span>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto max-h-[320px] overflow-y-auto pr-1 [scrollbar-width:thin] [scrollbar-color:#e2e8f0_transparent] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full">
+      <table class="w-full text-[13px] text-left">
+        <thead class="bg-base border-b border-line text-[11.5px] uppercase tracking-wide text-inksub sticky top-0 z-10">
+          <tr>
+            <th class="px-4 py-2.5 font-medium text-center w-12">No.</th>
+            <th class="px-4 py-2.5 font-medium">Nama Aplikasi</th>
+            <th class="px-4 py-2.5 font-medium text-center">Open</th>
+            <th class="px-4 py-2.5 font-medium text-center">Proses / Lainnya</th>
+            <th class="px-4 py-2.5 font-medium text-center">Closed</th>
+            <th class="px-4 py-2.5 font-medium text-center">Total Tiket</th>
+            <th class="px-4 py-2.5 font-medium min-w-[150px]">Tingkat Selesai (Closed)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          @forelse($appTicketReports as $appRep)
+          @php
+            $tot = (int) $appRep->total_tickets_count;
+            $opn = (int) $appRep->open_tickets_count;
+            $prc = (int) $appRep->process_tickets_count;
+            $cls = (int) $appRep->closed_tickets_count;
+            $pct = $tot > 0 ? round(($cls / $tot) * 100) : 0;
+          @endphp
+          <tr class="hover:bg-base/50 transition">
+            <td class="px-4 py-2.5 text-center text-inksub font-mono text-[12px]">{{ $loop->iteration }}</td>
+            <td class="px-4 py-2.5">
+              <a href="{{ route('tickets.index', ['app_id' => $appRep->id]) }}" class="font-semibold text-ink hover:text-brand transition">
+                {{ $appRep->nama }}
+              </a>
+            </td>
+
+            <td class="px-4 py-2.5 text-center whitespace-nowrap">
+              <span class="inline-flex items-center justify-center min-w-[36px] px-2.5 py-0.5 rounded-full text-[12px] font-bold font-mono {{ $opn > 0 ? 'bg-brandsoft text-brand' : 'bg-base text-inksub' }}">
+                {{ number_format($opn, 0, ',', '.') }}
+              </span>
+            </td>
+
+            <td class="px-4 py-2.5 text-center whitespace-nowrap">
+              <span class="inline-flex items-center justify-center min-w-[36px] px-2.5 py-0.5 rounded-full text-[12px] font-semibold font-mono {{ $prc > 0 ? 'bg-warnsoft text-warn' : 'bg-base text-inksub' }}">
+                {{ number_format($prc, 0, ',', '.') }}
+              </span>
+            </td>
+
+            <td class="px-4 py-2.5 text-center whitespace-nowrap">
+              <span class="inline-flex items-center justify-center min-w-[36px] px-2.5 py-0.5 rounded-full text-[12px] font-bold font-mono {{ $cls > 0 ? 'bg-successsoft text-success' : 'bg-base text-inksub' }}">
+                {{ number_format($cls, 0, ',', '.') }}
+              </span>
+            </td>
+            
+            <td class="px-4 py-2.5 text-center font-mono font-bold text-ink whitespace-nowrap">{{ number_format($tot, 0, ',', '.') }}</td>
+            <td class="px-4 py-2.5">
+              <div class="flex items-center gap-2">
+                <div class="flex-1 h-2 bg-base rounded-full overflow-hidden">
+                  <div class="h-full bg-success rounded-full transition-all" style="width: {{ $pct }}%"></div>
+                </div>
+                <span class="text-[11.5px] font-mono text-inksub w-9 text-right">{{ $pct }}%</span>
+              </div>
+            </td>
+          </tr>
+          @empty
+          <tr>
+            <td colspan="7" class="px-4 py-6 text-center text-inksub">Belum ada data aplikasi.</td>
+          </tr>
+          @endforelse
+        </tbody>
+      </table>
+    </div>
+  </div>
+
   <!-- SECTION: RATING KEPUASAN PER APLIKASI & PER TIKET (ADMIN & SUPERVISI) -->
   <div class="space-y-5">
     <!-- PANEL 1: RATING PER APLIKASI (3 KOLOM) -->
@@ -510,11 +667,11 @@
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[260px] overflow-y-auto pr-1.5 [scrollbar-width:thin] [scrollbar-color:#e2e8f0_transparent] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300">
         @forelse($appRatings as $appRate)
-        <div class="h-full flex items-center justify-between p-3 bg-base/50 rounded-xl border border-line/60 hover:border-amber-300/80 transition gap-3">
+        <div class="h-full min-w-0 flex items-center justify-between p-3 bg-base/50 rounded-xl border border-line/60 hover:border-amber-300/80 transition gap-3">
           <div class="min-w-0">
             <div class="font-semibold text-[13px] text-ink line-clamp-2 leading-snug" title="{{ $appRate['nama'] }}">{{ $appRate['nama'] }}</div>
             <div class="text-[11.5px] text-inksub mt-1">
-              {{ $appRate['total_tickets'] }} tiket ditangani • <strong class="text-ink">{{ $appRate['rated_count'] }}</strong> dirating
+              {{ number_format($appRate['total_tickets'], 0, ',', '.') }} tiket ditangani • <strong class="text-ink">{{ number_format($appRate['rated_count'], 0, ',', '.') }}</strong> dirating
             </div>
           </div>
           <div class="text-right shrink-0">
@@ -540,7 +697,7 @@
       <div class="flex items-center justify-between gap-3 mb-3.5">
         <div>
           <h2 class="font-display font-semibold text-[15px] text-ink">Rating per Tiket</h2>
-          <p class="text-[12px] text-inksub mt-0.5">Daftar tiket yang telah diberi rating & ulasan oleh pelapor</p>
+          <p class="text-[12px] text-inksub mt-0.5">Daftar tiket yang telah diberi rating & ulasan oleh pelapor (30 hari terakhir)</p>
         </div>
         <span class="text-[11.5px] font-semibold text-brand bg-brandsoft px-2.5 py-1 rounded-full shrink-0 font-mono">
           {{ $ratedTickets->count() }} Tiket Dirating
@@ -549,8 +706,8 @@
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 items-stretch gap-3 max-h-[280px] overflow-y-auto pr-1.5 [scrollbar-width:thin] [scrollbar-color:#e2e8f0_transparent] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300">
         @forelse($ratedTickets as $rt)
-        <div class="h-full p-3 bg-base/50 rounded-xl border border-line/60 hover:border-brand/30 transition flex flex-col justify-between gap-2.5">
-          <div class="space-y-2">
+        <div class="h-full min-w-0 p-3 bg-base/50 rounded-xl border border-line/60 hover:border-brand/30 transition flex flex-col justify-between gap-2.5">
+          <div class="space-y-2 min-w-0">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <a href="{{ route('tickets.index', ['search' => $rt->ticket_number]) }}" class="font-mono text-[12px] font-bold text-brand hover:underline block">

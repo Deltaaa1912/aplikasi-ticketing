@@ -354,8 +354,12 @@
         </span>
 
         <!-- SLA TARGET BADGE -->
-        <span class="px-3 py-1 rounded-full text-[11.5px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1">
-          ⏱ <span>Target SLA: <strong x-text="formatSlaDuration(selectedTicket?.sla_policy?.response_time_minutes || selectedTicket?.sla_policy?.resolution_time_minutes || selectedTicket?.category?.target_sla_minutes || 120)"></strong></span>
+        <span class="px-3 py-1 rounded-full text-[11.5px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+            <circle cx="12" cy="13" r="8"/>
+            <path d="M12 9v4l2.5 2.5M9 2h6M12 5V2"/>
+          </svg>
+          <span>Target SLA: <strong x-text="formatSlaDuration(selectedTicket?.sla_policy?.response_time_minutes || selectedTicket?.sla_policy?.resolution_time_minutes || selectedTicket?.category?.target_sla_minutes || 120)"></strong></span>
         </span>
       </div>
     </div>
@@ -510,7 +514,10 @@
                             </template>
                             <template x-if="!msg.is_image">
                               <a :href="msg.attachment_url" target="_blank" class="inline-flex items-center gap-2 px-3 py-2 bg-white border border-amber-300 rounded-xl text-[12px] font-semibold text-amber-900 hover:bg-amber-100 transition shadow-sm">
-                                <span>📄</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+                                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                  <path d="M14 2v6h6M8 13h8M8 17h8"/>
+                                </svg>
                                 <span x-text="msg.attachment_name || 'Lampiran PDF'"></span>
                                 <span class="text-[10.5px] uppercase px-1.5 py-0.5 rounded bg-amber-200">Buka</span>
                               </a>
@@ -563,7 +570,10 @@
                             </template>
                             <template x-if="!msg.is_image">
                               <a :href="msg.attachment_url" target="_blank" class="inline-flex items-center gap-2 px-3 py-2 bg-white border border-blue-200 rounded-xl text-[12px] font-semibold text-brand hover:bg-brandsoft transition shadow-sm">
-                                <span>📄</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+                                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                  <path d="M14 2v6h6M8 13h8M8 17h8"/>
+                                </svg>
                                 <span x-text="msg.attachment_name || 'Lampiran PDF'"></span>
                                 <span class="text-[10.5px] uppercase px-1.5 py-0.5 rounded bg-brandsoft text-brand">Buka</span>
                               </a>
@@ -622,7 +632,10 @@
                             </template>
                             <template x-if="!msg.is_image">
                               <a :href="msg.attachment_url" target="_blank" class="inline-flex items-center gap-2 px-3 py-2 bg-white border border-blue-200 rounded-xl text-[12px] font-semibold text-brand hover:bg-brandsoft transition shadow-sm">
-                                <span>📄</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+                                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                  <path d="M14 2v6h6M8 13h8M8 17h8"/>
+                                </svg>
                                 <span x-text="msg.attachment_name || 'Lampiran PDF'"></span>
                                 <span class="text-[10.5px] uppercase px-1.5 py-0.5 rounded bg-brandsoft text-brand">Buka</span>
                               </a>
@@ -755,10 +768,10 @@
           <template x-if="isPicReadOnly()">
             <div class="p-6 bg-base/50 border border-line rounded-2xl text-center space-y-3">
               <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 mx-auto flex items-center justify-center text-xl font-bold"><svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="#d17e00"><path d="M263.72-96Q234-96 213-117.15T192-168v-384q0-29.7 21.15-50.85Q234.3-624 264-624h24v-96q0-79.68 56.23-135.84 56.22-56.16 136-56.16Q560-912 616-855.84q56 56.16 56 135.84v96h24q29.7 0 50.85 21.15Q768-581.7 768-552v384q0 29.7-21.16 50.85Q725.68-96 695.96-96H263.72Zm.28-72h432v-384H264v384Zm267-141.21q21-21.21 21-51T530.79-411q-21.21-21-51-21T429-410.79q-21 21.21-21 51T429.21-309q21.21 21 51 21T531-309.21ZM360-624h240v-96q0-50-35-85t-85-35q-50 0-85 35t-35 85v96Zm-96 456v-384 384Z"/></svg></div>
-              <div class="font-bold text-ink text-[14px]" x-text="!selectedTicket?.pic_id ? 'Live Chat Terkunci — Tiket Belum Di-Claim' : 'Percakapan & Catatan Internal Disembunyikan'"></div>
+              <div class="font-bold text-ink text-[14px]" x-text="canPicClaimSelectedTicket() ? 'Live Chat Terkunci — Tiket Belum Di-Claim' : (!selectedTicket?.pic_id ? 'Live Chat Terkunci — Bukan Aplikasi Anda' : 'Percakapan & Catatan Internal Disembunyikan')"></div>
               <div class="text-[12.5px] text-inksub max-w-md mx-auto"
-                   x-text="!selectedTicket?.pic_id ? 'Sebagai PIC, Anda harus melakukan Claim Task terlebih dahulu (atau diarahkan oleh Admin) untuk mengakses Live Chat dengan pelapor.' : 'Sebagai PIC, Anda hanya dapat melihat dan membalas percakapan pada tiket yang ditugaskan kepada Anda secara langsung.'"></div>
-              <template x-if="!selectedTicket?.pic_id && selectedTicket?.status === 'open'">
+                   x-text="canPicClaimSelectedTicket() ? 'Sebagai PIC, Anda harus melakukan Claim Task terlebih dahulu (atau diarahkan oleh Admin) untuk mengakses Live Chat dengan pelapor.' : (!selectedTicket?.pic_id ? 'Tiket ini ditujukan untuk aplikasi lain yang tidak berada di bawah penanganan Anda, sehingga Anda tidak dapat melakukan Claim Task atau mengakses Live Chat.' : 'Sebagai PIC, Anda hanya dapat melihat dan membalas percakapan pada tiket yang ditugaskan kepada Anda secara langsung.')"></div>
+              <template x-if="canPicClaimSelectedTicket()">
                 <div class="pt-1">
                   <button type="button"
                           @click="claimTask(selectedTicket.id, selectedTicket.ticket_number)"
@@ -968,89 +981,115 @@
 
       <form action="{{ route('tickets.store') }}" method="POST" class="p-6 space-y-4 text-[13px]">
         @csrf
-        <div>
+        <div class="relative">
           <label class="block text-inksub font-medium mb-1">Pelapor / User <span class="text-crit">*</span></label>
-          <select name="user_id" x-model="createForm.user_id" required class="w-full px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
-            <option value="">-- Pilih Pelapor --</option>
-            @foreach($users as $user)
-            <option value="{{ $user->id }}">{{ $user->nama }} ({{ $user->department->nama ?? 'Tanpa Divisi' }})</option>
-            @endforeach
-          </select>
+          <input type="hidden" name="user_id" x-model="createForm.user_id">
+          <div class="relative">
+            <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-inksub" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text"
+                   name="nama_pelapor"
+                   x-model="createPelaporSearch"
+                   @input="showCreatePelaporDropdown = createPelaporSearch.trim().length > 0; createForm.user_id = ''"
+                   placeholder="Ketik nama pelapor atau isi nama baru..."
+                   required
+                   autocomplete="off"
+                   class="w-full pl-9 pr-8 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium">
+            <button type="button" x-show="createPelaporSearch" @click="createPelaporSearch = ''; createForm.user_id = ''; showCreatePelaporDropdown = false" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-inksub hover:text-crit text-xs font-bold">✕</button>
+          </div>
+          <div x-show="showCreatePelaporDropdown && filteredCreateUsers.length > 0"
+               @click.outside="showCreatePelaporDropdown = false"
+               x-cloak
+               class="absolute left-0 right-0 mt-1 max-h-48 overflow-y-auto bg-surface border border-line rounded-xl shadow-xl z-30 divide-y divide-line">
+            <template x-for="u in filteredCreateUsers" :key="u.id">
+              <div @click="selectCreatePelapor(u)" class="p-2.5 hover:bg-brandsoft/60 cursor-pointer transition flex items-center justify-between">
+                <div>
+                  <div class="font-semibold text-ink text-[12.5px]" x-text="u.nama"></div>
+                  <div class="text-[11px] text-inksub font-mono" x-text="u.email || 'Tanpa email'"></div>
+                </div>
+                <span class="px-2 py-0.5 text-[10.5px] font-medium rounded bg-base text-inksub" x-text="u.department?.nama || 'Tanpa Divisi'"></span>
+              </div>
+            </template>
+          </div>
+          <p class="text-[11px] text-brand mt-1" x-show="createForm.user_id" x-cloak>
+            ✓ Pelapor terdaftar: <strong x-text="createPelaporSearch"></strong>
+          </p>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-inksub font-medium mb-1">Gedung / Lokasi <span class="text-crit">*</span></label>
-            <select name="gedung" required class="w-full px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium">
-              <option value="">-- Pilih Gedung --</option>
-              <option value="Gedung Utama (Kantor Pusat)">Gedung Utama (Kantor Pusat)</option>
-              <option value="Gedung A (Operasional)">Gedung 2 (Tangerang)</option>
-            </select>
+            <div class="relative">
+              <select name="gedung" required class="appearance-none w-full px-3 py-2 pr-8 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium">
+                <option value="">-- Pilih Gedung --</option>
+                <option value="Gedung Utama (Kantor Pusat)">Gedung Utama (Kantor Pusat)</option>
+                <option value="Gedung A (Operasional)">Gedung 2 (Tangerang)</option>
+              </select>
+              <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-900" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
           </div>
           <div>
             <label class="block text-inksub font-medium mb-1">Lantai <span class="text-crit">*</span></label>
-            <select name="lantai" required class="w-full px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium">
-              <option value="">-- Pilih Lantai --</option>
-              <option value="Lantai 1">Lantai 1</option>
-              <option value="Lantai 2">Lantai 2</option>
-              <option value="Lantai 3">Lantai 3</option>
-              <option value="Lantai 4">Lantai 4</option>
-              <option value="Lantai 5">Lantai 5</option>
-              <option value="Lantai 6">Lantai 6</option>
-              <option value="Lantai 7">Lantai 7</option>
-              <option value="Lantai 8">Lantai 8</option>
-              <option value="Lantai 9">Lantai 9</option>
-              <option value="Lantai 10">Lantai 10</option>
-            </select>
+            <div class="relative">
+              <select name="lantai" required class="appearance-none w-full px-3 py-2 pr-8 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium">
+                <option value="">-- Pilih Lantai --</option>
+                <option value="Lantai 1">Lantai 1</option>
+                <option value="Lantai 2">Lantai 2</option>
+                <option value="Lantai 3">Lantai 3</option>
+                <option value="Lantai 4">Lantai 4</option>
+                <option value="Lantai 5">Lantai 5</option>
+                <option value="Lantai 6">Lantai 6</option>
+                <option value="Lantai 7">Lantai 7</option>
+                <option value="Lantai 8">Lantai 8</option>
+                <option value="Lantai 9">Lantai 9</option>
+                <option value="Lantai 10">Lantai 10</option>
+              </select>
+              <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-900" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-inksub font-medium mb-1">Aplikasi <span class="text-crit">*</span></label>
-            <select name="apps_id" x-model="createForm.apps_id" @change="createForm.feature_id = ''; createForm.pic_id = ''" required class="w-full px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
-              <option value="">-- Pilih Aplikasi --</option>
-              @foreach($apps as $app)
-              <option value="{{ $app->id }}">{{ $app->nama }}</option>
-              @endforeach
-            </select>
+            <div class="relative">
+              <select name="apps_id" x-model="createForm.apps_id" @change="createForm.feature_id = ''; createForm.pic_id = ''" required class="appearance-none w-full px-3 py-2 pr-8 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
+                <option value="">-- Pilih Aplikasi --</option>
+                @foreach($apps as $app)
+                <option value="{{ $app->id }}">{{ $app->nama }}</option>
+                @endforeach
+              </select>
+              <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-900" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
           </div>
 
           <div>
             <label class="block text-inksub font-medium mb-1">Fitur Aplikasi</label>
-            <select name="feature_id" x-model="createForm.feature_id" :disabled="!createForm.apps_id" class="w-full px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none disabled:opacity-50">
-              <option value="">-- Opsional --</option>
-              @foreach($features as $feat)
-              <option value="{{ $feat->id }}" x-show="!createForm.apps_id || '{{ $feat->apps_id }}' == createForm.apps_id">{{ $feat->feature }}</option>
-              @endforeach
-            </select>
+            <div class="relative">
+              <select name="feature_id" x-model="createForm.feature_id" :disabled="!createForm.apps_id" class="appearance-none w-full px-3 py-2 pr-8border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none disabled:opacity-50">
+                <option value="">-- Opsional --</option>
+                @foreach($features as $feat)
+                <option value="{{ $feat->id }}" x-show="!createForm.apps_id || '{{ $feat->apps_id }}' == createForm.apps_id">{{ $feat->feature }}</option>
+                @endforeach
+              </select>
+              <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
           </div>
         </div>
-
-        <!-- DETAIL DESKRIPSI APLIKASI (MUNCUL SAAT APLIKASI DIPILIH) -->
-        @foreach($apps as $app)
-        <div x-show="createForm.apps_id == '{{ $app->id }}'" x-cloak class="p-3 bg-brandsoft/50 border border-brand/20 rounded-xl space-y-1">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-[12px] text-ink">ℹ Deskripsi: {{ $app->nama }}</span>
-            <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-mono font-bold text-[11px]">
-              {{ $app->kode_tiket ?: \App\Models\ManajemenApp::generateAutoCode($app->nama) }}-XXXX
-            </span>
-          </div>
-          <p class="text-[12px] text-inksub leading-relaxed">{{ $app->deskripsi ?: 'Layanan sistem informasi resmi di lingkungan DJKI.' }}</p>
-        </div>
-        @endforeach
 
         <!-- PIC FILTER DINAMIS BERDASARKAN APLIKASI YANG DIPILIH -->
         <div>
           <label class="block text-inksub font-medium mb-1">PIC Penanggung Jawab (Sesuai Aplikasi)</label>
-          <select name="pic_id" x-model="createForm.pic_id" :disabled="!createForm.apps_id" class="w-full px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none disabled:opacity-50">
-            <option value="">-- Otomatis Pilih PIC Aplikasi --</option>
-            @foreach($pics as $pic)
-            <option value="{{ $pic->id }}" x-show="!createForm.apps_id || '{{ $pic->apps_id }}' == createForm.apps_id || !'{{ $pic->apps_id }}'">
-              {{ $pic->user->nama ?? 'PIC' }} {{ $pic->app ? '('.$pic->app->nama.')' : '(Semua Apps)' }}
-            </option>
-            @endforeach
-          </select>
+          <div class="relative">
+            <select name="pic_id" x-model="createForm.pic_id" :disabled="!createForm.apps_id" class="appearance-none w-full px-3 py-2 pr-8 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none disabled:opacity-50">
+              <option value="">-- Otomatis Pilih PIC Aplikasi --</option>
+              @foreach($pics as $pic)
+              <option value="{{ $pic->id }}" x-show="!createForm.apps_id || '{{ $pic->apps_id }}' == createForm.apps_id || !'{{ $pic->apps_id }}'">
+                {{ $pic->user->nama ?? 'PIC' }} {{ $pic->app ? '('.$pic->app->nama.')' : '(Semua Apps)' }}
+              </option>
+              @endforeach
+            </select>
+            <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-900" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
           <p class="text-[11.5px] text-inksub mt-1" x-show="createForm.apps_id">
             Pilih PIC spesifik atau biarkan kosong untuk penugasan otomatis PIC aplikasi tersebut.
           </p>
@@ -1059,25 +1098,31 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-inksub font-medium mb-1">Kategori Trouble <span class="text-crit">*</span></label>
-            <select name="trouble_category_id" x-model="createForm.trouble_category_id" @change="
-              const opt = $event.target.options[$event.target.selectedIndex];
-              if (opt && opt.dataset.priority) { createForm.priority = opt.dataset.priority; }
-            " required class="w-full px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
-              <option value="">-- Pilih Kategori --</option>
-              @foreach($categories as $cat)
-              <option value="{{ $cat->id }}" data-priority="{{ $cat->default_priority ?? 'medium' }}">{{ $cat->nama }}</option>
-              @endforeach
-            </select>
+            <div class="relative">
+              <select name="trouble_category_id" x-model="createForm.trouble_category_id" @change="
+                const opt = $event.target.options[$event.target.selectedIndex];
+                if (opt && opt.dataset.priority) { createForm.priority = opt.dataset.priority; }
+              " required class="appearance-none w-full px-3 py-2 pr-8 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
+                <option value="">-- Pilih Kategori --</option>
+                @foreach($categories as $cat)
+                <option value="{{ $cat->id }}" data-priority="{{ $cat->default_priority ?? 'medium' }}">{{ $cat->nama }}</option>
+                @endforeach
+              </select>
+              <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-900" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
           </div>
 
           <div>
             <label class="block text-inksub font-medium mb-1">Prioritas Tiket <span class="text-crit">*</span></label>
-            <select name="priority" x-model="createForm.priority" required class="w-full px-3 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
-              <option value="low">Low (Prioritas Rendah)</option>
-              <option value="medium">Medium (Prioritas Sedang)</option>
-              <option value="high">High (Prioritas Tinggi)</option>
-              <option value="urgent">Urgent (Prioritas Sangat Penting)</option>
-            </select>
+            <div class="relative">
+              <select name="priority" x-model="createForm.priority" required class="appearance-none w-full px-3 py-2 pr-8 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
+                <option value="low">Low (Prioritas Rendah)</option>
+                <option value="medium">Medium (Prioritas Sedang)</option>
+                <option value="high">High (Prioritas Tinggi)</option>
+                <option value="urgent">Urgent (Prioritas Sangat Penting)</option>
+              </select>
+              <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-900" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
           </div>
         </div>
 
@@ -1177,7 +1222,7 @@
 
         <!-- RATING & FEEDBACK FROM PELAPOR -->
         <template x-if="selectedTicket?.feedback">
-          <div class="p-4 bg-warnsoft/40 border border-warn/20 rounded-xl space-y-1">
+          <div class="p-4 bg-warnsoft/40 border border-warn/20 rounded-xl space-y-1 min-w-0 overflow-hidden">
             <div class="text-[11px] font-semibold text-warn uppercase tracking-wider">Rating & Ulasan Pelapor</div>
             <div class="flex items-center gap-1 text-amber-500 font-bold">
               <template x-for="star in [1, 2, 3, 4, 5]" :key="star">
@@ -1185,7 +1230,7 @@
               </template>
               <span class="text-[12.5px] text-ink ml-1 font-mono" x-text="`(${selectedTicket.feedback.rating} / 5)`"></span>
             </div>
-            <p x-show="selectedTicket.feedback.comment" class="text-[12.5px] text-ink italic pt-1" x-text="`&ldquo;${selectedTicket.feedback.comment}&rdquo;`"></p>
+            <p x-show="selectedTicket.feedback.comment" class="text-[12.5px] text-ink italic pt-1 w-full break-words [overflow-wrap:anywhere] max-h-[68px] overflow-y-auto [scrollbar-width:thin] [scrollbar-color:#e2e8f0_transparent] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full" x-text="`&ldquo;${selectedTicket.feedback.comment}&rdquo;`"></p>
           </div>
         </template>
 
@@ -1259,8 +1304,10 @@
                       </template>
                       <template x-if="!msg.is_image">
                         <a :href="msg.attachment_url" target="_blank" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-surface border border-line rounded-lg text-[11.5px] font-semibold text-brand hover:bg-brandsoft transition">
-                          <span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" height="20px" width="20px" fill="#000000">
-                            <path d="M6,18q-0.69,0-1.09-0.41T4.5,16.5V3.5q0-0.69 0.41-1.09T6,2h4.38q0.28,0 0.55,0.1t0.5,0.33l3.63,3.63q0.23,0.23 0.33,0.5t0.1,0.56V16.5q0,0.69-0.41,1.09T14,18H6ZM9,3.5H6v13h8V8H11.25Q10.31,8 9.66,7.34T9,5.75V3.5Zm1.5,0.13V5.76q0,0.3 0.22,0.52T11.25,6.5h2.13L10.5,3.63ZM8.25,15q-0.32,0-0.53-0.21T7.5,14.25t0.22-0.54T8.25,13.5h2q0.32,0 0.53,0.21T11,14.25t-0.22,0.54T10.25,15h-2Zm0-3q-0.32,0-0.53-0.21T7.5,11.25t0.22-0.54T8.25,10.5h3.5q0.32,0 0.53,0.21t0.22,0.53t-0.22,0.54T11.75,12H8.25Z"/></svg></span>
+                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <path d="M14 2v6h6M8 13h8M8 17h8"/>
+                          </svg>
                           <span x-text="msg.attachment_name || 'Lampiran PDF'"></span>
                         </a>
                       </template>
@@ -1319,8 +1366,17 @@
                 </div>
                 <template x-if="chatAttachmentName">
                   <div class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-brandsoft text-brand border border-brand/30 rounded-lg font-mono text-[11px]">
-                    <span x-text="`📎 ${chatAttachmentName}`" class="truncate max-w-[220px]"></span>
-                    <button type="button" @click="clearChatAttachment()" class="text-crit font-bold ml-1">✕</button>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+                      <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+                    </svg>
+
+                    <span x-text="chatAttachmentName" class="truncate max-w-[220px]"></span>
+
+                    <button type="button" @click="clearChatAttachment()" class="text-crit ml-1 shrink-0">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m18 6-12 12M6 6l12 12"/>
+                      </svg>
+                    </button>
                   </div>
                 </template>
                 <div class="flex items-center justify-between text-[11.5px]">
@@ -1332,31 +1388,43 @@
               </form>
             </template>
             <template x-if="selectedTicket?.status === 'closed'">
-              <div class="p-3 bg-base border border-line rounded-xl text-center text-inksub text-[12px] font-medium italic">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 18 18" height="18px" width="18px" fill="#000000">
-                  <path d="M5.49,18q-0.62,0-1.06-0.44T4,16.5v-8Q4,7.88 4.44,7.44T5.5,7H6V5Q6,3.34 7.17,2.17T10,1t2.83,1.17T14,5V7h0.5q0.62,0 1.06,0.44T16,8.5v8q0,0.62-0.44,1.06T14.5,18H5.49ZM5.5,16.5h9v-8h-9v8Zm5.56-2.94q0.44-0.44 0.44-1.06q0-0.62-0.44-1.06T10,11q-0.62,0-1.06,0.44T8.5,12.5t0.44,1.06T10,14t1.06-0.44ZM7.5,7h5V5q0-1.04-0.73-1.77T10,2.5T8.23,3.23T7.5,5V7Zm-2,9.5v-8v8Z"/></svg>
-                  <span>Tiket telah ditutup (Closed). Percakapan telah selesai.</span>
+              <div class="p-3 bg-base border border-line rounded-xl flex items-center justify-center gap-2 text-inksub text-[12px] font-medium italic">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+                  <rect x="4" y="10" width="16" height="11" rx="2"/>
+                  <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                  <path d="M12 14v3"/>
+                </svg>
+                <span>Tiket telah ditutup (Closed). Percakapan telah selesai.</span>
               </div>
             </template>
           </div>
         </template>
-        <template x-if="isPicReadOnly()">
-          <div class="border-t border-line pt-4 text-center text-inksub text-[12.5px] italic p-4 bg-base/50 rounded-xl space-y-2">
-            <div class="font-bold text-ink text-[12.5px] not-italic" x-text="!selectedTicket?.pic_id ? '🔒 Live Chat Terkunci — Tiket Belum Di-Claim' : '🔒 Percakapan Disembunyikan'"></div>
-            <div x-text="!selectedTicket?.pic_id ? 'Silakan Claim Task terlebih dahulu (atau tunggu penugasan dari Admin) agar Anda dapat mengakses Live Chat dengan pelapor.' : 'Sebagai PIC, Anda hanya dapat melihat percakapan pada tiket yang ditugaskan kepada Anda.'"></div>
-            <template x-if="!selectedTicket?.pic_id && selectedTicket?.status === 'open'">
-              <div class="pt-1 not-italic">
-                <button type="button"
-                        @click="claimTask(selectedTicket.id, selectedTicket.ticket_number)"
-                        :disabled="isClaimingTask"
-                        class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-[12px] rounded-lg transition shadow-sm disabled:opacity-50">
-                  <span x-show="!isClaimingTask">✓ Claim Task & Buka Live Chat</span>
-                  <span x-show="isClaimingTask">Meng-claim...</span>
-                </button>
-              </div>
-            </template>
+      <template x-if="isPicReadOnly()">
+        <div class="border-t border-line pt-4 text-center text-inksub text-[12.5px] italic p-4 bg-base/50 rounded-xl space-y-2">
+          <div class="flex items-center justify-center gap-2 font-bold text-ink text-[12.5px] not-italic">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-inksub">
+              <rect x="4" y="10" width="16" height="11" rx="2"/>
+              <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+              <path d="M12 14v3"/>
+            </svg>
+            <span x-text="canPicClaimSelectedTicket() ? 'Live Chat Terkunci — Tiket Belum Di-Claim' : (!selectedTicket?.pic_id ? 'Live Chat Terkunci — Bukan Aplikasi Anda' : 'Percakapan Disembunyikan')"></span>
           </div>
-        </template>
+
+          <div x-text="canPicClaimSelectedTicket() ? 'Silakan Claim Task terlebih dahulu (atau tunggu penugasan dari Admin) agar Anda dapat mengakses Live Chat dengan pelapor.' : (!selectedTicket?.pic_id ? 'Tiket ini ditujukan untuk aplikasi lain yang tidak Anda tangani, sehingga Anda tidak dapat melakukan Claim Task atau mengakses Live Chat.' : 'Sebagai PIC, Anda hanya dapat melihat percakapan pada tiket yang ditugaskan kepada Anda.')"></div>
+
+          <template x-if="canPicClaimSelectedTicket()">
+            <div class="pt-1 not-italic">
+              <button type="button"
+                      @click="claimTask(selectedTicket.id, selectedTicket.ticket_number)"
+                      :disabled="isClaimingTask"
+                      class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-[12px] rounded-lg transition shadow-sm disabled:opacity-50">
+                <span x-show="!isClaimingTask">✓ Claim Task & Buka Live Chat</span>
+                <span x-show="isClaimingTask">Meng-claim...</span>
+              </button>
+            </div>
+          </template>
+        </div>
+      </template>
       </div>
     </div>
   </div>
@@ -1543,12 +1611,25 @@
 @endsection
 
 @push('scripts')
+@php
+  $picAppIds = [];
+  $hasAllAppsPic = false;
+  if (auth()->check() && auth()->user()->role === 'pic') {
+      $userPics = \App\Models\Pic::where('user_id', auth()->id())->where('status_aktif', true)->get();
+      $hasAllAppsPic = $userPics->contains(fn($p) => is_null($p->apps_id));
+      $picAppIds = $userPics->pluck('apps_id')->filter()->map(fn($id) => (string)$id)->values()->toArray();
+  }
+  $currentUserPayload = [
+      'id' => auth()->id(),
+      'role' => auth()->user()?->role,
+      'pic_apps_ids' => $picAppIds,
+      'has_all_apps' => $hasAllAppsPic,
+  ];
+@endphp
 <script>
   window.allTicketsData = @json($tickets->items());
-  window.currentUser = @json([
-    'id' => auth()->id(),
-    'role' => auth()->user()?->role,
-  ]);
+  window.allUsersData = @json($users);
+  window.currentUser = @json($currentUserPayload);
 </script>
 <script src="{{ asset('assets/js/tickets.js') }}"></script>
 @endpush

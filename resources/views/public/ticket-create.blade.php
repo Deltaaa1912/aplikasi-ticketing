@@ -856,11 +856,10 @@
                     </template>
                     <template x-if="!msg.is_image">
                       <a :href="msg.attachment_url" target="_blank" class="inline-flex items-center gap-2 px-3 py-2 bg-surface border border-line rounded-xl text-[12px] font-semibold text-brand hover:bg-brandsoft transition shadow-sm">
-                        <span><svg xmlns="http://w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff0000d3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                                <polyline points="14 2 14 8 20 8"></polyline>
-                                <text x="12" y="16" text-anchor="middle" font-size="6" font-family="sans-serif" font-weight="bold" fill="#ff0000d3" stroke="none">PDF</text>
-                              </svg></span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                          <path d="M14 2v6h6M8 13h8M8 17h8"/>
+                        </svg>
                         <span x-text="msg.attachment_name || 'Lampiran PDF'"></span>
                         <span class="text-[10.5px] uppercase px-1.5 py-0.5 rounded bg-brandsoft text-brand">Buka</span>
                       </a>

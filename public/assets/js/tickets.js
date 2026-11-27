@@ -17,6 +17,21 @@ document.addEventListener('alpine:init', () => {
             pic_id: '',
             description: ''
         },
+        createPelaporSearch: '',
+        showCreatePelaporDropdown: false,
+        get filteredCreateUsers() {
+            const q = (this.createPelaporSearch || '').trim().toLowerCase();
+            if (!q) return [];
+            return (window.allUsersData || []).filter(u =>
+                (u.nama || '').toLowerCase().includes(q) ||
+                (u.email || '').toLowerCase().includes(q)
+            ).slice(0, 8);
+        },
+        selectCreatePelapor(user) {
+            this.createForm.user_id = user.id;
+            this.createPelaporSearch = user.nama;
+            this.showCreatePelaporDropdown = false;
+        },
         statusForm: {
             status: 'open',
             priority: 'medium',
@@ -374,6 +389,14 @@ document.addEventListener('alpine:init', () => {
             if (!this.selectedTicket) return false;
             const assignedUserId = this.selectedTicket.pic?.user_id;
             return String(assignedUserId) !== String(window.currentUser.id);
+        },
+
+        canPicClaimSelectedTicket() {
+            if (!this.selectedTicket || this.selectedTicket.pic_id || this.selectedTicket.status !== 'open') return false;
+            if (window.currentUser?.role !== 'pic') return true;
+            if (window.currentUser?.has_all_apps) return true;
+            const allowedApps = (window.currentUser?.pic_apps_ids || []).map(String);
+            return allowedApps.includes(String(this.selectedTicket.apps_id));
         },
 
         isFastUpdateDisabled() {

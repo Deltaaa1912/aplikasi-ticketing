@@ -228,15 +228,28 @@ class DashboardController extends Controller
             return [$item['rated_count'] > 0 ? 1 : 0, $item['avg_rating'] ?? 0, $item['rated_count']];
         })->values();
 
-        // Rating per Tiket (hanya tiket yang sudah dirating)
+        // Rating per Tiket (hanya tiket yang sudah dirating dalam 30 hari terakhir agar tampilan tetap ringkas)
         $ratedTickets = Ticket::with(['app', 'user', 'pic.user', 'feedback'])
-            ->whereHas('feedback')
+            ->whereHas('feedback', function ($q) {
+                $q->where('created_at', '>=', Carbon::now()->subDays(30));
+            })
             ->orderByDesc(
                 Feedback::select('created_at')
                     ->whereColumn('feedbacks.ticket_id', 'tickets.id')
                     ->limit(1)
             )
             ->take(20)
+            ->get();
+
+        // Detail Report Tiket per Aplikasi (Open, Proses, Closed, Total)
+        $appTicketReports = ManajemenApp::withCount([
+            'tickets as total_tickets_count',
+            'tickets as open_tickets_count' => fn($q) => $q->where('status', 'open'),
+            'tickets as closed_tickets_count' => fn($q) => $q->where('status', 'closed'),
+            'tickets as process_tickets_count' => fn($q) => $q->whereNotIn('status', ['open', 'closed']),
+        ])
+            ->orderByDesc('total_tickets_count')
+            ->orderBy('nama', 'asc')
             ->get();
 
         return view('dashboard', compact(
@@ -258,7 +271,8 @@ class DashboardController extends Controller
             'broadcastTickets',
             'broadcastCount',
             'appRatings',
-            'ratedTickets'
+            'ratedTickets',
+            'appTicketReports'
         ));
     }
 }

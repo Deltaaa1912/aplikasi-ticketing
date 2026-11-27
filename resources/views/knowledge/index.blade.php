@@ -368,23 +368,29 @@
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-[12.5px] font-medium text-ink mb-1">Jenis Bank Data TI <span class="text-crit">*</span></label>
-            <select name="jenis_bank_data" x-model="articleData.jenis_bank_data" required class="w-full text-[13px] bg-base rounded-xl border border-line px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand/30 font-medium">
-              <option value="troubleshooting">Solusi & Troubleshooting</option>
-              <option value="sdm">SDM TI (Tim, Skill & Contact Officer)</option>
-              <option value="infrastruktur">Infrastruktur TI (Server, Network & Hardware)</option>
-              <option value="software">Software TI (Lisensi, App & Schema DB)</option>
-              <option value="dokumentasi">Dokumentasi TI (SOP, Manual & Audit)</option>
-            </select>
+            <div class="relative">
+              <select name="jenis_bank_data" x-model="articleData.jenis_bank_data" required class="appearance-none w-full text-[13px] bg-base rounded-xl border border-line px-3 py-2.5 pr-8 focus:outline-none focus:ring-2 focus:ring-brand/30 font-medium">
+                <option value="troubleshooting">Solusi & Troubleshooting</option>
+                <option value="sdm">SDM TI (Tim, Skill & Contact Officer)</option>
+                <option value="infrastruktur">Infrastruktur TI (Server, Network & Hardware)</option>
+                <option value="software">Software TI (Lisensi, App & Schema DB)</option>
+                <option value="dokumentasi">Dokumentasi TI (SOP, Manual & Audit)</option>
+              </select>
+              <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+            </div>  
           </div>
 
           <div>
             <label class="block text-[12.5px] font-medium text-ink mb-1">Terkait Aplikasi</label>
-            <select name="apps_id" x-model="articleData.apps_id" class="w-full text-[13px] bg-base rounded-xl border border-line px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand/30">
-              <option value="">-- Pilih Aplikasi (Opsional) --</option>
-              @foreach($apps as $app)
-                <option value="{{ $app->id }}">{{ $app->nama }}</option>
-              @endforeach
-            </select>
+            <div class="relative">
+              <select name="apps_id" x-model="articleData.apps_id" class="appearance-none w-full text-[13px] bg-base rounded-xl border border-line px-3 py-2.5 pr-8 focus:outline-none focus:ring-2 focus:ring-brand/30">
+                <option value="">-- Pilih Aplikasi (Opsional) --</option>
+                @foreach($apps as $app)
+                  <option value="{{ $app->id }}">{{ $app->nama }}</option>
+                @endforeach
+              </select>
+              <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+            </div>  
           </div>
         </div>
 
@@ -392,12 +398,15 @@
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-[12.5px] font-medium text-ink mb-1">Kategori Masalah / Topik</label>
-            <select name="trouble_category_id" x-model="articleData.trouble_category_id" class="w-full text-[13px] bg-base rounded-xl border border-line px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand/30">
-              <option value="">-- Pilih Kategori (Opsional) --</option>
-              @foreach($categories as $cat)
-                <option value="{{ $cat->id }}">{{ $cat->nama }}</option>
-              @endforeach
-            </select>
+            <div class="relative">
+              <select name="trouble_category_id" x-model="articleData.trouble_category_id" class="appearance-none w-full text-[13px] bg-base rounded-xl border border-line px-3 py-2.5 pr-8 focus:outline-none focus:ring-2 focus:ring-brand/30">
+                <option value="">-- Pilih Kategori (Opsional) --</option>
+                @foreach($categories as $cat)
+                  <option value="{{ $cat->id }}">{{ $cat->nama }}</option>
+                @endforeach
+              </select>
+              <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
           </div>
 
           <div>

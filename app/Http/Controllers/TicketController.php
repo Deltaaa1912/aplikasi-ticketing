@@ -166,7 +166,8 @@ class TicketController extends Controller
         }
 
         $validated = $request->validate([
-            'user_id' => 'required|uuid',
+            'user_id' => 'nullable|uuid|exists:users,id',
+            'nama_pelapor' => 'nullable|string|max:255',
             'apps_id' => 'required|uuid',
             'trouble_category_id' => 'required|uuid',
             'feature_id' => 'nullable|uuid',
@@ -176,6 +177,24 @@ class TicketController extends Controller
             'pic_id' => 'nullable|uuid',
             'description' => 'required|string',
         ]);
+
+        $userId = $validated['user_id'] ?? null;
+        if (!$userId) {
+            $namaInput = trim($request->input('nama_pelapor') ?? '');
+            if ($namaInput === '') {
+                return redirect()->back()->withInput()->with('error', 'Nama Pelapor / User wajib diisi!');
+            }
+            $existingUser = \App\Models\User::where('nama', 'LIKE', $namaInput)->first();
+            if (!$existingUser) {
+                $existingUser = \App\Models\User::create([
+                    'nama' => $namaInput,
+                    'email' => null,
+                    'password' => \Illuminate\Support\Facades\Hash::make(\Illuminate\Support\Str::random(32)),
+                    'role' => 'user',
+                ]);
+            }
+            $userId = $existingUser->id;
+        }
 
         $slaPolicy = SlaPolicy::where('priority', $validated['priority'])->first();
         
@@ -213,7 +232,7 @@ class TicketController extends Controller
 
         $ticket = Ticket::create([
             'ticket_number' => $ticketNumber,
-            'user_id' => $validated['user_id'],
+            'user_id' => $userId,
             'pic_id' => $selectedPicId,
             'trouble_category_id' => $validated['trouble_category_id'],
             'apps_id' => $validated['apps_id'],
@@ -232,7 +251,7 @@ class TicketController extends Controller
             'ticket_id' => $ticket->id,
             'old_status' => null,
             'new_status' => 'open',
-            'changed_by' => $validated['user_id'],
+            'changed_by' => $userId,
             'note' => 'Tiket baru dibuat',
             'created_at' => Carbon::now(),
         ]);
@@ -284,13 +303,18 @@ class TicketController extends Controller
 
                 // Cari Pic ID pengguna ini yang sesuai dengan aplikasi tiket ini
                 $picRecord = Pic::where('user_id', $user->id)
+                    ->where('status_aktif', true)
                     ->where(function ($q) use ($ticket) {
                         $q->where('apps_id', $ticket->apps_id)->orWhereNull('apps_id');
                     })
-                    ->first() ?? Pic::where('user_id', $user->id)->first();
+                    ->first();
 
                 if (!$picRecord && $user->role === 'pic') {
-                    return ['success' => false, 'code' => 403, 'message' => 'Anda tidak terdaftar sebagai PIC untuk aplikasi tiket ini.'];
+                    return ['success' => false, 'code' => 403, 'message' => 'Akses Ditolak! Anda tidak terdaftar sebagai PIC untuk aplikasi tiket ini, sehingga tidak dapat melakukan Claim Task.'];
+                }
+
+                if (!$picRecord) {
+                    $picRecord = Pic::where('user_id', $user->id)->first();
                 }
 
                 $picIdToAssign = $picRecord?->id;
