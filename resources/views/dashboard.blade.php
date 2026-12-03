@@ -9,6 +9,15 @@
      x-data="{
         online: {{ auth()->user()?->is_online ? 'true' : 'false' }},
         broadcastList: {{ json_encode($broadcastTickets) }},
+        broadcastPriorityFilter: 'all',
+        get filteredBroadcastList() {
+            if (this.broadcastPriorityFilter === 'all') return this.broadcastList;
+            return this.broadcastList.filter(bt => (bt.priority || '').toLowerCase() === this.broadcastPriorityFilter);
+        },
+        countBroadcastByPriority(pri) {
+            if (pri === 'all') return this.broadcastList.length;
+            return this.broadcastList.filter(bt => (bt.priority || '').toLowerCase() === pri).length;
+        },
         myTickets: {{ json_encode($picTickets) }},
         assignedCount: {{ $picAssignedCount }},
         handlingCount: {{ $picHandlingCount }},
@@ -163,7 +172,7 @@
       <button @click="toast.show = false" class="ml-2 opacity-70 hover:opacity-100 font-bold">✕</button>
     </div>
     
-    <div class="flex items-center justify-between flex-wrap gap-2">
+    <div class="flex items-center justify-between flex-wrap gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
           <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="M160-200v-80h80v-280q0-83 50-147.5T420-792v-28q0-25 17.5-42.5T480-880q25 0 42.5 17.5T540-820v28q80 20 130 84.5T720-560v280h80v80H160Zm320-300Zm0 420q-33 0-56.5-23.5T400-160h160q0 33-23.5 56.5T480-80ZM320-280h320v-280q0-66-47-113t-113-47q-66 0-113 47t-47 113v280Z"/></svg>
@@ -176,27 +185,60 @@
           <p class="text-[12.5px] text-inksub mt-0.5">Tiket baru di-broadcast ke seluruh PIC yang sedang <strong>Online</strong> pada aplikasi ini. Klik <strong>Klaim Task</strong> untuk mengambil tiket ke tugas Anda!</p>
         </div>
       </div>
+
+      <!-- FILTER PRIORITAS BROADCAST -->
+      <div class="flex items-center gap-1.5 flex-wrap text-[11.5px]" x-show="broadcastList.length > 0">
+        <button type="button" @click="broadcastPriorityFilter = 'all'"
+                class="px-2.5 py-1 rounded-lg font-semibold transition border"
+                :class="broadcastPriorityFilter === 'all' ? 'bg-navy text-white border-navy shadow-sm' : 'bg-surface text-inksub border-line hover:bg-base'">
+          Semua (<span x-text="countBroadcastByPriority('all')"></span>)
+        </button>
+        <button type="button" @click="broadcastPriorityFilter = 'urgent'"
+                class="px-2.5 py-1 rounded-lg font-semibold transition border inline-flex items-center gap-1.5"
+                :class="broadcastPriorityFilter === 'urgent' ? 'bg-red-600 text-white border-red-600 shadow-sm' : 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100'">
+          <span class="w-1.5 h-1.5 rounded-full" :class="broadcastPriorityFilter === 'urgent' ? 'bg-white' : 'bg-red-500'"></span>
+          <span>Urgent (<span x-text="countBroadcastByPriority('urgent')"></span>)</span>
+        </button>
+        <button type="button" @click="broadcastPriorityFilter = 'high'"
+                class="px-2.5 py-1 rounded-lg font-semibold transition border inline-flex items-center gap-1.5"
+                :class="broadcastPriorityFilter === 'high' ? 'bg-amber-500 text-white border-amber-500 shadow-sm' : 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'">
+          <span class="w-1.5 h-1.5 rounded-full" :class="broadcastPriorityFilter === 'high' ? 'bg-white' : 'bg-amber-500'"></span>
+          <span>High (<span x-text="countBroadcastByPriority('high')"></span>)</span>
+        </button>
+        <button type="button" @click="broadcastPriorityFilter = 'medium'"
+                class="px-2.5 py-1 rounded-lg font-semibold transition border inline-flex items-center gap-1.5"
+                :class="broadcastPriorityFilter === 'medium' ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100'">
+          <span class="w-1.5 h-1.5 rounded-full" :class="broadcastPriorityFilter === 'medium' ? 'bg-white' : 'bg-blue-500'"></span>
+          <span>Medium (<span x-text="countBroadcastByPriority('medium')"></span>)</span>
+        </button>
+        <button type="button" @click="broadcastPriorityFilter = 'low'"
+                class="px-2.5 py-1 rounded-lg font-semibold transition border inline-flex items-center gap-1.5"
+                :class="broadcastPriorityFilter === 'low' ? 'bg-gray-600 text-white border-gray-600 shadow-sm' : 'bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200'">
+          <span class="w-1.5 h-1.5 rounded-full" :class="broadcastPriorityFilter === 'low' ? 'bg-white' : 'bg-gray-400'"></span>
+          <span>Low (<span x-text="countBroadcastByPriority('low')"></span>)</span>
+        </button>
+      </div>
     </div>
 
-    <template x-if="broadcastList.length > 0">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-1">
-        <template x-for="bt in broadcastList" :key="bt.id">
-          <div class="bg-surface border border-amber-500/40 hover:border-amber-500 rounded-xl p-4 space-y-3 transition-colors duration-200 relative flex flex-col justify-between">
-            <div class="space-y-2">
+    <template x-if="filteredBroadcastList.length > 0">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 items-stretch gap-3.5 pt-1 max-h-[410px] overflow-y-auto pr-1.5 [scrollbar-width:thin] [scrollbar-color:#e2e8f0_transparent] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-300">
+        <template x-for="bt in filteredBroadcastList" :key="bt.id">
+          <div class="bg-surface border border-amber-500/40 hover:border-amber-500 rounded-xl p-4 space-y-3 transition-colors duration-200 relative flex flex-col justify-between min-w-0">
+            <div class="space-y-2 min-w-0">
               <div class="flex items-center justify-between gap-2 border-b border-line pb-2">
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 text-[10.5px] font-bold rounded bg-amber-500/20 text-amber-600 border border-amber-500/30 font-mono" x-text="bt.ticket_number"></span>
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="px-2 py-0.5 text-[10.5px] font-bold rounded bg-amber-500/20 text-amber-600 border border-amber-500/30 font-mono shrink-0" x-text="bt.ticket_number"></span>
                   <span class="text-[12px] font-bold text-ink truncate max-w-[120px]" x-text="bt.app ? bt.app.nama : 'Semua App'"></span>
                 </div>
-                <span class="text-[10.5px] px-2 py-0.5 rounded inline-flex items-center gap-1.5"
+                <span class="text-[10.5px] px-2 py-0.5 rounded inline-flex items-center gap-1.5 shrink-0"
                       :class="getPriorityBadgeClass(bt.priority)">
                   <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="getPriorityDotClass(bt.priority)"></span>
                   <span x-text="(bt.priority || '').toUpperCase()"></span>
                 </span>
               </div>
 
-              <div class="space-y-1">
-                <div class="text-[12.5px] font-medium text-ink line-clamp-2 leading-relaxed" :title="bt.description" x-text="bt.description"></div>
+              <div class="space-y-1 min-w-0">
+                <div class="text-[12.5px] font-medium text-ink line-clamp-2 leading-relaxed break-words [overflow-wrap:anywhere]" :title="bt.description" x-text="bt.description"></div>
                 <div class="flex items-center gap-3 text-[11.5px] text-inksub pt-1 flex-wrap">
                   <span class="inline-flex items-center gap-1">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-inksub">
@@ -237,6 +279,12 @@
             </div>
           </div>
         </template>
+      </div>
+    </template>
+
+    <template x-if="broadcastList.length > 0 && filteredBroadcastList.length === 0">
+      <div class="p-4 text-center text-[12.5px] text-inksub bg-surface/80 rounded-xl border border-dashed border-amber-500/30">
+        Tidak ada tiket broadcast dengan prioritas <strong class="uppercase" x-text="broadcastPriorityFilter"></strong>.
       </div>
     </template>
 
@@ -674,6 +722,7 @@
               {{ number_format($appRate['total_tickets'], 0, ',', '.') }} tiket ditangani • <strong class="text-ink">{{ number_format($appRate['rated_count'], 0, ',', '.') }}</strong> dirating
             </div>
           </div>
+
           <div class="text-right shrink-0">
             @if($appRate['avg_rating'] !== null)
               <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 font-bold text-[12.5px]">

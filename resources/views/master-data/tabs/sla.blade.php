@@ -70,9 +70,13 @@
                                 {{ $sla->status_aktif ?? true ? 'Aktif' : 'Non-aktif' }}
                             </span>
                         </td>
-                        <td class="px-5 py-3.5 text-right space-x-1 whitespace-nowrap">
-                            <button @click="openEditModal('sla', {{ json_encode($sla) }})" class="px-2.5 py-1 text-[12px] border border-line rounded-md hover:bg-base font-medium">Edit</button>
-                            <button @click="confirmDelete('{{ route('master-data.sla.destroy', $sla->id) }}', 'SLA Prioritas {{ ucfirst($sla->priority) }}')" class="px-2.5 py-1 text-[12px] border border-critsoft text-crit rounded-md hover:bg-critsoft transition font-medium">Hapus</button>
+                        <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                            @include('master-data.partials.action-menu', [
+                                'editType' => 'sla',
+                                'editItem' => $sla,
+                                'deleteUrl' => route('master-data.sla.destroy', $sla->id),
+                                'deleteName' => 'SLA Prioritas ' . ucfirst($sla->priority),
+                            ])
                         </td>
                     </tr>
                     @empty

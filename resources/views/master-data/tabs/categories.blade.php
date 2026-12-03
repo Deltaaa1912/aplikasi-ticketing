@@ -69,9 +69,13 @@
                                 {{ implode(' ', $catParts) }}
                             </span>
                         </td>
-                        <td class="px-5 py-3.5 text-right space-x-1 whitespace-nowrap">
-                            <button @click="openEditModal('cat', {{ json_encode($cat) }})" class="px-2.5 py-1 text-[12px] border border-line rounded-md hover:bg-base font-medium">Edit</button>
-                            <button @click="confirmDelete('{{ route('master-data.category.destroy', $cat->id) }}', '{{ $cat->nama }}')" class="px-2.5 py-1 text-[12px] border border-critsoft text-crit rounded-md hover:bg-critsoft transition font-medium">Hapus</button>
+                        <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                            @include('master-data.partials.action-menu', [
+                                'editType' => 'cat',
+                                'editItem' => $cat,
+                                'deleteUrl' => route('master-data.category.destroy', $cat->id),
+                                'deleteName' => $cat->nama,
+                            ])
                         </td>
                     </tr>
                     @empty

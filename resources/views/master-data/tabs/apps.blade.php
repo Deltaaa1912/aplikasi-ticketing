@@ -44,13 +44,13 @@
                         :class="expandedAppId === '{{ $app->id }}' ? 'bg-brandsoft/30' : ''">
                         <td class="px-4 py-3.5 text-center font-medium text-inksub text-[12px]">{{ $loop->iteration }}</td>
                         <td class="px-5 py-3.5">
-                            <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-3 max-w-[260px] sm:max-w-[300px]">
                                 <div class="w-8 h-8 rounded-lg bg-brandsoft text-brand flex items-center justify-center font-display font-bold text-[12px] shrink-0">
                                     {{ strtoupper(substr($app->nama, 0, 2)) }}
                                 </div>
-                                <div>
-                                    <div class="font-semibold text-ink font-display text-[14px] flex items-center gap-1.5">
-                                        <span>{{ $app->nama }}</span>
+                                <div class="min-w-0 flex-1">
+                                    <div class="font-semibold text-ink font-display text-[14px] flex items-center gap-1.5 min-w-0">
+                                        <span class="truncate" title="{{ $app->nama }}">{{ $app->nama }}</span>
                                         <svg class="w-3.5 h-3.5 text-brand transition-transform duration-200 shrink-0"
                                              :class="expandedAppId === '{{ $app->id }}' ? 'rotate-180' : ''"
                                              viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
@@ -87,9 +87,13 @@
                                 {{ $app->status_aktif ?? true ? 'Aktif' : 'Non-aktif' }}
                             </span>
                         </td>
-                        <td class="px-5 py-3.5 text-right space-x-1 whitespace-nowrap" @click.stop>
-                            <button @click="openEditModal('app', {{ json_encode($app) }})" class="px-2.5 py-1 text-[12px] border border-line rounded-md hover:bg-base font-medium">Edit</button>
-                            <button @click="confirmDelete('{{ route('master-data.app.destroy', $app->id) }}', '{{ $app->nama }}')" class="px-2.5 py-1 text-[12px] border border-critsoft text-crit rounded-md hover:bg-critsoft transition font-medium">Hapus</button>
+                        <td class="px-5 py-3.5 text-right whitespace-nowrap" @click.stop>
+                            @include('master-data.partials.action-menu', [
+                                'editType' => 'app',
+                                'editItem' => $app,
+                                'deleteUrl' => route('master-data.app.destroy', $app->id),
+                                'deleteName' => $app->nama,
+                            ])
                         </td>
                     </tr>
                     <!-- EXPANDABLE ROW DETAIL DESKRIPSI SAAT DIKLIK -->

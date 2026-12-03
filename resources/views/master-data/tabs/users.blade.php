@@ -112,12 +112,15 @@
                         <td class="px-5 py-3.5 text-inksub text-[12px] whitespace-nowrap font-mono">
                             {{ $user->last_login_at ? $user->last_login_at->format('d M Y, H:i') : 'Belum Login' }}
                         </td>
-                        <td class="px-5 py-3.5 text-right space-x-1 whitespace-nowrap">
-                            <button @click="openEditModal('user', {{ json_encode($user) }})" class="px-2.5 py-1 text-[12px] border border-line rounded-md hover:bg-base" title="Edit User">Edit</button>
-                            
-                            <button type="button" @click="resetPassword('{{ route('master-data.user.reset-password', $user->id) }}', '{{ $user->nama }}')" class="px-2.5 py-1 text-[12px] border border-warnsoft text-warn rounded-md hover:bg-warnsoft transition font-medium" title="Reset Password ke 12345678">Reset Pass</button>
-
-                            <button @click="confirmDelete('{{ route('master-data.user.destroy', $user->id) }}', '{{ $user->nama }}')" class="px-2.5 py-1 text-[12px] border border-critsoft text-crit rounded-md hover:bg-critsoft transition" title="Hapus User">Hapus</button>
+                        <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                            @include('master-data.partials.action-menu', [
+                                'editType' => 'user',
+                                'editItem' => $user,
+                                'resetUrl' => route('master-data.user.reset-password', $user->id),
+                                'resetName' => $user->nama,
+                                'deleteUrl' => route('master-data.user.destroy', $user->id),
+                                'deleteName' => $user->nama,
+                            ])
                         </td>
                     </tr>
                     @empty
@@ -197,10 +200,13 @@
                         <td class="px-5 py-3.5 text-inksub text-[12px] whitespace-nowrap font-mono">
                             Tidak Ada Akses Login
                         </td>
-                        <td class="px-5 py-3.5 text-right space-x-1 whitespace-nowrap">
-                            <button @click="openEditModal('user', {{ json_encode($user) }})" class="px-2.5 py-1 text-[12px] border border-line rounded-md hover:bg-base" title="Edit User">Edit</button>
-
-                            <button @click="confirmDelete('{{ route('master-data.user.destroy', $user->id) }}', '{{ $user->nama }}')" class="px-2.5 py-1 text-[12px] border border-critsoft text-crit rounded-md hover:bg-critsoft transition" title="Hapus User">Hapus</button>
+                        <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                            @include('master-data.partials.action-menu', [
+                                'editType' => 'user',
+                                'editItem' => $user,
+                                'deleteUrl' => route('master-data.user.destroy', $user->id),
+                                'deleteName' => $user->nama,
+                            ])
                         </td>
                     </tr>
                     @empty

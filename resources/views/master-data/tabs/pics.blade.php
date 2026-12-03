@@ -24,28 +24,94 @@
                         <th class="px-4 py-3 font-medium text-center w-12">No.</th>
                         <th class="px-5 py-3 font-medium text-left">Nama PIC</th>
                         <th class="px-5 py-3 font-medium text-left">Aplikasi</th>
+                        <th class="px-5 py-3 font-medium text-left">Skill</th>
                         <th class="px-5 py-3 font-medium text-left">Status</th>
                         <th class="px-5 py-3 font-medium text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line">
                     @forelse($pics as $pic)
-                    <tr x-show="matchesSearch(picSearch, {{ json_encode($pic->user->nama ?? '') }}, {{ json_encode($pic->user->email ?? '') }}, {{ json_encode($pic->app->nama ?? 'Semua Aplikasi') }})"
+                    <tr x-show="matchesSearch(picSearch, {{ json_encode($pic->user->nama ?? '') }}, {{ json_encode($pic->user->email ?? '') }}, {{ json_encode($pic->user->nip ?? '') }}, {{ json_encode($pic->user->no_wa ?? '') }}, {{ json_encode($pic->app->nama ?? 'Semua Aplikasi') }}, {{ json_encode(implode(' ', $pic->skills ?? [])) }})"
                         class="hover:bg-base/50 transition">
                         <td class="px-4 py-3.5 text-center font-medium text-inksub text-[12px]">{{ $loop->iteration }}</td>
                         <td class="px-5 py-3.5">
                             <div class="flex items-center gap-2.5">
-                                <div class="w-8 h-8 rounded-full bg-brand/15 text-brand flex items-center justify-center text-[12px] font-semibold">
+                                <div class="w-8 h-8 rounded-full bg-brand/15 text-brand flex items-center justify-center text-[12px] font-semibold shrink-0">
                                     {{ strtoupper(substr($pic->user->nama ?? 'P', 0, 2)) }}
                                 </div>
                                 <div>
                                     <div class="font-medium text-ink">{{ $pic->user->nama ?? '-' }}</div>
                                     <div class="text-[11.5px] text-inksub font-mono">{{ $pic->user->email ?? '' }}</div>
+                                    @if(!empty($pic->user->nip) || !empty($pic->user->no_wa))
+                                    <div class="text-[11px] text-inksub font-mono mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                        @if(!empty($pic->user->nip))
+                                            <span>NIP: {{ $pic->user->nip }}</span>
+                                        @endif
+                                        @if(!empty($pic->user->no_wa))
+                                            <span>WA: {{ $pic->user->no_wa }}</span>
+                                        @endif
+                                    </div>
+                                    @endif
                                 </div>
                             </div>
                         </td>
-                        <td class="px-5 py-3.5">
-                            <span class="px-2.5 py-0.5 bg-brandsoft text-brand text-[12px] font-medium rounded-full">{{ $pic->app->nama ?? 'Semua Aplikasi' }}</span>
+                        <td class="px-5 py-3.5 max-w-[200px]">
+                            <span class="inline-block max-w-full truncate px-2.5 py-0.5 bg-brandsoft text-brand text-[12px] font-medium rounded-full align-middle" title="{{ $pic->app->nama ?? 'Semua Aplikasi' }}">{{ $pic->app->nama ?? 'Semua Aplikasi' }}</span>
+                        </td>
+                        <td class="px-5 py-3.5 whitespace-nowrap">
+                            @php
+                                $allSkills = is_array($pic->skills) ? array_values(array_filter($pic->skills)) : [];
+                                $visibleSkills = array_slice($allSkills, 0, 2);
+                                $extraCount = count($allSkills) - count($visibleSkills);
+                            @endphp
+                            @if(!empty($allSkills))
+                                <div class="flex items-center gap-1"
+                                     x-data="{
+                                        showAll: false,
+                                        pinned: false,
+                                        top: 0,
+                                        left: 0,
+                                        positionPopover() {
+                                            if (!this.$refs.plusBadge) return;
+                                            const rect = this.$refs.plusBadge.getBoundingClientRect();
+                                            const popH = 140;
+                                            const openUp = (window.innerHeight - rect.bottom) < (popH + 12);
+                                            this.top = openUp ? (rect.top - popH - 6) : (rect.bottom + 6);
+                                            this.left = Math.min(window.innerWidth - 272, Math.max(8, rect.left));
+                                        }
+                                     }"
+                                     @scroll.window="showAll = false; pinned = false">
+                                    @foreach($visibleSkills as $sk)
+                                        <span class="inline-block max-w-[115px] truncate px-2 py-0.5 bg-base border border-line text-ink text-[11px] font-medium rounded-full" title="{{ $sk }}">{{ $sk }}</span>
+                                    @endforeach
+                                    @if($extraCount > 0)
+                                        <button type="button"
+                                                x-ref="plusBadge"
+                                                @mouseenter="positionPopover(); showAll = true"
+                                                @mouseleave="if (!pinned) showAll = false"
+                                                @click.stop="positionPopover(); pinned = !pinned; showAll = pinned"
+                                                @click.outside="pinned = false; showAll = false"
+                                                class="inline-flex items-center px-2 py-0.5 bg-brandsoft text-brand text-[11px] font-semibold rounded-full hover:bg-brand/20 transition cursor-pointer">
+                                            +{{ $extraCount }}
+                                        </button>
+                                        <div x-show="showAll"
+                                             x-cloak
+                                             @mouseenter="showAll = true"
+                                             @mouseleave="if (!pinned) showAll = false"
+                                             :style="`position: fixed; top: ${top}px; left: ${left}px;`"
+                                             class="w-64 bg-surface border border-line rounded-xl shadow-xl p-3 z-[60]">
+                                            <div class="text-[11px] font-semibold text-inksub uppercase tracking-wide mb-2">Semua Skill ({{ count($allSkills) }})</div>
+                                            <div class="flex flex-wrap gap-1.5 whitespace-normal">
+                                                @foreach($allSkills as $sk)
+                                                    <span class="inline-block px-2 py-0.5 bg-base border border-line text-ink text-[11px] font-medium rounded-full">{{ $sk }}</span>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            @else
+                                <span class="text-inksub text-[12px]">-</span>
+                            @endif
                         </td>
                         <td class="px-5 py-3.5 whitespace-nowrap">
                             @if(!$pic->status_aktif || ($pic->user && !$pic->user->status_aktif))
@@ -65,18 +131,22 @@
                                 </span>
                             @endif
                         </td>
-                        <td class="px-5 py-3.5 text-right space-x-1 whitespace-nowrap">
+                        <td class="px-5 py-3.5 text-right whitespace-nowrap">
                             @php
                                 $picPayload = $pic->toArray();
                                 $picPayload['status_aktif'] = (int)$pic->status_aktif;
                             @endphp
-                            <button @click="openEditModal('pic', {{ json_encode($picPayload) }})" class="px-2.5 py-1 text-[12px] border border-line rounded-md hover:bg-base font-medium">Edit</button>
-                            <button @click="confirmDelete('{{ route('master-data.pic.destroy', $pic->id) }}', '{{ $pic->user->nama ?? 'PIC' }}')" class="px-2.5 py-1 text-[12px] border border-critsoft text-crit rounded-md hover:bg-critsoft transition font-medium">Hapus</button>
+                            @include('master-data.partials.action-menu', [
+                                'editType' => 'pic',
+                                'editItem' => $picPayload,
+                                'deleteUrl' => route('master-data.pic.destroy', $pic->id),
+                                'deleteName' => $pic->user->nama ?? 'PIC',
+                            ])
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" class="px-5 py-6 text-center text-inksub">Belum ada data PIC.</td>
+                        <td colspan="6" class="px-5 py-6 text-center text-inksub">Belum ada data PIC.</td>
                     </tr>
                     @endforelse
                 </tbody>

@@ -34,9 +34,11 @@
                     <tr x-show="matchesSearch(featureSearch, {{ json_encode($feat->feature) }}, {{ json_encode($feat->app->nama ?? '') }}, {{ json_encode($feat->deskripsi_fitur ?? '') }})"
                         class="hover:bg-base/50 transition">
                         <td class="px-4 py-3.5 text-center font-medium text-inksub text-[12px]">{{ $loop->iteration }}</td>
-                        <td class="px-5 py-3.5 font-semibold text-ink">{{ $feat->feature }}</td>
-                        <td class="px-5 py-3.5">
-                            <span class="px-2.5 py-0.5 bg-brandsoft text-brand text-[12px] font-medium rounded-full">{{ $feat->app->nama ?? '-' }}</span>
+                        <td class="px-5 py-3.5 font-semibold text-ink max-w-[240px]">
+                            <div class="truncate" title="{{ $feat->feature }}">{{ $feat->feature }}</div>
+                        </td>
+                        <td class="px-5 py-3.5 max-w-[200px]">
+                            <span class="inline-block max-w-full truncate px-2.5 py-0.5 bg-brandsoft text-brand text-[12px] font-medium rounded-full align-middle" title="{{ $feat->app->nama ?? '-' }}">{{ $feat->app->nama ?? '-' }}</span>
                         </td>
                         <td class="px-5 py-3.5 text-inksub max-w-xs truncate">{{ $feat->deskripsi_fitur ?? '-' }}</td>
                         <td class="px-5 py-3.5 whitespace-nowrap">
@@ -45,9 +47,13 @@
                                 {{ $feat->status_aktif ?? true ? 'Aktif' : 'Non-aktif' }}
                             </span>
                         </td>
-                        <td class="px-5 py-3.5 text-right space-x-1 whitespace-nowrap">
-                            <button @click="openEditModal('feat', {{ json_encode($feat) }})" class="px-2.5 py-1 text-[12px] border border-line rounded-md hover:bg-base font-medium">Edit</button>
-                            <button @click="confirmDelete('{{ route('master-data.feature.destroy', $feat->id) }}', '{{ $feat->feature }}')" class="px-2.5 py-1 text-[12px] border border-critsoft text-crit rounded-md hover:bg-critsoft transition font-medium">Hapus</button>
+                        <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                            @include('master-data.partials.action-menu', [
+                                'editType' => 'feat',
+                                'editItem' => $feat,
+                                'deleteUrl' => route('master-data.feature.destroy', $feat->id),
+                                'deleteName' => $feat->feature,
+                            ])
                         </td>
                     </tr>
                     @empty

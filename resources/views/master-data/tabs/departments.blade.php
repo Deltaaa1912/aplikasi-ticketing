@@ -35,9 +35,13 @@
                     <td class="px-5 py-3.5">
                         <span class="px-2.5 py-0.5 bg-brandsoft text-brand text-[12px] font-medium rounded-full">{{ $dept->users_count }} user</span>
                     </td>
-                    <td class="px-5 py-3.5 text-right space-x-1">
-                        <button @click="openEditModal('dept', {{ json_encode($dept) }})" class="px-2.5 py-1 text-[12px] border border-line rounded-md hover:bg-base">Edit</button>
-                        <button @click="confirmDelete('{{ route('master-data.department.destroy', $dept->id) }}', '{{ $dept->nama }}')" class="px-2.5 py-1 text-[12px] border border-critsoft text-crit rounded-md hover:bg-critsoft transition">Hapus</button>
+                    <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                        @include('master-data.partials.action-menu', [
+                            'editType' => 'dept',
+                            'editItem' => $dept,
+                            'deleteUrl' => route('master-data.department.destroy', $dept->id),
+                            'deleteName' => $dept->nama,
+                        ])
                     </td>
                 </tr>
                 @empty

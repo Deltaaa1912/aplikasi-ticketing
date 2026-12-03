@@ -164,7 +164,7 @@
         <select name="category_id" onchange="this.form.submit()" class="appearance-none w-full sm:w-[150px] shrink-0 text-[13px] bg-base border border-line rounded-xl px-2.5 py-2 pr-8 text-ink focus:outline-none focus:ring-2 focus:ring-brand/30 truncate">
           <option value="all">Semua kategori</option>
           @foreach($categories as $cat)
-            <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->nama }}</option>
+            <option value="{{ $cat->id }}" title="{{ $cat->nama }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>{{ \Illuminate\Support\Str::limit($cat->nama, 40) }}</option>
           @endforeach
         </select>
         <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
@@ -175,7 +175,7 @@
         <select name="app_id" onchange="this.form.submit()" class="appearance-none w-full sm:w-[150px] shrink-0 text-[13px] bg-base border border-line rounded-xl px-2.5 py-2 pr-8 text-ink focus:outline-none focus:ring-2 focus:ring-brand/30 truncate">
           <option value="all">Semua apps</option>
           @foreach($apps as $app)
-            <option value="{{ $app->id }}" {{ request('app_id') == $app->id ? 'selected' : '' }}>{{ $app->nama }}</option>
+            <option value="{{ $app->id }}" title="{{ $app->nama }}" {{ request('app_id') == $app->id ? 'selected' : '' }}>{{ \Illuminate\Support\Str::limit($app->nama, 40) }}</option>
           @endforeach
         </select>
         <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
@@ -262,12 +262,12 @@
         </div>
 
         <!-- TITLE -->
-        <h3 class="font-display font-semibold text-[15px] text-ink group-hover:text-brand transition leading-snug mb-1.5">
+        <h3 class="font-display font-semibold text-[15px] text-ink group-hover:text-brand transition leading-snug mb-1.5 break-words [overflow-wrap:anywhere]">
           {{ $article->title }}
         </h3>
 
         <!-- SUMMARY PREVIEW -->
-        <p class="text-[13px] text-inksub line-clamp-2 leading-relaxed mb-4">
+        <p class="text-[13px] text-inksub line-clamp-2 leading-relaxed mb-4 break-words [overflow-wrap:anywhere]">
           {{ $article->summary ?? Str::limit(strip_tags($article->content), 120) }}
         </p>
       </div>
@@ -276,7 +276,7 @@
         <!-- TAG PILLS (APP & CATEGORY & TAGS) -->
         <div class="flex items-center gap-1.5 flex-wrap mb-4">
           @if($article->app)
-            <span class="px-2.5 py-1 bg-base text-inksub rounded-lg text-[11.5px] font-medium border border-line/60">
+            <span class="px-2.5 py-1 bg-base text-inksub rounded-lg text-[11.5px] font-medium border border-line/60 max-w-[200px] truncate" title="{{ $article->app->nama }}">
               {{ $article->app->nama }}
             </span>
           @endif
@@ -386,7 +386,7 @@
               <select name="apps_id" x-model="articleData.apps_id" class="appearance-none w-full text-[13px] bg-base rounded-xl border border-line px-3 py-2.5 pr-8 focus:outline-none focus:ring-2 focus:ring-brand/30">
                 <option value="">-- Pilih Aplikasi (Opsional) --</option>
                 @foreach($apps as $app)
-                  <option value="{{ $app->id }}">{{ $app->nama }}</option>
+                  <option value="{{ $app->id }}" title="{{ $app->nama }}">{{ \Illuminate\Support\Str::limit($app->nama, 45) }}</option>
                 @endforeach
               </select>
               <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
@@ -402,7 +402,7 @@
               <select name="trouble_category_id" x-model="articleData.trouble_category_id" class="appearance-none w-full text-[13px] bg-base rounded-xl border border-line px-3 py-2.5 pr-8 focus:outline-none focus:ring-2 focus:ring-brand/30">
                 <option value="">-- Pilih Kategori (Opsional) --</option>
                 @foreach($categories as $cat)
-                  <option value="{{ $cat->id }}">{{ $cat->nama }}</option>
+                  <option value="{{ $cat->id }}" title="{{ $cat->nama }}">{{ \Illuminate\Support\Str::limit($cat->nama, 45) }}</option>
                 @endforeach
               </select>
               <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
@@ -474,7 +474,7 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
               </button>
             </div>
-            <h2 class="font-display font-bold text-[18px] text-ink leading-snug" x-text="selectedArticle.title"></h2>
+            <h2 class="font-display font-bold text-[18px] text-ink leading-snug break-words [overflow-wrap:anywhere]" x-text="selectedArticle.title"></h2>
             <div class="flex items-center gap-3 text-[12px] text-inksub mt-2">
               <span>Penulis: <strong class="text-ink" x-text="selectedArticle.author_name"></strong></span>
               <span>•</span>
@@ -485,14 +485,14 @@
           </div>
 
           <!-- DETAIL CONTENT BODY -->
-          <div class="p-6 overflow-y-auto space-y-4 flex-1">
+          <div class="p-6 overflow-y-auto overflow-x-hidden space-y-4 flex-1 [scrollbar-width:thin] [scrollbar-color:#e2e8f0_transparent] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-200 [&::-webkit-scrollbar-thumb]:rounded-full">
             <template x-if="selectedArticle.summary">
-              <div class="p-3.5 bg-brandsoft/40 border border-brand/20 rounded-xl text-[13px] text-ink italic leading-relaxed">
+              <div class="p-3.5 bg-brandsoft/40 border border-brand/20 rounded-xl text-[13px] text-ink italic leading-relaxed break-words [overflow-wrap:anywhere]">
                 "<span x-text="selectedArticle.summary"></span>"
               </div>
             </template>
 
-            <div class="text-[13.5px] text-ink leading-relaxed whitespace-pre-line font-body" x-text="selectedArticle.content"></div>
+            <div class="text-[13.5px] text-ink leading-relaxed whitespace-pre-line font-body break-words [overflow-wrap:anywhere]" x-text="selectedArticle.content"></div>
 
             <template x-if="selectedArticle.tags && selectedArticle.tags.length > 0">
               <div class="pt-3 flex items-center gap-1.5 flex-wrap">

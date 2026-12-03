@@ -143,7 +143,7 @@
         <select name="app_id" onchange="this.form.submit()" class="appearance-none w-full sm:w-[170px] shrink-0 text-[13px] border border-line rounded-lg px-2.5 py-2 pr-8 bg-surface hover:border-inksub/40 text-ink truncate">
           <option value="">Semua apps</option>
           @foreach($apps as $app)
-          <option value="{{ $app->id }}" {{ request('app_id') == $app->id ? 'selected' : '' }}>{{ $app->nama }}</option>
+          <option value="{{ $app->id }}" title="{{ $app->nama }}" {{ request('app_id') == $app->id ? 'selected' : '' }}>{{ \Illuminate\Support\Str::limit($app->nama, 45) }}</option>
           @endforeach
         </select>
         <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
@@ -416,7 +416,7 @@
           <!-- RINCIAN DESKRIPSI PELAPOR -->
           <div class="space-y-2">
             <div class="text-[11.5px] font-bold uppercase tracking-wider text-inksub">Rincian Deskripsi Pelapor</div>
-            <div class="p-4 bg-base/60 border border-line rounded-lg text-[13px] text-ink font-medium leading-relaxed italic relative">
+            <div class="p-4 bg-base/60 border border-line rounded-lg text-[13px] text-ink font-medium leading-relaxed italic relative break-words [overflow-wrap:anywhere]">
               <span x-text="`&ldquo;${selectedTicket?.description}&rdquo;`"></span>
             </div>
             <div class="flex items-center justify-between text-[11.5px] text-inksub pt-1 px-1">
@@ -504,7 +504,7 @@
                           <span class="text-inksub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 18 18" height="18px" width="18px" fill="currentColor"><path d="M6.9,17.38q-1.46-0.63-2.55-1.72T2.63,13.1T2,10Q2,8.33 2.63,6.89T4.34,4.34T6.9,2.63T10.01,2t3.1,0.63t2.54,1.72t1.72,2.54T18,10q0,1.65-0.63,3.1t-1.72,2.55t-2.54,1.72T10.01,18T6.9,17.38ZM10,16.5q1.15,0 2.17-0.38t1.85-1.04l-9.1-9.1Q4.25,6.81 3.88,7.83T3.5,10q0,2.71 1.9,4.6T10,16.5Zm5.08-2.48q0.67-0.83 1.04-1.85T16.5,10q0-2.71-1.9-4.6T10,3.5q-1.15,0-2.17,0.38T5.98,4.92l9.1,9.1ZM10,10Z"/></svg></span>
                           <span>Pesan ini telah dihapus</span>
                         </div>
-                        <div x-show="!msg.is_deleted_for_all && msg.message" class="text-[13px] whitespace-pre-wrap leading-relaxed pt-1 font-mono text-amber-950" x-text="msg.message"></div>
+                        <div x-show="!msg.is_deleted_for_all && msg.message" class="text-[13px] whitespace-pre-wrap break-words [overflow-wrap:anywhere] leading-relaxed pt-1 font-mono text-amber-950" x-text="msg.message"></div>
                         <template x-if="msg.attachment_url">
                           <div class="pt-2">
                             <template x-if="msg.is_image">
@@ -560,7 +560,7 @@
                           <span class="text-inksub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 18 18" height="18px" width="18px" fill="currentColor"><path d="M6.9,17.38q-1.46-0.63-2.55-1.72T2.63,13.1T2,10Q2,8.33 2.63,6.89T4.34,4.34T6.9,2.63T10.01,2t3.1,0.63t2.54,1.72t1.72,2.54T18,10q0,1.65-0.63,3.1t-1.72,2.55t-2.54,1.72T10.01,18T6.9,17.38ZM10,16.5q1.15,0 2.17-0.38t1.85-1.04l-9.1-9.1Q4.25,6.81 3.88,7.83T3.5,10q0,2.71 1.9,4.6T10,16.5Zm5.08-2.48q0.67-0.83 1.04-1.85T16.5,10q0-2.71-1.9-4.6T10,3.5q-1.15,0-2.17,0.38T5.98,4.92l9.1,9.1ZM10,10Z"/></svg></span>
                           <span>Pesan ini telah dihapus</span>
                         </div>
-                        <div x-show="!msg.is_deleted_for_all && msg.message" class="text-[13px] whitespace-pre-wrap leading-relaxed pt-1" x-text="msg.message"></div>
+                        <div x-show="!msg.is_deleted_for_all && msg.message" class="text-[13px] whitespace-pre-wrap break-words [overflow-wrap:anywhere] leading-relaxed pt-1" x-text="msg.message"></div>
                         <template x-if="msg.attachment_url">
                           <div class="pt-2">
                             <template x-if="msg.is_image">
@@ -622,7 +622,7 @@
                           <span class="text-inksub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 18 18" height="18px" width="18px" fill="currentColor"><path d="M6.9,17.38q-1.46-0.63-2.55-1.72T2.63,13.1T2,10Q2,8.33 2.63,6.89T4.34,4.34T6.9,2.63T10.01,2t3.1,0.63t2.54,1.72t1.72,2.54T18,10q0,1.65-0.63,3.1t-1.72,2.55t-2.54,1.72T10.01,18T6.9,17.38ZM10,16.5q1.15,0 2.17-0.38t1.85-1.04l-9.1-9.1Q4.25,6.81 3.88,7.83T3.5,10q0,2.71 1.9,4.6T10,16.5Zm5.08-2.48q0.67-0.83 1.04-1.85T16.5,10q0-2.71-1.9-4.6T10,3.5q-1.15,0-2.17,0.38T5.98,4.92l9.1,9.1ZM10,10Z"/></svg></span>
                           <span>Pesan ini telah dihapus</span>
                         </div>
-                        <div x-show="!msg.is_deleted_for_all && msg.message" class="text-[13px] whitespace-pre-wrap leading-relaxed pt-1" x-text="msg.message"></div>
+                        <div x-show="!msg.is_deleted_for_all && msg.message" class="text-[13px] whitespace-pre-wrap break-words [overflow-wrap:anywhere] leading-relaxed pt-1" x-text="msg.message"></div>
                         <template x-if="msg.attachment_url">
                           <div class="pt-2">
                             <template x-if="msg.is_image">
@@ -1055,7 +1055,7 @@
               <select name="apps_id" x-model="createForm.apps_id" @change="createForm.feature_id = ''; createForm.pic_id = ''" required class="appearance-none w-full px-3 py-2 pr-8 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
                 <option value="">-- Pilih Aplikasi --</option>
                 @foreach($apps as $app)
-                <option value="{{ $app->id }}">{{ $app->nama }}</option>
+                <option value="{{ $app->id }}" title="{{ $app->nama }}">{{ \Illuminate\Support\Str::limit($app->nama, 45) }}</option>
                 @endforeach
               </select>
               <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-900" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
@@ -1068,7 +1068,7 @@
               <select name="feature_id" x-model="createForm.feature_id" :disabled="!createForm.apps_id" class="appearance-none w-full px-3 py-2 pr-8border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none disabled:opacity-50">
                 <option value="">-- Opsional --</option>
                 @foreach($features as $feat)
-                <option value="{{ $feat->id }}" x-show="!createForm.apps_id || '{{ $feat->apps_id }}' == createForm.apps_id">{{ $feat->feature }}</option>
+                <option value="{{ $feat->id }}" title="{{ $feat->feature }}" x-show="!createForm.apps_id || '{{ $feat->apps_id }}' == createForm.apps_id">{{ \Illuminate\Support\Str::limit($feat->feature, 45) }}</option>
                 @endforeach
               </select>
               <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
@@ -1105,7 +1105,7 @@
               " required class="appearance-none w-full px-3 py-2 pr-8 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none">
                 <option value="">-- Pilih Kategori --</option>
                 @foreach($categories as $cat)
-                <option value="{{ $cat->id }}" data-priority="{{ $cat->default_priority ?? 'medium' }}">{{ $cat->nama }}</option>
+                <option value="{{ $cat->id }}" title="{{ $cat->nama }}" data-priority="{{ $cat->default_priority ?? 'medium' }}">{{ \Illuminate\Support\Str::limit($cat->nama, 45) }}</option>
                 @endforeach
               </select>
               <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-900" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
@@ -1294,7 +1294,7 @@
                     <span class="text-inksub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 18 18" height="18px" width="18px" fill="currentColor"><path d="M6.9,17.38q-1.46-0.63-2.55-1.72T2.63,13.1T2,10Q2,8.33 2.63,6.89T4.34,4.34T6.9,2.63T10.01,2t3.1,0.63t2.54,1.72t1.72,2.54T18,10q0,1.65-0.63,3.1t-1.72,2.55t-2.54,1.72T10.01,18T6.9,17.38ZM10,16.5q1.15,0 2.17-0.38t1.85-1.04l-9.1-9.1Q4.25,6.81 3.88,7.83T3.5,10q0,2.71 1.9,4.6T10,16.5Zm5.08-2.48q0.67-0.83 1.04-1.85T16.5,10q0-2.71-1.9-4.6T10,3.5q-1.15,0-2.17,0.38T5.98,4.92l9.1,9.1ZM10,10Z"/></svg></span>
                     <span>Pesan ini telah dihapus</span>
                   </div>
-                  <div x-show="!msg.is_deleted_for_all && msg.message" class="text-[12.5px] whitespace-pre-wrap" x-text="msg.message"></div>
+                  <div x-show="!msg.is_deleted_for_all && msg.message" class="text-[12.5px] whitespace-pre-wrap break-words [overflow-wrap:anywhere]" x-text="msg.message"></div>
                   <template x-if="msg.attachment_url">
                     <div class="pt-1.5">
                       <template x-if="msg.is_image">
@@ -1504,6 +1504,7 @@
         <path d="M15.5,15.63v-3q0-1.04-0.73-1.77T13,10.13H5.88l2.56,2.56L7.38,13.75L3,9.38L7.38,5L8.44,6.06L5.88,8.63H13q1.67,0 2.83,1.17T17,12.63v3H15.5Z"/></svg></span>
       <span>Balas (Reply)</span>
     </button>
+    
     <template x-if="contextMenu.msg?.can_modify && !contextMenu.msg?.is_deleted_for_all">
       <div>
         <button type="button"
@@ -1524,6 +1525,7 @@
         </button>
       </div>
     </template>
+
     <div class="my-1 border-t border-line"></div>
     <button type="button"
             @click="openDeleteModal(contextMenu.msg)"

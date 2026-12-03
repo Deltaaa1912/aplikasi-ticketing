@@ -13,11 +13,13 @@ class Pic extends Model
     protected $fillable = [
         'user_id',
         'apps_id',
+        'skills',
         'status_aktif',
         'diaktifkan',
     ];
 
     protected $casts = [
+        'skills' => 'array',
         'status_aktif' => 'boolean',
         'diaktifkan' => 'boolean',
     ];

@@ -37,6 +37,26 @@ class MasterDataController extends Controller
         $slaPolicies = SlaPolicy::latest()->get();
         $pics = Pic::with(['user', 'app'])->latest()->get();
 
+        $presetSkills = [
+            'Backend / API',
+            'Frontend / UI',
+            'Database / SQL',
+            'Jaringan & VPN',
+            'Server & DevOps',
+            'Keamanan Siber',
+            'Helpdesk & Troubleshooting',
+            'Integrasi Sistem',
+            'Mobile App',
+            'Cloud & Storage',
+        ];
+        $savedSkills = $pics->pluck('skills')->flatten()->filter()->unique()->values()->all();
+        $availableSkills = collect(array_merge($presetSkills, $savedSkills))
+            ->map(fn ($s) => trim((string)$s))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
         return view('master-data.index', compact(
             'activeTab',
             'departments',
@@ -45,7 +65,8 @@ class MasterDataController extends Controller
             'features',
             'categories',
             'slaPolicies',
-            'pics'
+            'pics',
+            'availableSkills'
         ));
     }
 
@@ -388,29 +409,69 @@ class MasterDataController extends Controller
     }
 
     // PIC CRUD
+    private function extractSkills(Request $request): array
+    {
+        $raw = $request->input('skills', []);
+        if (is_string($raw)) {
+            $raw = explode(',', $raw);
+        }
+        if (!is_array($raw)) {
+            return [];
+        }
+        return collect($raw)
+            ->map(fn ($s) => trim((string)$s))
+            ->filter(fn ($s) => $s !== '')
+            ->unique(fn ($s) => mb_strtolower($s))
+            ->values()
+            ->all();
+    }
+
+    private function syncPicContact(User $user, ?string $nip, ?string $noWa): void
+    {
+        $updates = [];
+        if ($nip !== null) {
+            $updates['nip'] = $nip !== '' ? $nip : null;
+        }
+        if ($noWa !== null) {
+            $updates['no_wa'] = $noWa !== '' ? $noWa : null;
+        }
+        if (!empty($updates)) {
+            $user->update($updates);
+        }
+    }
+
     public function storePic(Request $request)
     {
         $validated = $request->validate([
             'user_id' => 'nullable|string',
             'nama_pic' => 'nullable|string|max:255',
             'email_pic' => 'nullable|email|max:255',
+            'nip_pic' => 'nullable|string|max:50',
+            'no_wa_pic' => 'nullable|string|max:30',
             'apps_id' => 'nullable|exists:manajemen_apps,id',
+            'skills' => 'nullable|array',
+            'skills.*' => 'nullable|string|max:80',
             'status_aktif' => 'required|boolean',
         ]);
 
         $userId = $validated['user_id'] ?? null;
         $namaPic = trim($request->input('nama_pic') ?? '');
         $emailPic = trim($request->input('email_pic') ?? '');
+        $nipPic = $request->has('nip_pic') ? trim((string)$request->input('nip_pic', '')) : null;
+        $waPic = $request->has('no_wa_pic') ? trim((string)$request->input('no_wa_pic', '')) : null;
 
-        // Jika user_id sudah dipilih dan email_pic diisi, perbarui email user tersebut jika berubah
-        if ($userId && !empty($emailPic)) {
+        // Jika user_id sudah dipilih dan email_pic/nip/wa diisi, perbarui data user tersebut
+        if ($userId) {
             $selectedUser = User::find($userId);
-            if ($selectedUser && $selectedUser->email !== $emailPic) {
-                $emailTaken = User::withTrashed()->where('email', $emailPic)->where('id', '!=', $userId)->exists();
-                if ($emailTaken) {
-                    return redirect()->back()->withInput()->with('error', "Email {$emailPic} sudah digunakan oleh akun pengguna lain.");
+            if ($selectedUser) {
+                if (!empty($emailPic) && $selectedUser->email !== $emailPic) {
+                    $emailTaken = User::withTrashed()->where('email', $emailPic)->where('id', '!=', $userId)->exists();
+                    if ($emailTaken) {
+                        return redirect()->back()->withInput()->with('error', "Email {$emailPic} sudah digunakan oleh akun pengguna lain.");
+                    }
+                    $selectedUser->update(['email' => $emailPic]);
                 }
-                $selectedUser->update(['email' => $emailPic]);
+                $this->syncPicContact($selectedUser, $nipPic, $waPic);
             }
         }
 
@@ -436,6 +497,7 @@ class MasterDataController extends Controller
                         $existingUser->update(['email' => $emailPic]);
                     }
                 }
+                $this->syncPicContact($existingUser, $nipPic, $waPic);
             } else {
                 // Buat User baru otomatis dengan role 'pic'
                 if (!empty($emailPic) && !User::withTrashed()->where('email', $emailPic)->exists()) {
@@ -455,6 +517,8 @@ class MasterDataController extends Controller
                 $newUser = User::create([
                     'nama' => $cleanName,
                     'email' => $email,
+                    'nip' => ($nipPic !== null && $nipPic !== '') ? $nipPic : null,
+                    'no_wa' => ($waPic !== null && $waPic !== '') ? $waPic : null,
                     'role' => 'pic',
                     'password' => bcrypt('12345678'),
                     'status_aktif' => true,
@@ -497,6 +561,7 @@ class MasterDataController extends Controller
         Pic::create([
             'user_id' => $userId,
             'apps_id' => $appsId,
+            'skills' => $this->extractSkills($request),
             'status_aktif' => $statusAktif,
         ]);
 
@@ -510,13 +575,19 @@ class MasterDataController extends Controller
             'user_id' => 'nullable|string',
             'nama_pic' => 'nullable|string|max:255',
             'email_pic' => 'nullable|email|max:255',
+            'nip_pic' => 'nullable|string|max:50',
+            'no_wa_pic' => 'nullable|string|max:30',
             'apps_id' => 'nullable',
+            'skills' => 'nullable|array',
+            'skills.*' => 'nullable|string|max:80',
             'status_aktif' => 'required|boolean',
         ]);
 
         $userId = $validated['user_id'] ?? null;
         $namaPic = trim($request->input('nama_pic') ?? '');
         $emailPic = trim($request->input('email_pic') ?? '');
+        $nipPic = $request->has('nip_pic') ? trim((string)$request->input('nip_pic', '')) : null;
+        $waPic = $request->has('no_wa_pic') ? trim((string)$request->input('no_wa_pic', '')) : null;
 
         if (!$userId && !empty($namaPic)) {
             $cleanName = trim(preg_replace('/\s*\([^)]*\)/', '', $namaPic));
@@ -548,6 +619,8 @@ class MasterDataController extends Controller
                 $newUser = User::create([
                     'nama' => $cleanName,
                     'email' => $email,
+                    'nip' => ($nipPic !== null && $nipPic !== '') ? $nipPic : null,
+                    'no_wa' => ($waPic !== null && $waPic !== '') ? $waPic : null,
                     'role' => 'pic',
                     'password' => bcrypt('12345678'),
                     'status_aktif' => true,
@@ -560,15 +633,18 @@ class MasterDataController extends Controller
             $userId = $pic->user_id;
         }
 
-        // Update email user PIC jika diisi dan berubah
-        if ($userId && !empty($emailPic)) {
+        // Update email, NIP, dan No. WA user PIC
+        if ($userId) {
             $targetUser = User::find($userId);
-            if ($targetUser && $targetUser->email !== $emailPic) {
-                $emailTaken = User::withTrashed()->where('email', $emailPic)->where('id', '!=', $userId)->exists();
-                if ($emailTaken) {
-                    return redirect()->back()->withInput()->with('error', "Gagal memperbarui! Email {$emailPic} sudah digunakan oleh akun lain.");
+            if ($targetUser) {
+                if (!empty($emailPic) && $targetUser->email !== $emailPic) {
+                    $emailTaken = User::withTrashed()->where('email', $emailPic)->where('id', '!=', $userId)->exists();
+                    if ($emailTaken) {
+                        return redirect()->back()->withInput()->with('error', "Gagal memperbarui! Email {$emailPic} sudah digunakan oleh akun lain.");
+                    }
+                    $targetUser->update(['email' => $emailPic]);
                 }
-                $targetUser->update(['email' => $emailPic]);
+                $this->syncPicContact($targetUser, $nipPic, $waPic);
             }
         }
 
@@ -602,6 +678,7 @@ class MasterDataController extends Controller
         $pic->update([
             'user_id' => $userId,
             'apps_id' => $appsId,
+            'skills' => $this->extractSkills($request),
             'status_aktif' => $statusAktif,
         ]);
 

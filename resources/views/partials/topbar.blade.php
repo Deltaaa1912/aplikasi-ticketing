@@ -14,15 +14,26 @@
     <div x-data="{
         open: false,
         saving: false,
+        errorMsg: '',
         portalEnabled: {{ $portalSetting->portal_enabled ? 'true' : 'false' }},
         workHoursEnabled: {{ $portalSetting->work_hours_enabled ? 'true' : 'false' }},
         workStart: '{{ $portalSetting->work_start_time }}',
         workEnd: '{{ $portalSetting->work_end_time }}',
+        operationalDays: {{ json_encode($portalSetting->getResolvedSchedule()) }},
         closedMessage: {{ json_encode($portalSetting->closed_message ?? '') }},
         isCurrentlyOpen: {{ $portalAvail['is_open'] ? 'true' : 'false' }},
         statusTitle: {{ json_encode($portalAvail['title']) }},
-        async saveSettings(toggleMaster = false) {
+        applyDefaultHoursToAll() {
+            const s = this.operationalDays['1']?.start || this.workStart || '08:00';
+            const e = this.operationalDays['1']?.end || this.workEnd || '17:00';
+            Object.keys(this.operationalDays).forEach(k => {
+                this.operationalDays[k].start = s;
+                this.operationalDays[k].end = e;
+            });
+        },
+        async saveSettings(toggleMaster = false, closeOnSuccess = false) {
             if (this.saving) return;
+            this.errorMsg = '';
             if (toggleMaster) {
                 this.portalEnabled = !this.portalEnabled;
             }
@@ -39,18 +50,25 @@
                     body: JSON.stringify({
                         portal_enabled: this.portalEnabled,
                         work_hours_enabled: this.workHoursEnabled,
-                        work_start_time: this.workStart,
-                        work_end_time: this.workEnd,
+                        work_start_time: this.operationalDays['1']?.start || this.workStart,
+                        work_end_time: this.operationalDays['1']?.end || this.workEnd,
+                        operational_days: this.operationalDays,
                         closed_message: this.closedMessage
                     })
                 });
                 const data = await res.json();
-                if (data.success && data.availability) {
-                    this.isCurrentlyOpen = !!data.availability.is_open;
-                    this.statusTitle = data.availability.title || '';
+                if (res.ok && data.success) {
+                    if (data.availability) {
+                        this.isCurrentlyOpen = !!data.availability.is_open;
+                        this.statusTitle = data.availability.title || '';
+                    }
+                    if (closeOnSuccess) this.open = false;
+                } else {
+                    this.errorMsg = data.message || 'Gagal menyimpan pengaturan.';
                 }
             } catch (e) {
                 console.error(e);
+                this.errorMsg = 'Terjadi kesalahan koneksi saat menyimpan.';
             } finally {
                 this.saving = false;
             }
@@ -80,7 +98,7 @@
 
       <!-- DROPDOWN PANEL PENGATURAN JAM KERJA -->
       <div x-show="open" @click.outside="open = false" x-cloak
-           class="absolute right-0 top-full mt-2 w-80 bg-surface border border-line rounded-2xl shadow-2xl p-4 space-y-3.5 z-40 text-[12.5px]">
+           class="absolute right-0 top-full mt-2 w-[420px] max-w-[92vw] bg-surface border border-line rounded-2xl shadow-2xl p-4 space-y-3 z-40 text-[12.5px]">
         <div class="flex items-center justify-between border-b border-line pb-2.5">
           <div>
             <div class="font-display font-bold text-[13.5px] text-ink">Operasional Portal Publik</div>
@@ -97,21 +115,36 @@
           <input type="checkbox" x-model="portalEnabled" class="w-4 h-4 rounded text-brand focus:ring-brand">
         </label>
 
-        <div class="space-y-2.5 pt-1">
-          <label class="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" x-model="workHoursEnabled" class="w-4 h-4 rounded text-brand focus:ring-brand">
-            <span class="font-semibold text-ink">Batasi Hari & Jam Kerja (Senin–Jumat)</span>
-          </label>
+        <div class="space-y-2 pt-1">
+          <div class="flex items-center justify-between gap-2">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" x-model="workHoursEnabled" class="w-4 h-4 rounded text-brand focus:ring-brand">
+              <span class="font-semibold text-ink">Jadwal Operasional (Senin–Minggu)</span>
+            </label>
+            <button type="button" x-show="workHoursEnabled" @click="applyDefaultHoursToAll()"
+                    class="text-[11px] font-semibold text-brand hover:underline"
+                    title="Salin jam kerja Senin ke semua hari">
+              Samakan Jam
+            </button>
+          </div>
 
-          <div class="grid grid-cols-2 gap-2" x-show="workHoursEnabled">
-            <div>
-              <label class="block text-[11px] text-inksub mb-1">Jam Mulai (WIB)</label>
-              <input type="time" x-model="workStart" class="w-full px-2.5 py-1.5 text-[12.5px] bg-base border border-line rounded-lg">
-            </div>
-            <div>
-              <label class="block text-[11px] text-inksub mb-1">Jam Selesai (WIB)</label>
-              <input type="time" x-model="workEnd" class="w-full px-2.5 py-1.5 text-[12.5px] bg-base border border-line rounded-lg">
-            </div>
+          <div x-show="workHoursEnabled" class="space-y-1.5 max-h-60 overflow-y-auto pr-0.5">
+            <template x-for="iso in ['1','2','3','4','5','6','7']" :key="iso">
+              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-line bg-base/50"
+                   :class="operationalDays[iso].enabled ? '' : 'opacity-60'">
+                <label class="flex items-center gap-2 cursor-pointer min-w-[95px]">
+                  <input type="checkbox" x-model="operationalDays[iso].enabled" class="w-4 h-4 rounded text-brand focus:ring-brand">
+                  <span class="font-medium text-ink text-[12px]" x-text="operationalDays[iso].label"></span>
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <input type="time" x-model="operationalDays[iso].start" :disabled="!operationalDays[iso].enabled"
+                         class="px-2 py-1 text-[11.5px] bg-surface border border-line rounded-md disabled:bg-base">
+                  <span class="text-inksub text-[11px]">–</span>
+                  <input type="time" x-model="operationalDays[iso].end" :disabled="!operationalDays[iso].enabled"
+                         class="px-2 py-1 text-[11.5px] bg-surface border border-line rounded-md disabled:bg-base">
+                </div>
+              </div>
+            </template>
           </div>
         </div>
 
@@ -120,7 +153,9 @@
           <textarea x-model="closedMessage" rows="2" placeholder="Contoh: Portal tutup sementara karena Hari Libur Nasional..." class="w-full px-2.5 py-1.5 text-[12px] bg-base border border-line rounded-lg resize-none"></textarea>
         </div>
 
-        <button type="button" @click="saveSettings(false); open = false" :disabled="saving"
+        <div x-show="errorMsg" x-text="errorMsg" class="text-[11.5px] text-crit bg-critsoft/60 border border-crit/30 rounded-lg px-2.5 py-1.5"></div>
+
+        <button type="button" @click="saveSettings(false, true)" :disabled="saving"
                 class="w-full py-2 bg-brand hover:bg-brand/90 text-white font-semibold rounded-xl transition text-[12.5px]">
           <span x-text="saving ? 'Menyimpan...' : 'Simpan Pengaturan'"></span>
         </button>

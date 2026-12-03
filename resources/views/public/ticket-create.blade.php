@@ -184,7 +184,7 @@
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white text-[12px] font-medium">
             <span class="w-2 h-2 rounded-full {{ $portalAvailability['is_open'] ? 'bg-success animate-pulse' : 'bg-red-400' }}"></span>
             @if($portalAvailability['is_open'])
-              <span>Layanan Aktif • Senin–Jumat ({{ $portalSetting->work_start_time }}–{{ $portalSetting->work_end_time }} WIB)</span>
+              <span>Layanan Aktif • {{ $portalSetting->operationalSummary() }}</span>
             @else
               <span>{{ $portalAvailability['title'] }}</span>
             @endif
@@ -323,7 +323,7 @@
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-base border border-line text-[12px] text-inksub font-medium">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 18 18" height="18px" width="18px" fill="currentcolor">
             <path d="M12.79,13.54l1.06-1.06l-3.1-3.1V5H9.25v5l3.54,3.54ZM10,18q-1.65,0-3.11-0.63T4.34,15.66T2.63,13.11T2,9.99T2.63,6.88T4.34,4.33T6.89,2.63T10.01,2t3.12,0.63t2.54,1.71t1.71,2.54T18,10q0,1.65-0.63,3.11t-1.71,2.55t-2.54,1.72T10,18Zm0-8Zm0.01,6.5q2.7,0 4.59-1.91t1.9-4.6T14.6,5.4T10.01,3.5T5.41,5.4T3.5,9.99t1.91,4.6t4.6,1.91Z"/></svg>
-          <span> Jam Operasional: Senin–Jumat, {{ $portalSetting->work_start_time }} – {{ $portalSetting->work_end_time }} WIB</span>
+          <span> Jam Operasional: {{ $portalSetting->operationalSummary() }}</span>
         </div>
         @endif
         <div class="pt-2 flex justify-center gap-2.5">
@@ -418,7 +418,7 @@
                 <select x-model="form.apps_id" @change="form.feature_id = ''" required class="appearance-none w-full px-3 py-2.5 pr-8 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium">
                   <option value="">-- Pilih Aplikasi --</option>
                   @foreach($apps as $app)
-                  <option value="{{ $app->id }}">{{ $app->nama }}</option>
+                  <option value="{{ $app->id }}" title="{{ $app->nama }}">{{ \Illuminate\Support\Str::limit($app->nama, 45) }}</option>
                   @endforeach
                 </select>
                 <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
@@ -430,7 +430,7 @@
                 <select x-model="form.feature_id" :disabled="!form.apps_id" class="appearance-none w-full px-3 py-2.5 pr-8 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none disabled:opacity-50">
                   <option value="">-- Opsional --</option>
                   @foreach($features as $feat)
-                  <option value="{{ $feat->id }}" x-show="!form.apps_id || '{{ $feat->apps_id }}' == form.apps_id">{{ $feat->feature }}</option>
+                  <option value="{{ $feat->id }}" title="{{ $feat->feature }}" x-show="!form.apps_id || '{{ $feat->apps_id }}' == form.apps_id">{{ \Illuminate\Support\Str::limit($feat->feature, 45) }}</option>
                   @endforeach
                 </select>
                 <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" :class="!form.apps_id ? 'opacity-50' : ''" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
@@ -478,7 +478,7 @@
               <select x-model="form.trouble_category_id" required class="appearance-none w-full px-3 py-2.5 pr-8 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium">
                 <option value="">-- Pilih Jenis Kategori Kendala --</option>
                 @foreach($categories as $cat)
-                <option value="{{ $cat->id }}">{{ $cat->nama }}</option>
+                <option value="{{ $cat->id }}" title="{{ $cat->nama }}">{{ \Illuminate\Support\Str::limit($cat->nama, 50) }}</option>
                 @endforeach
               </select>
               <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
@@ -529,17 +529,16 @@
       <div class="bg-surface border border-line rounded-2xl p-5 space-y-4">
         <form @submit.prevent="searchTicketStatus()" class="space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <!-- PILIH APLIKASI (WAJIB DIPILIH) -->
+            <!-- PILIH APLIKASI (OPSIONAL / SEMUA APLIKASI) -->
             <div class="sm:col-span-5">
-              <label class="block text-[11px] font-semibold text-inksub uppercase tracking-wider mb-1">1. Pilih Aplikasi <span class="text-crit">*</span></label>
+              <label class="block text-[11px] font-semibold text-inksub uppercase tracking-wider mb-1">1. Pilih Aplikasi</label>
               <div class="relative">
                 <select x-model="searchStatusAppId"
                         @change="onStatusAppChange()"
-                        required
                         class="appearance-none w-full px-3.5 py-3 pr-8 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none text-[12.5px] font-medium text-ink">
-                  <option value="" disabled>-- Pilih Aplikasi --</option>
+                  <option value="">-- Semua Aplikasi --</option>
                   @foreach($apps as $app)
-                  <option value="{{ $app->id }}">{{ $app->nama }} ({{ $app->kode_tiket ?: \App\Models\ManajemenApp::generateAutoCode($app->nama) }})</option>
+                  <option value="{{ $app->id }}" title="{{ $app->nama }}">{{ \Illuminate\Support\Str::limit($app->nama, 40) }} ({{ $app->kode_tiket ?: \App\Models\ManajemenApp::generateAutoCode($app->nama) }})</option>
                   @endforeach
                 </select>
                 <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-inksub" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
@@ -553,17 +552,16 @@
                 <input type="text" 
                        x-model="searchTicketNumber" 
                        @input="syncAppFromTicketInput()"
-                       :disabled="!searchStatusAppId"
-                       :placeholder="selectedStatusApp ? `Contoh: ${selectedStatusApp.kode_tiket || 'TCK'}-0001 atau 0001` : 'Pilih aplikasi terlebih dahulu...'" 
+                       :placeholder="selectedStatusApp ? `Contoh: ${selectedStatusApp.kode_tiket || 'TCK'}-0001 atau 0001` : 'Ketik nomor tiket (contoh: TCK-IP-0001 atau 0001)...'" 
                        required 
-                       class="w-full pl-10 pr-4 py-3 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-mono text-[11px] font-semibold disabled:opacity-60 disabled:cursor-not-allowed">
+                       class="w-full pl-10 pr-4 py-3 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none font-mono text-[11px] font-semibold">
                 <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-inksub" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
               </div>
             </div>
 
             <!-- TOMBOL CEK STATUS -->
             <div class="sm:col-span-2 flex items-end">
-              <button type="submit" :disabled="isSearchingStatus || !searchStatusAppId" class="w-full bg-brand hover:bg-brand/90 text-white font-semibold px-4 py-3 rounded-xl transition flex items-center justify-center gap-2 text-[13.5px] h-[46px] disabled:opacity-50 disabled:cursor-not-allowed">
+              <button type="submit" :disabled="isSearchingStatus" class="w-full bg-brand hover:bg-brand/90 text-white font-semibold px-4 py-3 rounded-xl transition flex items-center justify-center gap-2 text-[13.5px] h-[46px] disabled:opacity-50 disabled:cursor-not-allowed">
                 <template x-if="!isSearchingStatus">
                   <span class="flex items-center gap-1.5 whitespace-nowrap">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -846,7 +844,7 @@
                   <span class="text-inksub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 18 18" height="18px" width="18px" fill="currentColor"><path d="M6.9,17.38q-1.46-0.63-2.55-1.72T2.63,13.1T2,10Q2,8.33 2.63,6.89T4.34,4.34T6.9,2.63T10.01,2t3.1,0.63t2.54,1.72t1.72,2.54T18,10q0,1.65-0.63,3.1t-1.72,2.55t-2.54,1.72T10.01,18T6.9,17.38ZM10,16.5q1.15,0 2.17-0.38t1.85-1.04l-9.1-9.1Q4.25,6.81 3.88,7.83T3.5,10q0,2.71 1.9,4.6T10,16.5Zm5.08-2.48q0.67-0.83 1.04-1.85T16.5,10q0-2.71-1.9-4.6T10,3.5q-1.15,0-2.17,0.38T5.98,4.92l9.1,9.1ZM10,10Z"/></svg></span>
                   <span>Pesan ini telah dihapus</span>
                 </div>
-                <div x-show="!msg.is_deleted_for_all && msg.message" class="text-[13px] whitespace-pre-wrap leading-relaxed" x-text="msg.message"></div>
+                <div x-show="!msg.is_deleted_for_all && msg.message" class="text-[13px] whitespace-pre-wrap break-words [overflow-wrap:anywhere] leading-relaxed" x-text="msg.message"></div>
                 <template x-if="msg.attachment_url">
                   <div class="pt-2">
                     <template x-if="msg.is_image">
@@ -1078,9 +1076,9 @@
                   <span class="text-inksub block text-[11px]">PIC Menangani:</span>
                   <span class="font-medium text-brand" x-text="ticket.pic ? ticket.pic.nama : 'Otomatis Ditugaskan'"></span>
                 </div>
-                <div class="sm:col-span-3 border-t border-line/60 pt-2">
+                <div class="sm:col-span-3 border-t border-line/60 pt-2 min-w-0">
                   <span class="text-inksub block text-[11px]">Deskripsi Kendala:</span>
-                  <span class="text-ink" x-text="ticket.description"></span>
+                  <span class="text-ink block break-words [overflow-wrap:anywhere]" x-text="ticket.description"></span>
                 </div>
               </div>
 
@@ -1179,7 +1177,8 @@
                   <span x-text="msg.time"></span>
                 </div>
 
-                <div class="whitespace-pre-line leading-relaxed" x-html="formatChatMessage(msg.text)"></div>
+                <div x-show="msg.sender === 'user'" class="whitespace-pre-line leading-relaxed break-words [overflow-wrap:anywhere]" x-text="msg.text"></div>
+                <div x-show="msg.sender !== 'user'" class="whitespace-pre-line leading-relaxed break-words [overflow-wrap:anywhere]" x-html="formatChatMessage(msg.text)"></div>
 
                 <!-- DYNAMIC OPTIONS / BUTTONS IN BOT MESSAGES -->
                 <template x-if="msg.options && msg.options.length > 0">
@@ -1680,11 +1679,6 @@
             this.searchStatusAppId = matchedApp.id;
           }
 
-          if (!this.searchStatusAppId) {
-            this.showToast('Silakan pilih Aplikasi terlebih dahulu sebelum mencari nomor tiket!', 'warning');
-            return;
-          }
-          
           this.searchTicketNumber = query;
           this.isSearchingStatus = true;
           this.searchError = null;
@@ -1693,14 +1687,14 @@
 
           try {
             const baseUrl = "{{ route('public.ticket.check') }}";
-            const appParam = `&app_id=${encodeURIComponent(this.searchStatusAppId)}`;
+            const appParam = this.searchStatusAppId ? `&app_id=${encodeURIComponent(this.searchStatusAppId)}` : '';
             const res = await fetch(`${baseUrl}?ticket_number=${encodeURIComponent(query)}${appParam}`, {
               headers: { 'Accept': 'application/json' }
             });
             const data = await res.json();
             if (data.success) {
               this.searchedTicket = data.ticket;
-              if (data.ticket?.app?.id) {
+              if (this.searchStatusAppId && data.ticket?.app?.id) {
                 this.searchStatusAppId = data.ticket.app.id;
               }
               await this.fetchPublicChatMessages();
@@ -1787,23 +1781,36 @@
               method: 'POST',
               headers: {
                 'Accept': 'application/json',
-                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}'
               },
               body: formData
             });
-            const data = await res.json();
-            if (data.success) {
+            if (res.status === 413) {
+              this.showToast('Ukuran file terlalu besar dan melebihi batas upload server (PHP post_max_size).', 'error');
+              return;
+            }
+            const rawText = await res.text();
+            let data = {};
+            try {
+              data = rawText ? JSON.parse(rawText) : {};
+            } catch (parseErr) {
+              console.error('Non-JSON response:', res.status, rawText.slice(0, 300));
+              this.showToast(`Server mengembalikan respons tidak valid (HTTP ${res.status}).`, 'error');
+              return;
+            }
+            if (res.ok && data.success) {
               this.newPublicMessage = '';
               this.publicReplyingTo = null;
               this.clearPublicChatAttachment();
               await this.fetchPublicChatMessages();
               this.scrollToBottom();
             } else {
-              this.showToast(data.message || 'Gagal mengirim pesan.', 'error');
+              const firstErr = data?.errors ? Object.values(data.errors).flat()[0] : null;
+              this.showToast(firstErr || data.message || `Gagal mengirim pesan (HTTP ${res.status}).`, 'error');
             }
           } catch (err) {
             console.error(err);
-            this.showToast('Terjadi kesalahan saat mengirim pesan.', 'error');
+            this.showToast('Terjadi kesalahan jaringan saat mengirim pesan.', 'error');
           } finally {
             this.isSendingPublicMessage = false;
           }
@@ -2010,7 +2017,12 @@
 
         formatChatMessage(text) {
           if (!text) return '';
-          return text
+          return String(text)
+            .replace(/<\s*(script|iframe|object|embed|style)[^>]*>[\s\S]*?<\/\s*\1\s*>/gi, '')
+            .replace(/<\s*(script|iframe|object|embed)[^>]*\/?>/gi, '')
+            .replace(/\son\w+\s*=\s*(['"]).*?\1/gi, '')
+            .replace(/\son\w+\s*=\s*[^\s>]+/gi, '')
+            .replace(/javascript\s*:/gi, '')
             .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
             .replace(/(?<!\*)\*(?!\s)([^*\n]+?)(?<!\s)\*(?!\*)/g, '<em>$1</em>')
             .replace(/^---+$/gm, '<hr class="my-2 border-line/40">');
