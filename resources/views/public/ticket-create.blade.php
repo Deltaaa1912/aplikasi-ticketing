@@ -339,41 +339,53 @@
       <div class="bg-surface border border-line rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
         <form @submit.prevent="submitForm()" class="space-y-5 text-[13px]">
 
-          <!-- NAMA PELAPOR (AUTO-COMPLETE SEARCHABLE INPUT + CUSTOM NAME ALLOWED) -->
-          <div class="relative">
-            <label class="block text-inksub font-medium mb-1">Nama Pelapor <span class="text-crit">*</span></label>
+          <!-- NAMA PELAPOR & EMAIL PELAPOR -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="relative">
-              <input type="text" 
-                     x-model="searchPelapor" 
-                     @input="showPelaporDropdown = searchPelapor.trim().length > 0; selectedUserId = ''"
-                     placeholder="Ketik nama Anda untuk mencari atau isi nama..." 
-                     required
-                     class="w-full pl-9 pr-8 py-2.5 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none transition font-medium">
-              <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-inksub" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-              <button type="button" x-show="selectedUserId || searchPelapor" @click="selectedUserId = ''; searchPelapor = ''" class="absolute right-3 top-1/2 -translate-y-1/2 text-inksub hover:text-ink">✕</button>
-            </div>
+              <label class="block text-inksub font-medium mb-1">Nama Pelapor <span class="text-crit">*</span></label>
+              <div class="relative">
+                <input type="text" 
+                       x-model="searchPelapor" 
+                       @input="showPelaporDropdown = searchPelapor.trim().length > 0; selectedUserId = ''"
+                       placeholder="Ketik nama Anda untuk mencari atau isi nama..." 
+                       required
+                       class="w-full pl-9 pr-8 py-2.5 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none transition font-medium">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-inksub" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                <button type="button" x-show="selectedUserId || searchPelapor" @click="selectedUserId = ''; searchPelapor = ''; form.email_pelapor = ''" class="absolute right-3 top-1/2 -translate-y-1/2 text-inksub hover:text-ink">✕</button>
+              </div>
 
-            <!-- HIDDEN INPUT USER ID -->
-            <input type="hidden" name="user_id" x-model="selectedUserId">
+              <!-- HIDDEN INPUT USER ID -->
+              <input type="hidden" name="user_id" x-model="selectedUserId">
 
-            <!-- DROPDOWN SEARCH RESULTS -->
-            <div x-show="showPelaporDropdown && filteredUsers.length > 0" 
-                 @click.outside="showPelaporDropdown = false" 
-                 x-cloak
-                 class="absolute left-0 right-0 mt-1 max-h-56 overflow-y-auto bg-surface border border-line rounded-xl shadow-xl z-30 divide-y divide-line">
-              <template x-for="user in filteredUsers" :key="user.id">
-                <div @click="selectUser(user)" class="p-3 hover:bg-brandsoft/60 cursor-pointer transition flex items-center justify-between">
-                  <div>
-                    <div class="font-semibold text-ink" x-text="user.nama"></div>
-                    <div class="text-[11.5px] text-inksub font-mono" x-text="user.email"></div>
+              <!-- DROPDOWN SEARCH RESULTS -->
+              <div x-show="showPelaporDropdown && filteredUsers.length > 0" 
+                   @click.outside="showPelaporDropdown = false" 
+                   x-cloak
+                   class="absolute left-0 right-0 mt-1 max-h-56 overflow-y-auto bg-surface border border-line rounded-xl shadow-xl z-30 divide-y divide-line">
+                <template x-for="user in filteredUsers" :key="user.id">
+                  <div @click="selectUser(user)" class="p-3 hover:bg-brandsoft/60 cursor-pointer transition flex items-center justify-between">
+                    <div>
+                      <div class="font-semibold text-ink" x-text="user.nama"></div>
+                      <div class="text-[11.5px] text-inksub font-mono" x-text="user.email"></div>
+                    </div>
+                    <span class="px-2 py-0.5 text-[10.5px] font-medium rounded-md bg-base text-inksub" x-text="user.department?.nama || 'Tanpa Divisi'"></span>
                   </div>
-                  <span class="px-2 py-0.5 text-[10.5px] font-medium rounded-md bg-base text-inksub" x-text="user.department?.nama || 'Tanpa Divisi'"></span>
-                </div>
-              </template>
+                </template>
+              </div>
+              <p class="text-[11.5px] text-inksub mt-1" x-show="selectedUserId">
+                ✓ Pelapor terverifikasi: <strong class="text-brand" x-text="searchPelapor"></strong>
+              </p>
             </div>
-            <p class="text-[11.5px] text-inksub mt-1" x-show="selectedUserId">
-              ✓ Pelapor terverifikasi: <strong class="text-brand" x-text="searchPelapor"></strong>
-            </p>
+
+            <div>
+              <label class="block text-inksub font-medium mb-1">Email Pelapor <span class="text-[11px] font-normal text-inksub">(Opsional)</span></label>
+              <input type="email"
+                     name="email_pelapor"
+                     x-model="form.email_pelapor"
+                     placeholder="contoh: nama@dgip.go.id"
+                     class="w-full px-3.5 py-2.5 border border-line rounded-xl bg-base focus:ring-2 focus:ring-brand/30 outline-none transition font-medium">
+              <p class="text-[11px] text-inksub mt-1">Diisi agar mendapat notifikasi email otomatis saat tiket selesai.</p>
+            </div>
           </div>
 
           <!-- LOKASI: GEDUNG & LANTAI -->
@@ -1585,6 +1597,7 @@
         form: {
           user_id: '',
           nama_pelapor: '',
+          email_pelapor: '',
           apps_id: '',
           feature_id: '',
           trouble_category_id: '',
@@ -1605,6 +1618,7 @@
           this.selectedUserId = user.id;
           this.form.user_id = user.id;
           this.form.nama_pelapor = user.nama;
+          this.form.email_pelapor = user.email || '';
           this.searchPelapor = user.nama;
           this.showPelaporDropdown = false;
         },
@@ -1841,6 +1855,7 @@
           this.form = {
             user_id: '',
             nama_pelapor: '',
+            email_pelapor: '',
             apps_id: '',
             feature_id: '',
             trouble_category_id: '',

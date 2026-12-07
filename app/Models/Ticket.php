@@ -14,6 +14,7 @@ class Ticket extends Model
     protected $fillable = [
         'ticket_number',
         'user_id',
+        'reporter_email',
         'pic_id',
         'trouble_category_id',
         'apps_id',

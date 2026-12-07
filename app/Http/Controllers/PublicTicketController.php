@@ -43,6 +43,7 @@ class PublicTicketController extends Controller
         $validated = $request->validate([
             'user_id' => 'nullable|uuid|exists:users,id',
             'nama_pelapor' => 'nullable|string|max:255',
+            'email_pelapor' => 'nullable|email|max:255',
             'apps_id' => 'required|uuid|exists:manajemen_apps,id',
             'trouble_category_id' => 'required|uuid|exists:trouble_categories,id',
             'feature_id' => 'nullable|uuid|exists:features,id',
@@ -51,21 +52,46 @@ class PublicTicketController extends Controller
             'description' => 'required|string',
         ]);
 
+        $reporterEmail = trim((string)($validated['email_pelapor'] ?? '')) ?: null;
+
         $userId = $validated['user_id'] ?? null;
-        if (!$userId) {
+        if ($userId) {
+            $selectedUser = User::find($userId);
+            if ($selectedUser) {
+                if (!$reporterEmail && !empty($selectedUser->email)) {
+                    $reporterEmail = $selectedUser->email;
+                } elseif ($reporterEmail && empty($selectedUser->email)) {
+                    $emailTaken = User::withTrashed()->where('email', $reporterEmail)->where('id', '!=', $selectedUser->id)->exists();
+                    if (!$emailTaken) {
+                        $selectedUser->update(['email' => $reporterEmail]);
+                    }
+                }
+            }
+        } else {
             $namaInput = trim($request->input('nama_pelapor') ?? $request->input('searchPelapor') ?? 'Pelapor Umum');
             if (!$namaInput) {
                 $namaInput = 'Pelapor Umum';
             }
-            // Cari user berdasarkan nama atau buat user pelapor baru tanpa email
-            $user = User::where('nama', 'LIKE', $namaInput)->first();
+            // Cari user berdasarkan email/nama atau buat user pelapor baru
+            $user = $reporterEmail ? User::where('email', $reporterEmail)->first() : null;
             if (!$user) {
+                $user = User::where('nama', 'LIKE', $namaInput)->first();
+            }
+            if (!$user) {
+                $emailForUser = ($reporterEmail && !User::withTrashed()->where('email', $reporterEmail)->exists()) ? $reporterEmail : null;
                 $user = User::create([
                     'nama' => $namaInput,
-                    'email' => null, // Pelapor tidak memerlukan email
+                    'email' => $emailForUser,
                     'password' => \Illuminate\Support\Facades\Hash::make(\Illuminate\Support\Str::random(32)), // Random hash, tidak bisa login
                     'role' => 'user',
                 ]);
+            } elseif ($reporterEmail && empty($user->email)) {
+                $emailTaken = User::withTrashed()->where('email', $reporterEmail)->where('id', '!=', $user->id)->exists();
+                if (!$emailTaken) {
+                    $user->update(['email' => $reporterEmail]);
+                }
+            } elseif (!$reporterEmail && !empty($user->email)) {
+                $reporterEmail = $user->email;
             }
             $userId = $user->id;
         }
@@ -95,6 +121,7 @@ class PublicTicketController extends Controller
         $ticket = Ticket::create([
             'ticket_number' => $ticketNumber,
             'user_id' => $userId,
+            'reporter_email' => $reporterEmail,
             'pic_id' => null, // NULL = Broadcast Order Pool (Siap diklaim PIC Online)
             'trouble_category_id' => $validated['trouble_category_id'],
             'apps_id' => $validated['apps_id'],

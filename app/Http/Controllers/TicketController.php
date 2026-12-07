@@ -575,6 +575,30 @@ class TicketController extends Controller
 
         $updatedTicket = $ticket->fresh(['user', 'pic.user', 'app', 'category', 'feature', 'slaPolicy', 'feedback', 'statusHistories.user']);
 
+        // Kirim notifikasi email ke pelapor saat tiket berstatus Resolved atau Closed
+        if (in_array($validated['status'], ['resolved', 'closed']) && $oldStatus !== $validated['status']) {
+            $recipientEmail = $updatedTicket->reporter_email ?: $updatedTicket->user?->email;
+            if ($recipientEmail && filter_var($recipientEmail, FILTER_VALIDATE_EMAIL)) {
+                $mailStatus = 'sent';
+                try {
+                    \Illuminate\Support\Facades\Mail::to($recipientEmail)
+                        ->send(new \App\Mail\TicketCompletedMail($updatedTicket, $validated['note'] ?? null));
+                } catch (\Throwable $e) {
+                    $mailStatus = 'failed';
+                    \Illuminate\Support\Facades\Log::warning("Gagal mengirim email notifikasi tiket {$updatedTicket->ticket_number} ke {$recipientEmail}: " . $e->getMessage());
+                }
+
+                \App\Models\TicketNotification::create([
+                    'ticket_id' => $updatedTicket->id,
+                    'recipient' => $recipientEmail,
+                    'channel' => 'mail',
+                    'event_type' => 'ticket_' . $validated['status'],
+                    'send_at' => Carbon::now(),
+                    'status' => $mailStatus,
+                ]);
+            }
+        }
+
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
