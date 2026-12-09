@@ -151,10 +151,10 @@
             </div>
         </div>
 
-        <!-- REGULAR USERS TABLE -->
-        <div class="overflow-x-auto border border-line rounded-lg">
+        <!-- REGULAR USERS TABLE (MAX ~10 BARIS LALU SCROLL) -->
+        <div class="overflow-x-auto overflow-y-auto max-h-[620px] border border-line rounded-lg">
             <table class="w-full text-[13px]">
-                <thead class="bg-base border-b border-line text-[11.5px] uppercase tracking-wide text-inksub">
+                <thead class="bg-base border-b border-line text-[11.5px] uppercase tracking-wide text-inksub sticky top-0 z-10">
                     <tr>
                         <th class="px-5 py-3 font-medium text-left">Nama / Email</th>
                         <th class="px-5 py-3 font-medium text-left">Departemen</th>

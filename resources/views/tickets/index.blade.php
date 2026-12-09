@@ -486,9 +486,10 @@
                 <template x-for="msg in chatMessages" :key="msg.id">
                   <div x-show="chatFilter === 'all' || (chatFilter === 'internal' && msg.is_internal) || (chatFilter === 'public' && !msg.is_internal)">
                     
-                    <!-- INTERNAL NOTE (YELLOW CARD ZAMMAD STYLE) -->
+                    <!-- INTERNAL NOTE (YELLOW CARD, RIGHT IF MINE / LEFT IF OTHER STAFF) -->
                     <template x-if="msg.is_internal">
                       <div @contextmenu.prevent="openChatContextMenu($event, msg)"
+                           :class="msg.can_modify ? 'ml-12' : 'mr-12'"
                            class="p-4 rounded-2xl bg-amber-50/90 border border-amber-300 text-amber-950 space-y-2 cursor-context-menu transition hover:shadow-sm">
                         <div class="flex items-center justify-between border-b border-amber-200/80 pb-2">
                           <div class="flex items-center gap-2">
@@ -527,17 +528,17 @@
                       </div>
                     </template>
 
-                    <!-- STAFF/PIC MESSAGE (RIGHT ALIGNED SOFT BLUE BUBBLE) -->
-                    <template x-if="!msg.is_internal && msg.sender_type === 'staff'">
+                    <!-- MY OWN MESSAGE (RIGHT ALIGNED SOFT BLUE BUBBLE — WHATSAPP GROUP STYLE) -->
+                    <template x-if="!msg.is_internal && msg.can_modify">
                       <div @contextmenu.prevent="openChatContextMenu($event, msg)"
-                           class="p-4 rounded-2xl bg-blue-50/90 border border-blue-200/80 text-ink ml-8 space-y-2 cursor-context-menu transition hover:shadow-sm">
+                           class="p-4 rounded-2xl bg-blue-50/90 border border-blue-200/80 text-ink ml-12 space-y-2 cursor-context-menu transition hover:shadow-sm">
                         <div class="flex items-center justify-between border-b border-blue-200/60 pb-2">
                           <span class="text-[11px] text-inksub font-mono">
                             <span x-text="msg.created_at"></span>
                             <span x-show="msg.is_edited" class="italic ml-1">(diedit)</span>
                           </span>
                           <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-brand text-white">IT STAFF / PIC</span>
+                            <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-brand text-white">ANDA (IT STAFF)</span>
                             <span class="font-bold text-[13px] text-ink" x-text="msg.sender_name"></span>
                             <div class="w-6 h-6 rounded-full bg-navy text-white flex items-center justify-center font-bold text-[10px] shrink-0">
                               <span x-text="msg.sender_name ? msg.sender_name.charAt(0).toUpperCase() : 'IT'"></span>
@@ -583,17 +584,19 @@
                       </div>
                     </template>
 
-                    <!-- PELAPOR REPLIES (LEFT ALIGNED SURFACE BUBBLE) -->
-                    <template x-if="!msg.is_internal && msg.sender_type === 'user'">
+                    <!-- OTHER PEOPLE'S MESSAGES: PELAPOR OR OTHER STAFF (LEFT ALIGNED — WHATSAPP GROUP STYLE) -->
+                    <template x-if="!msg.is_internal && !msg.can_modify">
                       <div @contextmenu.prevent="openChatContextMenu($event, msg)"
-                           class="p-4 rounded-2xl bg-surface border border-line text-ink mr-8 space-y-2 cursor-context-menu transition hover:shadow-sm">
+                           class="p-4 rounded-2xl bg-surface border border-line text-ink mr-12 space-y-2 cursor-context-menu transition hover:shadow-sm">
                         <div class="flex items-center justify-between border-b border-line pb-2">
                           <div class="flex items-center gap-2">
-                            <div class="w-6 h-6 rounded-full bg-brand text-white flex items-center justify-center font-bold text-[10px] shrink-0">
+                            <div class="w-6 h-6 rounded-full text-white flex items-center justify-center font-bold text-[10px] shrink-0"
+                                 :class="msg.sender_type === 'staff' ? 'bg-navy' : 'bg-brand'">
                               <span x-text="msg.sender_name ? msg.sender_name.charAt(0).toUpperCase() : 'U'"></span>
                             </div>
                             <span class="font-bold text-[13px]" x-text="msg.sender_name"></span>
-                            <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-base text-inksub border border-line">PELAPOR</span>
+                            <span x-show="msg.sender_type === 'staff'" class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-brandsoft text-brand border border-brand/20">IT STAFF / PIC</span>
+                            <span x-show="msg.sender_type !== 'staff'" class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-base text-inksub border border-line">PELAPOR</span>
                           </div>
                           <div class="flex items-center gap-2">
                             <span class="text-[11px] text-inksub font-mono">
@@ -1081,7 +1084,7 @@
           <label class="block text-inksub font-medium mb-1">PIC Penanggung Jawab (Sesuai Aplikasi)</label>
           <div class="relative">
             <select name="pic_id" x-model="createForm.pic_id" :disabled="!createForm.apps_id" class="appearance-none w-full px-3 py-2 pr-8 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none disabled:opacity-50">
-              <option value="">-- Otomatis Pilih PIC Aplikasi --</option>
+              <option value="">-- Masuk Broadcast Task (Diklaim PIC) --</option>
               @foreach($pics as $pic)
               <option value="{{ $pic->id }}" x-show="!createForm.apps_id || '{{ $pic->apps_id }}' == createForm.apps_id || !'{{ $pic->apps_id }}'">
                 {{ $pic->user->nama ?? 'PIC' }} {{ $pic->app ? '('.$pic->app->nama.')' : '(Semua Apps)' }}
@@ -1091,7 +1094,7 @@
             <svg class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-900" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
           </div>
           <p class="text-[11.5px] text-inksub mt-1" x-show="createForm.apps_id">
-            Pilih PIC spesifik atau biarkan kosong untuk penugasan otomatis PIC aplikasi tersebut.
+            Biarkan kosong agar tiket masuk ke Broadcast Task Pool untuk diklaim oleh PIC, atau pilih PIC spesifik.
           </p>
         </div>
 
@@ -1272,12 +1275,18 @@
               <template x-for="msg in chatMessages" :key="msg.id">
                 <div @contextmenu.prevent="openChatContextMenu($event, msg)"
                      class="p-3 rounded-xl space-y-1 transition cursor-context-menu hover:shadow-sm"
-                     :class="msg.is_internal ? 'bg-amber-50 border border-amber-200 text-amber-900' : (msg.sender_type === 'staff' ? 'bg-brandsoft/50 border border-brand/20 text-ink' : 'bg-surface border border-line text-ink')">
+                     :class="msg.is_internal
+                       ? ('bg-amber-50 border border-amber-200 text-amber-900 ' + (msg.can_modify ? 'ml-10' : 'mr-10'))
+                       : (msg.can_modify
+                           ? 'bg-blue-50/90 border border-blue-200/80 text-ink ml-10'
+                           : 'bg-surface border border-line text-ink mr-10')">
                   <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
                       <span class="font-bold text-[12px]" x-text="msg.sender_name"></span>
                       <span x-show="msg.is_internal" class="px-2 py-0.5 text-[10px] font-semibold uppercase rounded bg-amber-200 text-amber-800">Catatan Internal (Khusus IT)</span>
-                      <span x-show="!msg.is_internal && msg.sender_type === 'staff'" class="px-2 py-0.5 text-[10px] font-semibold uppercase rounded bg-brandsoft text-brand">IT Staff</span>
+                      <span x-show="!msg.is_internal && msg.can_modify" class="px-2 py-0.5 text-[10px] font-semibold uppercase rounded bg-brand text-white">Anda</span>
+                      <span x-show="!msg.is_internal && !msg.can_modify && msg.sender_type === 'staff'" class="px-2 py-0.5 text-[10px] font-semibold uppercase rounded bg-brandsoft text-brand">IT Staff</span>
+                      <span x-show="!msg.is_internal && msg.sender_type !== 'staff'" class="px-2 py-0.5 text-[10px] font-semibold uppercase rounded bg-base text-inksub border border-line">Pelapor</span>
                     </div>
                     <span class="text-[10.5px] text-inksub font-mono">
                       <span x-text="msg.created_at"></span>

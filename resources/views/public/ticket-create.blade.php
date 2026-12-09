@@ -831,12 +831,12 @@
             <template x-for="msg in publicChatMessages" :key="msg.id">
               <div @contextmenu.prevent="openPublicContextMenu($event, msg)"
                    class="p-3.5 rounded-2xl space-y-1 transition cursor-context-menu hover:shadow-sm"
-                   :class="msg.sender_type === 'staff' ? 'bg-brandsoft/60 border border-brand/20 text-ink ml-4' : 'bg-surface border border-line text-ink mr-4 shadow-sm'">
+                   :class="msg.sender_type === 'user' ? 'bg-blue-50/90 border border-blue-200/80 text-ink ml-10' : 'bg-surface border border-line text-ink mr-10 shadow-sm'">
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-2">
                     <span class="font-bold text-[12.5px]" x-text="msg.sender_name"></span>
                     <span x-show="msg.sender_type === 'staff'" class="px-2 py-0.5 text-[10px] font-semibold uppercase rounded bg-brand text-white">IT Support / PIC</span>
-                    <span x-show="msg.sender_type === 'user'" class="px-2 py-0.5 text-[10px] font-semibold uppercase rounded bg-base text-inksub border border-line">Anda (Pelapor)</span>
+                    <span x-show="msg.sender_type === 'user'" class="px-2 py-0.5 text-[10px] font-semibold uppercase rounded bg-brandsoft text-brand border border-brand/20">Anda (Pelapor)</span>
                   </div>
                   <span class="text-[11px] text-inksub font-mono">
                     <span x-text="msg.created_at"></span>

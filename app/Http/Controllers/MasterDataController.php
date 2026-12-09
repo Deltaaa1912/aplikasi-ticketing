@@ -216,9 +216,18 @@ class MasterDataController extends Controller
         ]);
 
         $rawKode = trim($validated['kode_tiket'] ?? '');
-        $validated['kode_tiket'] = !empty($rawKode)
-            ? strtoupper(preg_replace('/-(20\d{2}|XXXX|\d{4})+$/i', '', rtrim($rawKode, '-')))
-            : ManajemenApp::generateAutoCode($validated['nama']);
+        if (!empty($rawKode)) {
+            $normalizedKode = strtoupper(preg_replace('/-(20\d{2}|XXXX|\d{4})+$/i', '', rtrim($rawKode, '-')));
+            $duplicate = ManajemenApp::whereRaw('UPPER(kode_tiket) = ?', [$normalizedKode])->first();
+            if ($duplicate) {
+                return redirect()->route('master-data.index', ['tab' => 'apps'])
+                    ->withInput()
+                    ->with('error', "Gagal! Kode nomor tiket '{$normalizedKode}' sudah digunakan oleh aplikasi '{$duplicate->nama}'. Silakan gunakan kode tiket yang berbeda.");
+            }
+            $validated['kode_tiket'] = $normalizedKode;
+        } else {
+            $validated['kode_tiket'] = ManajemenApp::generateUniqueAutoCode($validated['nama']);
+        }
 
         $validated['status_aktif'] = $request->has('status_aktif') ? ((int) $request->status_aktif === 1) : true;
         ManajemenApp::create($validated);
@@ -237,9 +246,20 @@ class MasterDataController extends Controller
         ]);
 
         $rawKode = trim($validated['kode_tiket'] ?? '');
-        $validated['kode_tiket'] = !empty($rawKode)
-            ? strtoupper(preg_replace('/-(20\d{2}|XXXX|\d{4})+$/i', '', rtrim($rawKode, '-')))
-            : ManajemenApp::generateAutoCode($validated['nama']);
+        if (!empty($rawKode)) {
+            $normalizedKode = strtoupper(preg_replace('/-(20\d{2}|XXXX|\d{4})+$/i', '', rtrim($rawKode, '-')));
+            $duplicate = ManajemenApp::whereRaw('UPPER(kode_tiket) = ?', [$normalizedKode])
+                ->where('id', '!=', $app->id)
+                ->first();
+            if ($duplicate) {
+                return redirect()->route('master-data.index', ['tab' => 'apps'])
+                    ->withInput()
+                    ->with('error', "Gagal memperbarui! Kode nomor tiket '{$normalizedKode}' sudah digunakan oleh aplikasi '{$duplicate->nama}'. Silakan gunakan kode tiket yang berbeda.");
+            }
+            $validated['kode_tiket'] = $normalizedKode;
+        } else {
+            $validated['kode_tiket'] = ManajemenApp::generateUniqueAutoCode($validated['nama'], $app->id);
+        }
 
         $validated['status_aktif'] = $request->has('status_aktif') ? ((int) $request->status_aktif === 1) : $app->status_aktif;
         $app->update($validated);

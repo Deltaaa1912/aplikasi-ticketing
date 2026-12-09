@@ -198,35 +198,10 @@ class TicketController extends Controller
 
         $slaPolicy = SlaPolicy::where('priority', $validated['priority'])->first();
         
-        // Tentukan PIC: Jika manual dipilih gunakan pic_id, jika tidak cari PIC otomatis untuk aplikasi tersebut
+        // Tentukan PIC: Jika Admin memilih PIC spesifik gunakan pic_id,
+        // jika dibiarkan kosong maka pic_id = null agar masuk ke Broadcast Task Pool untuk diklaim PIC terlebih dahulu.
         $selectedPicId = !empty($validated['pic_id']) ? $validated['pic_id'] : null;
         $assignmentMethod = 'manual';
-
-        if (!$selectedPicId) {
-            // Otomatis cari PIC aktif pada aplikasi ini yang belum ada tugas (0) atau baru 1 tugas aktif (< 2).
-            // Jika PIC sudah memegang 2 tiket atau lebih, alihkan otomatis ke PIC lain pada aplikasi yang sama.
-            $availablePics = Pic::where('status_aktif', true)
-                ->where(function($q) use ($validated) {
-                    $q->where('apps_id', $validated['apps_id'])
-                      ->orWhereNull('apps_id');
-                })
-                ->withCount(['tickets as active_tickets_count' => function ($q) {
-                    $q->whereNotIn('status', ['closed', 'resolved']);
-                }])
-                ->orderBy('active_tickets_count', 'asc')
-                ->get();
-
-            // Utamakan PIC yang beban tiket aktifnya 0 atau 1 (< 2)
-            $autoPic = $availablePics->first(fn($p) => $p->active_tickets_count < 2);
-
-            // Fallback: Jika semua PIC sudah memegang >= 2 tiket, alihkan ke PIC dengan tiket aktif tersedikit
-            if (!$autoPic) {
-                $autoPic = $availablePics->first();
-            }
-
-            $selectedPicId = $autoPic?->id;
-            $assignmentMethod = 'otomatis';
-        }
 
         $ticketNumber = ManajemenApp::generateTicketNumber($validated['apps_id']);
 
@@ -244,15 +219,17 @@ class TicketController extends Controller
             'description' => $validated['description'],
             'kanal_pelaporan' => 'internal_desk',
             'status' => 'open',
-            'waktu_awal' => Carbon::now(),
+            'waktu_awal' => $selectedPicId ? Carbon::now() : null, // Jika masuk Broadcast Pool, timer SLA aktif saat PIC Claim Task
         ]);
 
         TicketStatusHistory::create([
             'ticket_id' => $ticket->id,
             'old_status' => null,
             'new_status' => 'open',
-            'changed_by' => $userId,
-            'note' => 'Tiket baru dibuat',
+            'changed_by' => auth()->id() ?? $userId,
+            'note' => $selectedPicId
+                ? 'Tiket baru dibuat oleh Admin dan ditugaskan langsung ke PIC.'
+                : 'Tiket baru dibuat oleh Admin dan dimasukkan ke Broadcast Task Pool untuk diklaim PIC.',
             'created_at' => Carbon::now(),
         ]);
 

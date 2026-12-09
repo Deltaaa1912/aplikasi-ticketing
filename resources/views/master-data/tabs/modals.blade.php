@@ -223,6 +223,7 @@
     catPriority: 'medium',
     catSlaValue: 8,
     catSlaUnit: 'hours',
+    catSlaExtraHours: 0,
     catSlaExtraMins: 0,
     slaPresetMap: {
         urgent: { value: 1, unit: 'hours' },
@@ -232,10 +233,11 @@
     },
     get computedCatSlaMinutes() {
         const val = Math.max(0, parseInt(this.catSlaValue) || 0);
-        const extra = this.catSlaUnit === 'minutes' ? 0 : Math.max(0, Math.min(59, parseInt(this.catSlaExtraMins) || 0));
+        const extraH = this.catSlaUnit === 'days' ? Math.max(0, Math.min(23, parseInt(this.catSlaExtraHours) || 0)) : 0;
+        const extraM = this.catSlaUnit === 'minutes' ? 0 : Math.max(0, Math.min(59, parseInt(this.catSlaExtraMins) || 0));
         let total = val;
-        if (this.catSlaUnit === 'days') total = (val * 1440) + extra;
-        else if (this.catSlaUnit === 'hours') total = (val * 60) + extra;
+        if (this.catSlaUnit === 'days') total = (val * 1440) + (extraH * 60) + extraM;
+        else if (this.catSlaUnit === 'hours') total = (val * 60) + extraM;
         return Math.max(1, total);
     },
     syncSla(pri) {
@@ -243,6 +245,7 @@
         if (this.slaPresetMap[pri]) {
             this.catSlaValue = this.slaPresetMap[pri].value;
             this.catSlaUnit = this.slaPresetMap[pri].unit;
+            this.catSlaExtraHours = 0;
             this.catSlaExtraMins = 0;
         }
     }
@@ -251,23 +254,27 @@
         if (editItem) {
             catPriority = editItem.default_priority || 'medium';
             const mins = parseInt(editItem.target_sla_minutes) || 480;
-            if (mins >= 1440 && (mins % 1440) < 60) {
+            if (mins >= 1440) {
                 catSlaValue = Math.floor(mins / 1440);
                 catSlaUnit = 'days';
-                catSlaExtraMins = mins % 1440;
+                catSlaExtraHours = Math.floor((mins % 1440) / 60);
+                catSlaExtraMins = mins % 60;
             } else if (mins >= 60) {
                 catSlaValue = Math.floor(mins / 60);
                 catSlaUnit = 'hours';
+                catSlaExtraHours = 0;
                 catSlaExtraMins = mins % 60;
             } else {
                 catSlaValue = mins;
                 catSlaUnit = 'minutes';
+                catSlaExtraHours = 0;
                 catSlaExtraMins = 0;
             }
         } else {
             catPriority = 'medium';
             catSlaValue = 8;
             catSlaUnit = 'hours';
+            catSlaExtraHours = 0;
             catSlaExtraMins = 0;
         }
     }
@@ -299,16 +306,22 @@
                 </div>
                 <div>
                     <label class="block text-inksub font-medium mb-1">Target SLA (Durasi) <span class="text-crit">*</span></label>
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
                         <input type="number" x-model="catSlaValue" min="1" required placeholder="1" class="w-16 px-2.5 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none text-center">
-                        <select x-model="catSlaUnit" @change="if (catSlaUnit === 'minutes') catSlaExtraMins = 0" class="w-24 px-2.5 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium text-ink">
+                        <select x-model="catSlaUnit" @change="if (catSlaUnit !== 'days') catSlaExtraHours = 0; if (catSlaUnit === 'minutes') catSlaExtraMins = 0" class="w-24 px-2.5 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium text-ink">
                             <option value="minutes">Menit</option>
                             <option value="hours">Jam</option>
                             <option value="days">Hari</option>
                         </select>
+                        <template x-if="catSlaUnit === 'days'">
+                            <div class="flex items-center gap-1">
+                                <input type="number" x-model="catSlaExtraHours" min="0" max="23" placeholder="0" class="w-14 px-2 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none text-center">
+                                <span class="text-[12px] text-inksub font-medium whitespace-nowrap">Jam</span>
+                            </div>
+                        </template>
                         <template x-if="catSlaUnit !== 'minutes'">
-                            <div class="flex items-center gap-1.5">
-                                <input type="number" x-model="catSlaExtraMins" min="0" max="59" placeholder="0" class="w-16 px-2.5 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none text-center">
+                            <div class="flex items-center gap-1">
+                                <input type="number" x-model="catSlaExtraMins" min="0" max="59" placeholder="0" class="w-14 px-2 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none text-center">
                                 <span class="text-[12px] text-inksub font-medium whitespace-nowrap">Menit</span>
                             </div>
                         </template>
@@ -332,35 +345,41 @@
 <div x-show="modalType === 'sla'" x-cloak class="fixed inset-0 bg-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" x-data="{
     slaValue: 1,
     slaUnit: 'hours',
+    slaExtraHours: 0,
     slaExtraMins: 0,
     get computedSlaMinutes() {
         const val = Math.max(0, parseInt(this.slaValue) || 0);
-        const extra = this.slaUnit === 'minutes' ? 0 : Math.max(0, Math.min(59, parseInt(this.slaExtraMins) || 0));
+        const extraH = this.slaUnit === 'days' ? Math.max(0, Math.min(23, parseInt(this.slaExtraHours) || 0)) : 0;
+        const extraM = this.slaUnit === 'minutes' ? 0 : Math.max(0, Math.min(59, parseInt(this.slaExtraMins) || 0));
         let total = val;
-        if (this.slaUnit === 'days') total = (val * 1440) + extra;
-        else if (this.slaUnit === 'hours') total = (val * 60) + extra;
+        if (this.slaUnit === 'days') total = (val * 1440) + (extraH * 60) + extraM;
+        else if (this.slaUnit === 'hours') total = (val * 60) + extraM;
         return Math.max(1, total);
     }
 }" x-effect="
     if (modalType === 'sla') {
         if (editItem) {
             const mins = parseInt(editItem.response_time_minutes) || 60;
-            if (mins >= 1440 && (mins % 1440) < 60) {
+            if (mins >= 1440) {
                 slaValue = Math.floor(mins / 1440);
                 slaUnit = 'days';
-                slaExtraMins = mins % 1440;
+                slaExtraHours = Math.floor((mins % 1440) / 60);
+                slaExtraMins = mins % 60;
             } else if (mins >= 60) {
                 slaValue = Math.floor(mins / 60);
                 slaUnit = 'hours';
+                slaExtraHours = 0;
                 slaExtraMins = mins % 60;
             } else {
                 slaValue = mins;
                 slaUnit = 'minutes';
+                slaExtraHours = 0;
                 slaExtraMins = 0;
             }
         } else {
             slaValue = 1;
             slaUnit = 'hours';
+            slaExtraHours = 0;
             slaExtraMins = 0;
         }
     }
@@ -395,16 +414,22 @@
                 </div>
                 <div>
                     <label class="block text-inksub font-medium mb-1">Target Waktu SLA <span class="text-crit">*</span></label>
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
                         <input type="number" min="1" x-model="slaValue" required placeholder="1" class="w-16 px-2.5 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none text-center">
-                        <select x-model="slaUnit" @change="if (slaUnit === 'minutes') slaExtraMins = 0" class="w-24 px-2.5 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium text-ink">
+                        <select x-model="slaUnit" @change="if (slaUnit !== 'days') slaExtraHours = 0; if (slaUnit === 'minutes') slaExtraMins = 0" class="w-24 px-2.5 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none font-medium text-ink">
                             <option value="minutes">Menit</option>
                             <option value="hours">Jam</option>
                             <option value="days">Hari</option>
                         </select>
+                        <template x-if="slaUnit === 'days'">
+                            <div class="flex items-center gap-1">
+                                <input type="number" min="0" max="23" x-model="slaExtraHours" placeholder="0" class="w-14 px-2 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none text-center">
+                                <span class="text-[12px] text-inksub font-medium whitespace-nowrap">Jam</span>
+                            </div>
+                        </template>
                         <template x-if="slaUnit !== 'minutes'">
-                            <div class="flex items-center gap-1.5">
-                                <input type="number" min="0" max="59" x-model="slaExtraMins" placeholder="0" class="w-16 px-2.5 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none text-center">
+                            <div class="flex items-center gap-1">
+                                <input type="number" min="0" max="59" x-model="slaExtraMins" placeholder="0" class="w-14 px-2 py-2 border border-line rounded-lg bg-base focus:ring-2 focus:ring-brand/30 outline-none text-center">
                                 <span class="text-[12px] text-inksub font-medium whitespace-nowrap">Menit</span>
                             </div>
                         </template>

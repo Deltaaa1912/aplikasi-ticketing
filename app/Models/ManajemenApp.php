@@ -59,6 +59,27 @@ class ManajemenApp extends Model
     }
 
     /**
+     * Generate kode prefix tiket otomatis yang dijamin unik di tabel manajemen_apps.
+     */
+    public static function generateUniqueAutoCode(string $nama, ?string $ignoreId = null): string
+    {
+        $base = self::generateAutoCode($nama);
+        $candidate = $base;
+        $counter = 2;
+
+        while (
+            self::whereRaw('UPPER(kode_tiket) = ?', [strtoupper($candidate)])
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $candidate = $base . $counter;
+            $counter++;
+        }
+
+        return $candidate;
+    }
+
+    /**
      * Generate nomor tiket unik sesuai kode_tiket aplikasi: {PREFIX}-{XXXX}
      */
     public static function generateTicketNumber($appId = null): string
